@@ -37,6 +37,7 @@ const cv: MatchedCv = {
 describe('matchedCvHtml', () => {
   it('renders headline, jobs, and skills', () => {
     const html = matchedCvHtml(cv, 'https://tomibabjak.dev')
+    expect(html).toContain('<h1>Tomas Babjak</h1>')
     expect(html).toContain('Senior Frontend Engineer')
     expect(html).toContain('Built public pages in React.')
     expect(html).toContain('React, Next.js')
