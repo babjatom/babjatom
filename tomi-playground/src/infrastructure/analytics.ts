@@ -25,7 +25,13 @@ export type AnalyticsEventMap = {
     submit_method?: 'button' | 'enter' | 'chip'
   }
   'Ask Tomi Chip Clicked': {
-    chip: 'schedule_call' | 'download_cv' | 'starter'
+    chip:
+      | 'schedule_call'
+      | 'download_cv_fullstack'
+      | 'download_cv_frontend'
+      | 'download_cv_backend'
+      | 'match_jd'
+      | 'starter'
     starter_id?: string
   }
   'Ask Tomi Composer Used': {
@@ -37,13 +43,22 @@ export type AnalyticsEventMap = {
       | 'regenerate'
       | 'clear'
       | 'copy'
-      | 'download_cv'
+      | 'download_cv_fullstack'
+      | 'download_cv_frontend'
+      | 'download_cv_backend'
+      | 'match_jd'
+      | 'preview_cv'
   }
   'Ask Tomi Result': {
     status: 'complete' | 'error' | 'cancelled'
     latency_ms: number
-    error_kind?: 'network' | 'http' | 'unknown'
-    kind?: 'chat' | 'schedule' | 'schedule_preview' | 'schedule_cancel'
+    error_kind?: 'network' | 'http' | 'unknown' | 'parse'
+    kind?:
+      | 'chat'
+      | 'schedule'
+      | 'schedule_preview'
+      | 'schedule_cancel'
+      | 'cv_match'
   }
   'Dos Game Started': { game_id: string }
   'Dos Game Ready': { game_id: string }

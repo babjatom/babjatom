@@ -10,8 +10,10 @@ import {
 import ReactMarkdown from 'react-markdown'
 import {
   Calendar,
+  ChevronDown,
   Copy,
   Eraser,
+  ExternalLink,
   FileDown,
   LoaderCircle,
   RefreshCw,
@@ -20,10 +22,18 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { track } from '@/infrastructure/analytics'
+import { JD_FILE_ACCEPT } from '@/infrastructure/parse-jd-file'
 import { cn } from '@/lib/utils'
 import { Reveal } from '@/presentation/shared/reveal'
-import { downloadCvPdf } from './download-cv'
+import { downloadCvPdf, type CvVariant } from './download-cv'
+import { openMatchedCvPreview } from './print-matched-cv'
 import { usePendingStatus } from './use-pending-status'
 import { useTypewriter } from './use-typewriter'
 import {
@@ -33,6 +43,12 @@ import {
 } from './use-tomi-chat'
 
 const NEAR_BOTTOM_PX = 80
+
+const CV_CHOICES: { variant: CvVariant; label: string }[] = [
+  { variant: 'fullstack', label: 'Fullstack CV' },
+  { variant: 'frontend', label: 'Frontend CV' },
+  { variant: 'backend', label: 'Backend CV' },
+]
 
 function AssistantBody({
   message,
@@ -83,6 +99,8 @@ function AssistantBody({
   }
 
   const slots = message.schedulePreview?.slots
+  const cvMatch = message.cvMatch
+  const matchedCv = cvMatch?.cv
 
   return (
     <div className="space-y-3 text-sm leading-relaxed">
@@ -107,13 +125,55 @@ function AssistantBody({
           ))}
         </ol>
       )}
+      {matchedCv && message.status === 'complete' && done && (
+        <div
+          className="space-y-3 rounded-md border border-border bg-muted/40 p-3"
+          data-testid="cv-match-preview"
+        >
+          <p className="font-medium">{matchedCv.headline}</p>
+          <p className="text-muted-foreground">{matchedCv.summary}</p>
+          <p>
+            Skills:{' '}
+            {matchedCv.skills
+              .flatMap((skill) =>
+                skill.items.split(',').map((item) => item.trim()),
+              )
+              .filter(Boolean)
+              .slice(0, 10)
+              .join(', ')}
+          </p>
+          <Button
+            type="button"
+            variant="default"
+            className="h-9 gap-2"
+            data-testid="preview-cv"
+            onClick={() => {
+              track('Ask Tomi Action', { action: 'preview_cv' })
+              openMatchedCvPreview(matchedCv)
+            }}
+          >
+            <ExternalLink className="h-4 w-4" aria-hidden />
+            Preview
+          </Button>
+        </div>
+      )}
     </div>
   )
 }
 
 export function AskTomiPage() {
-  const { messages, pending, send, requestOwnSchedule, stop, regenerate, clear, copy } =
-    useTomiChat()
+  const {
+    messages,
+    pending,
+    send,
+    requestOwnSchedule,
+    requestMatchJd,
+    stop,
+    regenerate,
+    clear,
+    copy,
+  } = useTomiChat()
+  const matchJdInputRef = useRef<HTMLInputElement>(null)
   const [draft, setDraft] = useState('')
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [typingDoneIds, setTypingDoneIds] = useState<Record<string, boolean>>(
@@ -127,6 +187,8 @@ export function AskTomiPage() {
   const emptyContentRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const stickToBottomRef = useRef(true)
+  const downloadCvRef = useRef<HTMLButtonElement>(null)
+  const [downloadCvWidth, setDownloadCvWidth] = useState<number>()
 
   const hasMessages = messages.length > 0
   const showComposerMeta = !hasMessages || composerFocused
@@ -237,6 +299,20 @@ export function AskTomiPage() {
 
   return (
     <div className="mx-auto flex h-full min-h-0 w-full max-w-7xl flex-1 flex-col gap-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:gap-3 sm:pb-[calc(1.5rem+env(safe-area-inset-bottom))] lg:pb-[env(safe-area-inset-bottom)]">
+      <input
+        ref={matchJdInputRef}
+        type="file"
+        accept={JD_FILE_ACCEPT}
+        className="sr-only"
+        data-testid="match-jd-file"
+        onChange={(event) => {
+          const file = event.target.files?.[0]
+          event.currentTarget.value = ''
+          if (!file) return
+          stickToBottomRef.current = true
+          void requestMatchJd(file)
+        }}
+      />
       <header
         className={cn(
           'animate-rise relative shrink-0 rounded-2xl border border-border/70',
@@ -331,12 +407,87 @@ export function AskTomiPage() {
                   >
                     Start with a suggested question, or type your own below.
                   </Reveal>
-                  <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-center">
-                    <Reveal rootRef={listRef} delayMs={40}>
+                  <div className="flex w-full flex-col gap-2">
+                    <div
+                      className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+                      data-testid="action-line"
+                    >
+                    <Reveal rootRef={listRef} delayMs={40} className="min-w-0">
+                      <DropdownMenu
+                        onOpenChange={(open) => {
+                          if (!open) return
+                          const width =
+                            downloadCvRef.current?.getBoundingClientRect().width
+                          if (width) setDownloadCvWidth(width)
+                        }}
+                      >
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            ref={downloadCvRef}
+                            type="button"
+                            variant="default"
+                            className="h-10 w-full justify-start gap-2 text-left sm:h-12 sm:px-6 sm:text-base"
+                            disabled={pending}
+                            data-testid="download-cv-chip"
+                          >
+                            <FileDown
+                              className="h-4 w-4 shrink-0"
+                              aria-hidden
+                            />
+                            Download CV
+                            <ChevronDown
+                              className="ml-auto h-4 w-4 shrink-0"
+                              aria-hidden
+                              data-testid="download-cv-chevron"
+                            />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent
+                          align="start"
+                          className="min-w-0"
+                          style={
+                            downloadCvWidth
+                              ? { width: downloadCvWidth }
+                              : undefined
+                          }
+                        >
+                          {CV_CHOICES.map(({ variant, label }) => (
+                            <DropdownMenuItem
+                              key={variant}
+                              className="w-full cursor-pointer"
+                              onSelect={() => {
+                                downloadCvPdf(variant)
+                                track('Ask Tomi Chip Clicked', {
+                                  chip: `download_cv_${variant}`,
+                                })
+                                track('Ask Tomi Action', {
+                                  action: `download_cv_${variant}`,
+                                })
+                              }}
+                            >
+                              {label}
+                            </DropdownMenuItem>
+                          ))}
+                          <DropdownMenuItem
+                            className="w-full cursor-pointer"
+                            onSelect={() => {
+                              matchJdInputRef.current?.click()
+                            }}
+                          >
+                            Match to your JD
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </Reveal>
+                    <div
+                      className="flex min-w-0 flex-col gap-2 sm:flex-row"
+                      data-testid="action-line-rest"
+                    >
+                    <Reveal rootRef={listRef} delayMs={50} className="min-w-0 sm:flex-1">
                       <Button
                         type="button"
                         variant="default"
-                        className="w-full justify-start gap-2 text-left sm:w-auto"
+                        className="h-10 w-full justify-start gap-2 text-left"
                         disabled={pending}
                         data-testid="schedule-call-chip"
                         onClick={() => {
@@ -351,35 +502,44 @@ export function AskTomiPage() {
                         Schedule call
                       </Button>
                     </Reveal>
-                    <Reveal rootRef={listRef} delayMs={50}>
+                    <Reveal rootRef={listRef} delayMs={60} className="min-w-0 sm:flex-1">
                       <Button
                         type="button"
-                        variant="default"
-                        className="w-full justify-start gap-2 text-left sm:w-auto"
+                        variant="secondary"
+                        className="h-10 w-full justify-start text-left"
                         disabled={pending}
-                        data-testid="download-cv-chip"
                         onClick={() => {
-                          downloadCvPdf()
+                          stickToBottomRef.current = true
                           track('Ask Tomi Chip Clicked', {
-                            chip: 'download_cv',
+                            chip: 'starter',
+                            starter_id: STARTER_PROMPTS[0],
                           })
-                          track('Ask Tomi Action', { action: 'download_cv' })
+                          void send(STARTER_PROMPTS[0], {
+                            source: 'starter',
+                            starter_id: STARTER_PROMPTS[0],
+                            submit_method: 'chip',
+                          })
                         }}
                       >
-                        <FileDown className="h-4 w-4 shrink-0" aria-hidden />
-                        Download CV
+                        {STARTER_PROMPTS[0]}
                       </Button>
                     </Reveal>
-                    {STARTER_PROMPTS.map((prompt, index) => (
+                    </div>
+                    </div>
+                    <div
+                      className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+                      data-testid="starter-lines"
+                    >
+                    {STARTER_PROMPTS.slice(1).map((prompt, index) => (
                       <Reveal
                         key={prompt}
                         rootRef={listRef}
-                        delayMs={60 + index * 70}
+                        delayMs={80 + index * 70}
                       >
                         <Button
                           type="button"
                           variant="secondary"
-                          className="w-full justify-start text-left sm:w-auto"
+                          className="w-full justify-start text-left"
                           disabled={pending}
                           onClick={() => {
                             stickToBottomRef.current = true
@@ -398,6 +558,7 @@ export function AskTomiPage() {
                         </Button>
                       </Reveal>
                     ))}
+                    </div>
                   </div>
                 </div>
               </div>

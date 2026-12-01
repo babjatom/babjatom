@@ -62,6 +62,16 @@ Rules:
 - The PR **title** becomes the `main` commit subject. It must be a Conventional Commit (for example `feat(tomi-playground): add analytics charts page`). The PR body can be a normal summary.
 - If `main` moved, rebase the feature branch onto `origin/main`. Do not merge `main` into the feature branch.
 
+### Branches
+
+Name the branch `type/short-description`.
+
+Use the same types as commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
+
+Use lowercase words and hyphens after the slash. Example: `feat/ask-tomi-chat-list`.
+
+CI checks the name in [`.github/workflows/pr-branch.yml`](.github/workflows/pr-branch.yml).
+
 Examples:
 
 ```text
@@ -83,6 +93,18 @@ pnpm build
 
 Local development: `pnpm dev`. Full runbook: [`tomi-playground/README.md`](tomi-playground/README.md). Spec convention: [`tomi-playground/specs/README.md`](tomi-playground/specs/README.md).
 
+## Agent layer
+
+Security and day-2 agent tools came from [agentic-bootstrap](https://github.com/babjatom/agentic-bootstrap). Template commit: [`.bootstrap-version`](.bootstrap-version).
+
+- Always-on security rule: [`.cursor/rules/security.mdc`](.cursor/rules/security.mdc)
+- Project hooks: [`.cursor/hooks.json`](.cursor/hooks.json) (format hook stays off)
+- Day-2 skills: `ship-change`, `review-pr`, `add-tests`, `doctor`, `add-rule`, `update-from-template`
+- Hook fixtures: `bash scripts/hooks-smoke.sh`
+- Optional user-level guards: `./scripts/install-user-layer.sh`
+
+Do not overwrite this file with the bootstrap skeleton. Keep product CI and [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) as they are.
+
 ## Cursor Cloud
 
-No committed `.cursor/environment.json` yet; environment is dashboard-managed. On a cold machine, run `pnpm install` in `tomi-playground/` before developing or verifying.
+No committed `.cursor/environment.json` yet; environment is dashboard-managed. On a cold machine, run `pnpm install` in `tomi-playground/` before developing or verifying. Install `jq` so project hooks can run (`failClosed: true`).

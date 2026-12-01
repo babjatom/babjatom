@@ -3,12 +3,16 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '@/App'
 import { track } from '@/infrastructure/analytics'
+import { TOMI_CHAT_HISTORY_KEY } from '@/infrastructure/tomi-chat-history'
 import {
   TOMI_CHAT_SESSION_KEY,
   TOMI_CHAT_URL,
 } from '@/infrastructure/tomi-chat-api'
 import { TOMI_OWN_CAL_URL } from '@/infrastructure/tomi-schedule-api'
 import { downloadCvPdf } from '@/presentation/ask-tomi/download-cv'
+import { openMatchedCvPreview } from '@/presentation/ask-tomi/print-matched-cv'
+import { JdParseError, parseJdFile } from '@/infrastructure/parse-jd-file'
+import { TOMI_CV_MATCH_URL } from '@/infrastructure/tomi-cv-match-api'
 
 vi.mock('@/presentation/ask-tomi/download-cv', async (importOriginal) => {
   const actual =
@@ -18,6 +22,50 @@ vi.mock('@/presentation/ask-tomi/download-cv', async (importOriginal) => {
     downloadCvPdf: vi.fn(),
   }
 })
+
+vi.mock('@/presentation/ask-tomi/print-matched-cv', () => ({
+  openMatchedCvPreview: vi.fn(() => true),
+  matchedCvHtml: vi.fn(),
+}))
+
+vi.mock('@/infrastructure/parse-jd-file', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('@/infrastructure/parse-jd-file')>()
+  return {
+    ...actual,
+    parseJdFile: vi.fn(),
+  }
+})
+
+const MATCHED_CV = {
+  headline: 'Senior Frontend Engineer · Prague, Czechia',
+  summary:
+    "I'm a software engineer who ships and designs frontend software, from small fixes to complex production systems.",
+  skills: [{ group: 'Frontend', items: 'React, Next.js, TypeScript' }],
+  jobs: [
+    {
+      id: 'plots',
+      title: 'Fullstack Engineer · Plots Inc',
+      when: '2024–2026',
+      location: 'Los Angeles',
+      stack: 'React',
+      bullets: ['Built public pages in React.'],
+    },
+  ],
+  projects: [
+    {
+      id: 'ask-tomi',
+      name: 'Ask Tomi',
+      when: '2026',
+      bullets: ['Built a chat.'],
+    },
+  ],
+  education: {
+    school: 'Czech Technical University, Prague',
+    when: '2009–2013',
+  },
+  interests: 'Plane spotting and flight tracking.',
+}
 
 function renderApp(path = '/') {
   window.history.pushState({}, '', path)
@@ -31,6 +79,14 @@ async function openAskTomi(
   renderApp(path)
   const pagesNav = screen.getByRole('navigation', { name: /pages/i })
   await user.click(within(pagesNav).getByRole('link', { name: 'Ask Tomi' }))
+}
+
+function chatNav() {
+  return screen.getByRole('navigation', { name: 'My chat' })
+}
+
+function conversation() {
+  return screen.getByRole('region', { name: /conversation/i })
 }
 
 function getChatRequestBody(callIndex = 0) {
@@ -49,6 +105,11 @@ describe('Ask Tomi chat', () => {
     window.sessionStorage.clear()
     vi.mocked(track).mockClear()
     vi.mocked(downloadCvPdf).mockClear()
+    vi.mocked(openMatchedCvPreview).mockClear()
+    vi.mocked(parseJdFile).mockReset()
+    vi.mocked(parseJdFile).mockResolvedValue(
+      'Senior frontend engineer. React TypeScript Next.js.',
+    )
     vi.stubGlobal(
       'fetch',
       vi.fn(async () =>
@@ -87,14 +148,35 @@ describe('Ask Tomi chat', () => {
     expect(
       screen.getByRole('button', { name: 'What’s your tech stack?' }),
     ).toBeInTheDocument()
+    const downloadCv = screen.getByRole('button', { name: 'Download CV' })
+    const scheduleCall = screen.getByRole('button', { name: 'Schedule call' })
+    expect(downloadCv).toBeInTheDocument()
+    expect(screen.getByTestId('download-cv-chip')).toBeInTheDocument()
+    expect(screen.getByTestId('download-cv-chevron')).toBeInTheDocument()
+    expect(downloadCv.className).toMatch(/\bh-10\b/)
+    expect(downloadCv.className).not.toMatch(/(?:^|\s)h-14(?:\s|$)/)
+    expect(downloadCv.className).toMatch(/\bsm:h-12\b/)
+    expect(downloadCv).toHaveClass('w-full')
+    expect(screen.getByTestId('action-line')).toHaveClass('sm:grid-cols-2')
+    expect(screen.getByTestId('starter-lines')).toHaveClass('sm:grid-cols-2')
+    expect(screen.getByTestId('action-line-rest')).toHaveClass('sm:flex-row')
+    expect(scheduleCall).toHaveClass('w-full')
+    expect(scheduleCall.className).not.toMatch(/\bsm:w-auto\b/)
+    expect(scheduleCall.parentElement).toHaveClass('sm:flex-1')
+    const techStack = screen.getByRole('button', {
+      name: 'What’s your tech stack?',
+    })
+    expect(techStack).toHaveClass('w-full')
+    expect(techStack.parentElement).toHaveClass('sm:flex-1')
+    expect(scheduleCall.className).toMatch(/\bh-10\b/)
     expect(
-      screen.getByRole('button', { name: 'Schedule call' }),
-    ).toBeInTheDocument()
+      downloadCv.compareDocumentPosition(scheduleCall) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
     expect(screen.getByTestId('schedule-call-chip')).toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: 'Download CV' }),
-    ).toBeInTheDocument()
-    expect(screen.getByTestId('download-cv-chip')).toBeInTheDocument()
+      screen.queryByRole('menuitem', { name: 'Fullstack CV' }),
+    ).not.toBeInTheDocument()
     expect(
       screen.getByRole('button', {
         name: 'How do you structure a React + TypeScript app?',
@@ -335,7 +417,9 @@ describe('Ask Tomi chat', () => {
         'Tomi is a full-stack engineer based in Prague.',
       ),
     ).toBeInTheDocument()
-    expect(screen.getByText('What’s your tech stack?')).toBeInTheDocument()
+    expect(
+      within(conversation()).getByText('What’s your tech stack?'),
+    ).toBeInTheDocument()
 
     expect(track).toHaveBeenCalledWith(
       'Ask Tomi Result',
@@ -344,6 +428,45 @@ describe('Ask Tomi chat', () => {
         latency_ms: expect.any(Number),
       }),
     )
+  })
+
+  it('retries once when the first chat request fails to reach the service', async () => {
+    const user = userEvent.setup()
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce(
+        Response.json({
+          answer: 'Tomi is a full-stack engineer based in Prague.',
+        }),
+      )
+    vi.stubGlobal('fetch', fetchMock)
+
+    await openAskTomi(user)
+    await user.click(screen.getByRole('button', { name: 'What’s your tech stack?' }))
+
+    expect(
+      await screen.findByText(
+        'Tomi is a full-stack engineer based in Prague.',
+      ),
+    ).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(getChatRequestBody(0).question).toBe('What’s your tech stack?')
+    expect(getChatRequestBody(1).question).toBe('What’s your tech stack?')
+  })
+
+  it('does not retry when the chat service returns an error status', async () => {
+    const user = userEvent.setup()
+    const fetchMock = vi.fn(async () =>
+      Response.json({ error: 'rate limit exceeded' }, { status: 429 }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+
+    await openAskTomi(user)
+    await user.click(screen.getByRole('button', { name: 'What’s your tech stack?' }))
+
+    expect(await screen.findByText('rate limit exceeded')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
   it('submits a typed question from the composer', async () => {
@@ -437,6 +560,9 @@ describe('Ask Tomi chat', () => {
 
     expect(
       screen.queryByText('Tomi is a full-stack engineer based in Prague.'),
+    ).not.toBeInTheDocument()
+    expect(
+      within(chatNav()).queryByRole('button', { name: 'What’s your tech stack?' }),
     ).not.toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: 'What’s your tech stack?' }),
@@ -589,7 +715,9 @@ describe('Ask Tomi chat', () => {
     await openAskTomi(user)
     await user.click(screen.getByRole('button', { name: 'Schedule call' }))
 
-    expect(await screen.findByText('Schedule call')).toBeInTheDocument()
+    expect(
+      await within(conversation()).findByText('Schedule call'),
+    ).toBeInTheDocument()
     expect(
       await screen.findByText(/reply with/i),
     ).toBeInTheDocument()
@@ -622,22 +750,213 @@ describe('Ask Tomi chat', () => {
     expect(chatCalls).toHaveLength(0)
   })
 
-  it('downloads the CV PDF when Download CV is chosen', async () => {
+  it('lists the three CVs when Download CV is opened', async () => {
     const user = userEvent.setup()
     await openAskTomi(user)
 
-    await user.click(screen.getByRole('button', { name: 'Download CV' }))
+    const downloadCv = screen.getByRole('button', { name: 'Download CV' })
+    downloadCv.getBoundingClientRect = () =>
+      ({
+        width: 320,
+        height: 40,
+        top: 0,
+        left: 0,
+        right: 320,
+        bottom: 40,
+        x: 0,
+        y: 0,
+        toJSON() {
+          return {}
+        },
+      }) as DOMRect
+    await user.click(downloadCv)
 
-    expect(downloadCvPdf).toHaveBeenCalledTimes(1)
-    expect(track).toHaveBeenCalledWith('Ask Tomi Chip Clicked', {
-      chip: 'download_cv',
-    })
-    expect(track).toHaveBeenCalledWith('Ask Tomi Action', {
-      action: 'download_cv',
-    })
+    expect(
+      await screen.findByRole('menuitem', { name: 'Fullstack CV' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('menuitem', { name: 'Frontend CV' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('menuitem', { name: 'Backend CV' }),
+    ).toBeInTheDocument()
+    const matchJd = screen.getByRole('menuitem', { name: 'Match to your JD' })
+    expect(matchJd).toBeInTheDocument()
+    expect(matchJd).not.toHaveClass('bg-muted')
+    expect(screen.getByRole('menuitem', { name: 'Fullstack CV' })).not.toHaveClass(
+      'bg-muted',
+    )
+    const menu = screen.getByRole('menu')
+    expect(menu).toHaveStyle({ width: '320px' })
+    for (const name of [
+      'Fullstack CV',
+      'Frontend CV',
+      'Backend CV',
+      'Match to your JD',
+    ]) {
+      expect(screen.getByRole('menuitem', { name })).toHaveClass(
+        'w-full',
+        'cursor-pointer',
+      )
+    }
+    expect(downloadCvPdf).not.toHaveBeenCalled()
     expect(fetch).not.toHaveBeenCalled()
     expect(screen.queryByText(/tomi is thinking/i)).not.toBeInTheDocument()
   })
+
+  it('opens a PDF or DOCX picker when Match to your JD is chosen', async () => {
+    const user = userEvent.setup()
+    await openAskTomi(user)
+
+    const input = screen.getByTestId('match-jd-file')
+    expect(input.getAttribute('accept')).toContain('.pdf')
+    expect(input.getAttribute('accept')).toContain('.docx')
+    const clickSpy = vi.spyOn(input, 'click')
+
+    await user.click(screen.getByRole('button', { name: 'Download CV' }))
+    await user.click(
+      await screen.findByRole('menuitem', { name: 'Match to your JD' }),
+    )
+
+    expect(clickSpy).toHaveBeenCalled()
+    expect(downloadCvPdf).not.toHaveBeenCalled()
+    expect(fetch).not.toHaveBeenCalled()
+    expect(screen.queryByText(/tomi is thinking/i)).not.toBeInTheDocument()
+  })
+
+  it('shows a matched CV preview after a readable job-description file', async () => {
+    const user = userEvent.setup()
+    const fetchMock = vi.mocked(fetch)
+    fetchMock.mockImplementation(async (input) => {
+      if (String(input).includes('/cv-match')) {
+        return Response.json({
+          answer: 'I matched this to a senior frontend role.',
+          role: 'frontend',
+          cv: MATCHED_CV,
+          omitted_tools: [],
+        })
+      }
+      return Response.json({ answer: 'chat should not run' })
+    })
+    await openAskTomi(user)
+
+    await user.click(screen.getByRole('button', { name: 'Download CV' }))
+    await user.click(
+      await screen.findByRole('menuitem', { name: 'Match to your JD' }),
+    )
+    const file = new File(['react'], 'frontend-jd.pdf', {
+      type: 'application/pdf',
+    })
+    await user.upload(screen.getByTestId('match-jd-file'), file)
+
+    expect(
+      await within(conversation()).findByText(/Match to your JD \(frontend-jd\.pdf\)/),
+    ).toBeInTheDocument()
+    expect(
+      await screen.findByText('I matched this to a senior frontend role.'),
+    ).toBeInTheDocument()
+    expect(await screen.findByTestId('cv-match-preview')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Preview' })).toBeInTheDocument()
+    expect(parseJdFile).toHaveBeenCalled()
+    const matchCalls = fetchMock.mock.calls.filter((call) =>
+      String(call[0]).includes('/cv-match'),
+    )
+    expect(matchCalls.length).toBeGreaterThan(0)
+    expect(String(matchCalls[0]?.[0])).toBe(TOMI_CV_MATCH_URL)
+    const chatCalls = fetchMock.mock.calls.filter((call) =>
+      String(call[0]).includes('/chat'),
+    )
+    expect(chatCalls).toHaveLength(0)
+    expect(downloadCvPdf).not.toHaveBeenCalled()
+  })
+
+  it('shows an error for a bad job-description file without calling the APIs', async () => {
+    const user = userEvent.setup()
+    vi.mocked(parseJdFile).mockRejectedValueOnce(
+      new JdParseError(
+        'That file had no readable text. Use a text PDF or a DOCX file.',
+      ),
+    )
+    await openAskTomi(user)
+
+    await user.click(screen.getByRole('button', { name: 'Download CV' }))
+    await user.click(
+      await screen.findByRole('menuitem', { name: 'Match to your JD' }),
+    )
+    await user.upload(
+      screen.getByTestId('match-jd-file'),
+      new File(['%PDF'], 'scanned-jd.pdf', { type: 'application/pdf' }),
+    )
+
+    expect(
+      await screen.findByText(
+        'That file had no readable text. Use a text PDF or a DOCX file.',
+      ),
+    ).toBeInTheDocument()
+    expect(fetch).not.toHaveBeenCalled()
+    expect(downloadCvPdf).not.toHaveBeenCalled()
+  })
+
+  it('opens the matched CV in a new tab from Preview', async () => {
+    const user = userEvent.setup()
+    const fetchMock = vi.mocked(fetch)
+    fetchMock.mockImplementation(async (input) => {
+      if (String(input).includes('/cv-match')) {
+        return Response.json({
+          answer: 'I matched this to a senior frontend role.',
+          role: 'frontend',
+          cv: MATCHED_CV,
+          omitted_tools: [],
+        })
+      }
+      return Response.json({ answer: 'chat should not run' })
+    })
+    await openAskTomi(user)
+
+    await user.click(screen.getByRole('button', { name: 'Download CV' }))
+    await user.click(
+      await screen.findByRole('menuitem', { name: 'Match to your JD' }),
+    )
+    await user.upload(
+      screen.getByTestId('match-jd-file'),
+      new File(['react'], 'frontend-jd.pdf', { type: 'application/pdf' }),
+    )
+    const previewButton = await screen.findByRole('button', { name: 'Preview' })
+    fetchMock.mockClear()
+    await user.click(previewButton)
+
+    expect(openMatchedCvPreview).toHaveBeenCalledTimes(1)
+    expect(fetch).not.toHaveBeenCalled()
+    expect(track).toHaveBeenCalledWith('Ask Tomi Action', {
+      action: 'preview_cv',
+    })
+  })
+
+  it.each([
+    ['Fullstack CV', 'fullstack'],
+    ['Frontend CV', 'frontend'],
+    ['Backend CV', 'backend'],
+  ] as const)(
+    'downloads the %s PDF without asking the chat',
+    async (label, variant) => {
+      const user = userEvent.setup()
+      await openAskTomi(user)
+
+      await user.click(screen.getByRole('button', { name: 'Download CV' }))
+      await user.click(await screen.findByRole('menuitem', { name: label }))
+
+      expect(downloadCvPdf).toHaveBeenCalledTimes(1)
+      expect(downloadCvPdf).toHaveBeenCalledWith(variant)
+      expect(track).toHaveBeenCalledWith('Ask Tomi Chip Clicked', {
+        chip: `download_cv_${variant}`,
+      })
+      expect(track).toHaveBeenCalledWith('Ask Tomi Action', {
+        action: `download_cv_${variant}`,
+      })
+      expect(fetch).not.toHaveBeenCalled()
+      expect(screen.queryByText(/tomi is thinking/i)).not.toBeInTheDocument()
+    },
+  )
 
   it('previews slots for a Cal.com link without booking', async () => {
     const user = userEvent.setup()
@@ -839,5 +1158,264 @@ describe('Ask Tomi chat', () => {
     expect(
       screen.getByRole('button', { name: 'What’s your tech stack?' }),
     ).toBeInTheDocument()
+  })
+
+  it('lists the current chat in the sidebar', () => {
+    const { container } = renderApp('/')
+
+    const myChat = screen.getByText('My chat')
+    const pages = screen.getByText('Pages')
+    expect(myChat).toBeInTheDocument()
+    expect(myChat.className).toContain('uppercase')
+    expect(myChat.className).toContain('tracking-[0.14em]')
+    expect(pages.className).toContain('uppercase')
+
+    const asideText = container.querySelector('aside')?.textContent ?? ''
+    expect(asideText.indexOf('Pages')).toBeGreaterThanOrEqual(0)
+    expect(asideText.indexOf('Pages')).toBeLessThan(asideText.indexOf('My chat'))
+    expect(asideText.indexOf('My chat')).toBeLessThan(asideText.indexOf('Privacy'))
+
+    const newChat = screen.getByRole('button', { name: 'New chat' })
+    expect(newChat).toBeEnabled()
+    expect(newChat).toHaveClass('cursor-pointer')
+    expect(newChat.className).not.toMatch(/bg-secondary/)
+    expect(screen.queryByRole('button', { name: 'Current chat' })).not.toBeInTheDocument()
+  })
+
+  it('keeps the previous chat in the sidebar when starting a new one', async () => {
+    const user = userEvent.setup()
+    renderApp('/')
+
+    await user.click(screen.getByRole('button', { name: 'What’s your tech stack?' }))
+    expect(
+      await screen.findByText('Tomi is a full-stack engineer based in Prague.'),
+    ).toBeInTheDocument()
+    const firstSession = getChatRequestBody(0).session_id
+
+    await user.click(screen.getByRole('button', { name: 'New chat' }))
+
+    expect(
+      within(screen.getByRole('region', { name: /conversation/i })).getByRole(
+        'button',
+        { name: 'What’s your tech stack?' },
+      ),
+    ).toBeInTheDocument()
+    expect(
+      within(chatNav()).getByRole('button', { name: 'What’s your tech stack?' }),
+    ).toHaveClass('cursor-pointer')
+    expect(
+      within(chatNav()).queryByRole('button', { name: 'Current chat' }),
+    ).not.toBeInTheDocument()
+
+    await user.type(screen.getByLabelText('Question'), 'What other projects?')
+    await user.click(screen.getByRole('button', { name: 'Ask' }))
+    await waitFor(() => {
+      expect(vi.mocked(fetch).mock.calls).toHaveLength(2)
+    })
+    expect(getChatRequestBody(1).session_id).not.toBe(firstSession)
+  })
+
+  it('opens a previous chat and keeps that conversation', async () => {
+    const user = userEvent.setup()
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        Response.json({ answer: 'First answer about the stack.' }),
+      )
+      .mockResolvedValueOnce(
+        Response.json({ answer: 'Second answer about projects.' }),
+      )
+      .mockResolvedValueOnce(
+        Response.json({ answer: 'Follow-up on the stack.' }),
+      )
+    vi.stubGlobal('fetch', fetchMock)
+    renderApp('/')
+
+    await user.click(screen.getByRole('button', { name: 'What’s your tech stack?' }))
+    expect(
+      await screen.findByText('First answer about the stack.'),
+    ).toBeInTheDocument()
+    const firstSession = getChatRequestBody(0).session_id
+
+    await user.click(screen.getByRole('button', { name: 'New chat' }))
+    await user.type(screen.getByLabelText('Question'), 'What other projects?')
+    await user.click(screen.getByRole('button', { name: 'Ask' }))
+    expect(
+      await screen.findByText('Second answer about projects.'),
+    ).toBeInTheDocument()
+
+    await user.click(
+      within(chatNav()).getByRole('button', { name: 'What’s your tech stack?' }),
+    )
+
+    const conversation = screen.getByRole('region', { name: /conversation/i })
+    expect(within(conversation).getByText('What’s your tech stack?')).toBeInTheDocument()
+    expect(
+      within(conversation).getByText('First answer about the stack.'),
+    ).toBeInTheDocument()
+    expect(
+      within(conversation).queryByText('What other projects?'),
+    ).not.toBeInTheDocument()
+    expect(
+      within(chatNav()).getByRole('button', { name: 'What’s your tech stack?' }),
+    ).toBeInTheDocument()
+    expect(
+      within(chatNav()).getByRole('button', { name: 'What other projects?' }),
+    ).toBeInTheDocument()
+    expect(
+      within(chatNav()).queryByRole('button', { name: 'Current chat' }),
+    ).not.toBeInTheDocument()
+
+    await user.type(screen.getByLabelText('Question'), 'Tell me more about that')
+    await user.click(screen.getByRole('button', { name: 'Ask' }))
+    expect(
+      await screen.findByText('Follow-up on the stack.'),
+    ).toBeInTheDocument()
+    expect(getChatRequestBody(2).session_id).toBe(firstSession)
+    expect(getChatRequestBody(2).question).toBe('Tell me more about that')
+  })
+
+  it('restores the open chat and the previous chat after refresh', async () => {
+    const user = userEvent.setup()
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        Response.json({ answer: 'First answer about the stack.' }),
+      )
+      .mockResolvedValueOnce(
+        Response.json({ answer: 'Second answer about projects.' }),
+      )
+    vi.stubGlobal('fetch', fetchMock)
+    const first = renderApp('/')
+
+    await user.click(screen.getByRole('button', { name: 'What’s your tech stack?' }))
+    expect(
+      await screen.findByText('First answer about the stack.'),
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'New chat' }))
+    await user.type(screen.getByLabelText('Question'), 'What other projects?')
+    await user.click(screen.getByRole('button', { name: 'Ask' }))
+    expect(
+      await screen.findByText('Second answer about projects.'),
+    ).toBeInTheDocument()
+
+    first.unmount()
+    renderApp('/')
+
+    expect(
+      within(conversation()).getByText('What other projects?'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Second answer about projects.')).toBeInTheDocument()
+    expect(
+      within(chatNav()).getByRole('button', { name: 'What other projects?' }),
+    ).toBeInTheDocument()
+    expect(
+      within(chatNav()).getByRole('button', { name: 'What’s your tech stack?' }),
+    ).toBeInTheDocument()
+    expect(
+      within(chatNav()).queryByRole('button', { name: 'Current chat' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('drops a chat that has been idle for more than 30 minutes', async () => {
+    const user = userEvent.setup()
+    const first = renderApp('/')
+
+    await user.type(
+      screen.getByLabelText('Question'),
+      'Where did the Prague office sit?',
+    )
+    await user.click(screen.getByRole('button', { name: 'Ask' }))
+    expect(
+      await screen.findByText('Tomi is a full-stack engineer based in Prague.'),
+    ).toBeInTheDocument()
+
+    const raw = window.localStorage.getItem(TOMI_CHAT_HISTORY_KEY)
+    expect(raw).toEqual(expect.any(String))
+    const parsed = JSON.parse(String(raw)) as {
+      chats: { updatedAt: number }[]
+    }
+    const stale = Date.now() - 31 * 60 * 1000
+    for (const chat of parsed.chats) chat.updatedAt = stale
+    window.localStorage.setItem(TOMI_CHAT_HISTORY_KEY, JSON.stringify(parsed))
+
+    first.unmount()
+    renderApp('/')
+
+    expect(
+      screen.queryByText('Where did the Prague office sit?'),
+    ).not.toBeInTheDocument()
+    expect(
+      within(chatNav()).queryByRole('button', {
+        name: 'Where did the Prague office sit?',
+      }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'What’s your tech stack?' }),
+    ).toBeInTheDocument()
+    expect(
+      within(chatNav()).queryByRole('button', { name: 'Current chat' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('disables New chat after three chats', async () => {
+    const user = userEvent.setup()
+    renderApp('/')
+
+    await user.click(screen.getByRole('button', { name: 'What’s your tech stack?' }))
+    expect(
+      await screen.findByText('Tomi is a full-stack engineer based in Prague.'),
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'New chat' }))
+    await user.type(screen.getByLabelText('Question'), 'What other projects?')
+    await user.click(screen.getByRole('button', { name: 'Ask' }))
+    expect(
+      await within(conversation()).findByText('What other projects?'),
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'New chat' }))
+    await user.type(screen.getByLabelText('Question'), 'How do you test?')
+    await user.click(screen.getByRole('button', { name: 'Ask' }))
+    expect(
+      await within(conversation()).findByText('How do you test?'),
+    ).toBeInTheDocument()
+
+    expect(screen.getByRole('button', { name: 'New chat' })).toBeDisabled()
+    expect(
+      within(chatNav()).getByRole('button', { name: 'What’s your tech stack?' }),
+    ).toBeInTheDocument()
+    expect(
+      within(chatNav()).getByRole('button', { name: 'What other projects?' }),
+    ).toBeInTheDocument()
+    expect(
+      within(chatNav()).getByRole('button', { name: 'How do you test?' }),
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Clear chat' }))
+
+    expect(screen.getByRole('button', { name: 'New chat' })).toBeEnabled()
+    expect(
+      within(chatNav()).queryByRole('button', { name: 'How do you test?' }),
+    ).not.toBeInTheDocument()
+    expect(
+      within(chatNav()).getByRole('button', { name: 'What other projects?' }),
+    ).toBeInTheDocument()
+  })
+
+  it('hides the chat list away from Ask Tomi', async () => {
+    const user = userEvent.setup()
+    renderApp('/')
+
+    const pagesNav = screen.getByRole('navigation', { name: /pages/i })
+    await user.click(
+      within(pagesNav).getByRole('link', { name: 'Theme Playground' }),
+    )
+
+    expect(screen.queryByText('My chat')).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('navigation', { name: 'My chat' }),
+    ).not.toBeInTheDocument()
   })
 })
