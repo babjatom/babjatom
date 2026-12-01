@@ -68,7 +68,6 @@ h1 {
   letter-spacing: -0.02em;
   line-height: 1.05;
 }
-.aka { font-weight: 600; }
 .headline { margin-top: 3px; font-size: 11pt; font-weight: 500; }
 .contact { margin-top: 3px; font-size: 9pt; line-height: 1.4; }
 h2 {
@@ -169,7 +168,7 @@ export function matchedCvHtml(
   <body>
     <div class="opening">
     <header>
-      <h1>Tomas Babjak <span class="aka">(Tomi)</span></h1>
+      <h1>Tomas Babjak</h1>
       <p class="headline">${escapeHtml(cv.headline)}</p>
       <p class="contact">
         <a href="mailto:babjatom@gmail.com">babjatom@gmail.com</a>
@@ -203,22 +202,16 @@ export function matchedCvHtml(
 </html>`
 }
 
-export function printMatchedCv(
+export function openMatchedCvPreview(
   cv: MatchedCv,
   openWindow: typeof window.open = window.open.bind(window),
 ): boolean {
   const html = matchedCvHtml(cv)
-  const popup = openWindow('', '_blank', 'noopener,noreferrer')
-  if (!popup) return false
-  popup.document.open()
-  popup.document.write(html)
-  popup.document.close()
-  popup.focus()
-  popup.onload = () => {
-    popup.print()
-  }
-  if (popup.document.readyState === 'complete') {
-    popup.print()
+  const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }))
+  const tab = openWindow(url, '_blank', 'noopener,noreferrer')
+  if (!tab) {
+    URL.revokeObjectURL(url)
+    return false
   }
   return true
 }
