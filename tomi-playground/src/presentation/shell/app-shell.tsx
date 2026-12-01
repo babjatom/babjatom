@@ -1,24 +1,41 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
+  ExternalLink,
+  FileText,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
+  Plus,
   SwatchBook,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { track } from '@/infrastructure/analytics'
 import { cn } from '@/lib/utils'
+import { IfsBackground } from '@/presentation/shared/ifs-background'
 import { MazeLightBackground } from '@/presentation/shared/maze-light-background'
+import { useTomiChat } from '@/presentation/ask-tomi/use-tomi-chat'
 import { useTheme } from '@/presentation/theme/theme-provider'
 
-const pages = [
-  { to: '/', label: 'Ask Tomi', end: true },
-  { to: '/adsb-radar', label: 'ADS-B radar', end: false },
-  { to: '/theme-playground', label: 'Theme Playground', end: false },
-  { to: '/analytics', label: 'Analytics', end: false },
-  { to: '/dos-games', label: 'Dos games', end: false },
-] as const
+type ShellPage =
+  | { kind: 'route'; to: string; label: string; end: boolean }
+  | { kind: 'external'; href: string; label: string }
+
+const pages: ShellPage[] = [
+  { kind: 'route', to: '/', label: 'Ask Tomi', end: true },
+  { kind: 'route', to: '/adsb-radar', label: 'ADS-B radar', end: false },
+  { kind: 'route', to: '/theme-playground', label: 'Theme Playground', end: false },
+  { kind: 'route', to: '/analytics', label: 'Analytics', end: false },
+  { kind: 'route', to: '/dos-games', label: 'Dos games', end: false },
+  {
+    kind: 'external',
+    href: 'https://flood.tomibabjak.dev/',
+    label: 'Flood monitor',
+  },
+]
+
+const sectionTitleClassName =
+  'text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground'
 
 const navItemClassName = ({ isActive }: { isActive: boolean }) =>
   cn(
@@ -27,6 +44,51 @@ const navItemClassName = ({ isActive }: { isActive: boolean }) =>
       ? 'border-primary bg-primary/10 text-foreground'
       : 'border-transparent bg-secondary/50 hover:bg-secondary',
   )
+
+function ChatHistoryNav({ onNavigate }: { onNavigate: () => void }) {
+  const { chatList, newChatDisabled, startNewChat, selectChat } = useTomiChat()
+
+  return (
+    <div className="mb-4">
+      <p className={cn(sectionTitleClassName, 'mb-2')}>My chat</p>
+      <button
+        type="button"
+        className="flex w-full cursor-pointer items-center gap-2 rounded-md px-1 py-1.5 text-left text-sm text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+        disabled={newChatDisabled}
+        onClick={() => {
+          startNewChat()
+          onNavigate()
+        }}
+      >
+        <Plus className="h-4 w-4 shrink-0" aria-hidden />
+        New chat
+      </button>
+      <nav
+        className="flex max-h-64 flex-col overflow-y-auto"
+        aria-label="My chat"
+      >
+        {chatList.map((chat) => (
+          <button
+            key={chat.id}
+            type="button"
+            aria-current={chat.active ? 'true' : undefined}
+            onClick={() => {
+              selectChat(chat.id)
+              onNavigate()
+            }}
+            className={cn(
+              'flex w-full cursor-pointer items-center gap-2 rounded-md px-1 py-1.5 text-left text-sm text-muted-foreground hover:text-foreground',
+              chat.active && 'text-foreground',
+            )}
+          >
+            <FileText className="h-4 w-4 shrink-0" aria-hidden />
+            <span className="truncate">{chat.label}</span>
+          </button>
+        ))}
+      </nav>
+    </div>
+  )
+}
 
 const MOBILE_BREAKPOINT = '(max-width: 1023px)'
 
@@ -74,7 +136,7 @@ export function AppShell() {
   const menuPanel = (
     <>
       <div className="mb-3 flex items-center justify-between">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+        <p className={sectionTitleClassName}>
           Pages
         </p>
         <Button
@@ -88,23 +150,41 @@ export function AppShell() {
         </Button>
       </div>
       <nav className="mb-4 flex flex-col gap-2" aria-label="Pages">
-        {pages.map((page) => (
-          <NavLink
-            key={page.to}
-            to={page.to}
-            end={page.end}
-            onClick={() => {
-              track('Nav Clicked', { to: page.to, source: 'sidebar' })
-              closeMobileMenu()
-            }}
-            className={navItemClassName}
-          >
-            {page.label}
-          </NavLink>
-        ))}
+        {pages.map((page) =>
+          page.kind === 'external' ? (
+            <a
+              key={page.href}
+              href={page.href}
+              target="_blank"
+              rel="noreferrer"
+              title="Opens in a new tab"
+              onClick={() => {
+                track('Nav Clicked', { to: page.href, source: 'sidebar' })
+                closeMobileMenu()
+              }}
+              className={navItemClassName({ isActive: false })}
+            >
+              <span className="flex items-center justify-between gap-2">{page.label}<ExternalLink className="h-4 w-4 shrink-0" aria-hidden /></span>
+            </a>
+          ) : (
+            <NavLink
+              key={page.to}
+              to={page.to}
+              end={page.end}
+              onClick={() => {
+                track('Nav Clicked', { to: page.to, source: 'sidebar' })
+                closeMobileMenu()
+              }}
+              className={navItemClassName}
+            >
+              {page.label}
+            </NavLink>
+          ),
+        )}
       </nav>
 
       <div className="mt-6 border-t border-border/60 pt-4">
+        {isAskTomi && <ChatHistoryNav onNavigate={closeMobileMenu} />}
         <NavLink
           to="/privacy"
           onClick={() => {
@@ -134,6 +214,7 @@ export function AppShell() {
       )}
     >
       <MazeLightBackground />
+      <IfsBackground />
       <aside
         className={cn(
           'relative z-30 shrink-0 border-b border-border/80 bg-card/70 pt-[env(safe-area-inset-top)] backdrop-blur-md transition-[width,padding] duration-300 lg:min-h-screen lg:border-b-0 lg:border-r lg:pt-0',
