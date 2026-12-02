@@ -44,54 +44,45 @@ html, body { margin: 0; padding: 0; }
 body {
   color: #1c1917;
   font-family: "Exo 2", sans-serif;
-  font-size: 9.5pt;
+  font-size: 10pt;
   font-weight: 400;
-  line-height: 1.35;
+  line-height: 1.45;
 }
 a { color: inherit; text-decoration: none; }
 h1, h2, p { margin: 0; }
 header { border-bottom: 1.25pt solid #1c1917; padding-bottom: 8px; }
-.opening { font-size: 10.5pt; line-height: 1.48; }
-.opening h1 { font-size: 26pt; line-height: 1.05; }
-.opening .headline { margin-top: 6px; font-size: 12pt; line-height: 1.3; }
-.opening .contact { margin-top: 5px; font-size: 9.5pt; line-height: 1.35; }
-.opening .summary { margin-top: 16px; line-height: 1.5; }
-.opening h2 { margin-top: 18px; margin-bottom: 8px; }
-.opening .skills div { margin-top: 5px; }
-.opening .job { margin-top: 16px; }
-.opening .stack { font-size: 9.3pt; }
-.opening li + li { margin-top: 5px; }
 h1 {
   font-family: "Exo 2", sans-serif;
-  font-size: 22pt;
+  font-size: 26pt;
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.05;
 }
-.headline { margin-top: 3px; font-size: 11pt; font-weight: 500; }
-.contact { margin-top: 3px; font-size: 9pt; line-height: 1.4; }
+.headline { margin-top: 5px; font-size: 12pt; font-weight: 500; }
+.contact { margin-top: 4px; font-size: 10pt; line-height: 1.4; }
 h2 {
-  margin: 8px 0 4px;
+  margin: 16px 0 6px;
   border-bottom: 0.6pt solid #1c1917;
   padding-bottom: 1px;
-  font-size: 9.5pt;
+  font-size: 11pt;
   font-weight: 600;
   letter-spacing: 0.12em;
   line-height: 1.2;
   text-transform: uppercase;
   break-after: avoid;
 }
-.summary { margin-top: 9px; }
+.summary { margin-top: 10px; }
 .skills { margin: 0; }
+.skills div + div { margin-top: 3px; }
 .skills div {
   display: grid;
   grid-template-columns: 7.6em 1fr;
   column-gap: 8px;
-  margin-top: 1px;
 }
 .skills dt { font-weight: 600; }
 .skills dd { margin: 0; }
-.job, .project { break-inside: avoid; margin-top: 6px; }
+.job, .project { break-inside: avoid; margin-top: 11px; }
+h2 + .job, h2 + .project { margin-top: 0; }
 .end-matter { break-inside: avoid; }
 .row {
   display: flex;
@@ -102,10 +93,9 @@ h2 {
 .role { font-weight: 600; }
 .when { flex: none; font-variant-numeric: tabular-nums; font-weight: 500; }
 .meta, .stack { color: #292524; }
-.stack { font-size: 8.8pt; }
 ul { margin: 2px 0 0; padding-left: 1.05em; }
 li { margin: 0; padding: 0; }
-li + li { margin-top: 2px; }
+li + li { margin-top: 3px; }
 `.trim()
 }
 
@@ -137,15 +127,9 @@ export function matchedCvHtml(
     </article>`
     })
     .join('\n')
-  const openingJobs = cv.jobs.slice(0, 2)
-  const restJobs = cv.jobs.slice(2)
-  const openingJobsHtml = jobsFor(openingJobs)
-  const restJobsHtml = jobsFor(restJobs)
-
-  function jobsFor(list: MatchedCv['jobs']): string {
-    return list
-      .map((job) => {
-        return `<article class="job">
+  const jobsHtml = cv.jobs
+    .map((job) => {
+      return `<article class="job">
       <div class="row">
         <p class="role">${escapeHtml(job.title)}</p>
         <p class="when">${escapeHtml(job.when)}</p>
@@ -154,9 +138,8 @@ export function matchedCvHtml(
       <p class="stack">${escapeHtml(job.stack)}</p>
       ${bulletsHtml(job.bullets)}
     </article>`
-      })
-      .join('\n')
-  }
+    })
+    .join('\n')
 
   return `<!doctype html>
 <html lang="en">
@@ -166,7 +149,6 @@ export function matchedCvHtml(
     <style>${printCss(origin)}</style>
   </head>
   <body>
-    <div class="opening">
     <header>
       <h1>Tomas Babjak</h1>
       <p class="headline">${escapeHtml(cv.headline)}</p>
@@ -186,9 +168,7 @@ export function matchedCvHtml(
     <h2>Skills</h2>
     <dl class="skills">${skills}</dl>
     <h2>Experience</h2>
-    ${openingJobsHtml}
-    </div>
-    ${restJobsHtml}
+    ${jobsHtml}
     <h2>Projects</h2>
     ${projects}
     <div class="end-matter">
