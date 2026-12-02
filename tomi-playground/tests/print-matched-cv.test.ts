@@ -20,6 +20,15 @@ const cv: MatchedCv = {
       pageBreak: false,
       bullets: ['Built public pages in React.'],
     },
+    {
+      id: 'propertyguru',
+      title: 'Tech Lead · PropertyGuru.com.sg',
+      when: '2017–2021',
+      location: 'Singapore',
+      stack: 'React',
+      pageBreak: true,
+      bullets: ['Led a 4-person team.'],
+    },
   ],
   projects: [
     {
@@ -43,6 +52,7 @@ describe('matchedCvHtml', () => {
     expect(html).toContain('React, Next.js')
     expect(html).toContain('Exo 2')
     expect(html).not.toContain('<script')
+    expect(html).not.toContain('page-break')
   })
 })
 

@@ -38,15 +38,15 @@ function printCss(origin = window.location.origin): string {
   font-weight: 600;
   src: url("${font600}") format("woff2");
 }
-@page { size: A4; margin: 12mm 14mm 12mm 14mm; }
+@page { size: A4; margin: 10mm 14mm 10mm 14mm; }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 body {
   color: #1c1917;
   font-family: "Exo 2", sans-serif;
-  font-size: 10pt;
+  font-size: 9.5pt;
   font-weight: 400;
-  line-height: 1.4;
+  line-height: 1.35;
 }
 a { color: inherit; text-decoration: none; }
 h1, h2, p { margin: 0; }
@@ -71,7 +71,7 @@ h1 {
 .headline { margin-top: 3px; font-size: 11pt; font-weight: 500; }
 .contact { margin-top: 3px; font-size: 9pt; line-height: 1.4; }
 h2 {
-  margin: 12px 0 5px;
+  margin: 8px 0 4px;
   border-bottom: 0.6pt solid #1c1917;
   padding-bottom: 1px;
   font-size: 9.5pt;
@@ -79,6 +79,7 @@ h2 {
   letter-spacing: 0.12em;
   line-height: 1.2;
   text-transform: uppercase;
+  break-after: avoid;
 }
 .summary { margin-top: 9px; }
 .skills { margin: 0; }
@@ -90,8 +91,8 @@ h2 {
 }
 .skills dt { font-weight: 600; }
 .skills dd { margin: 0; }
-.job, .project { break-inside: avoid; margin-top: 9px; }
-.page-break { break-before: page; margin-top: 0; }
+.job, .project { break-inside: avoid; margin-top: 6px; }
+.end-matter { break-inside: avoid; }
 .row {
   display: flex;
   justify-content: space-between;
@@ -144,8 +145,7 @@ export function matchedCvHtml(
   function jobsFor(list: MatchedCv['jobs']): string {
     return list
       .map((job) => {
-        const pageBreak = job.pageBreak ? ' page-break' : ''
-        return `<article class="job${pageBreak}">
+        return `<article class="job">
       <div class="row">
         <p class="role">${escapeHtml(job.title)}</p>
         <p class="when">${escapeHtml(job.when)}</p>
@@ -191,6 +191,7 @@ export function matchedCvHtml(
     ${restJobsHtml}
     <h2>Projects</h2>
     ${projects}
+    <div class="end-matter">
     <h2>Education</h2>
     <div class="row">
       <p class="role">${escapeHtml(cv.education.school)}</p>
@@ -198,6 +199,7 @@ export function matchedCvHtml(
     </div>
     <h2>Interests</h2>
     <p>${escapeHtml(cv.interests)}</p>
+    </div>
   </body>
 </html>`
 }
