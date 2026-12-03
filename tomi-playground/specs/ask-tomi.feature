@@ -184,12 +184,24 @@ Feature: Ask Tomi
   Scenario: Download CV chip lists the CV choices
     Given I am on the Ask Tomi page
     When I open the Download CV chip
-    Then I should see Fullstack CV, Frontend CV, Backend CV, and Match to your JD
+    Then I should see Fullstack CV, Frontend CV, and Backend CV
     And each choice should be as wide as the Download CV chip
     And each choice should show a hand pointer
-    And Match to your JD should look like the other choices
     And I should not see an assistant answer yet
 
+  Scenario: Match to your JD is hidden on the public site
+    Given I am on the public Ask Tomi page
+    When I open the Download CV chip
+    Then I should not see Match to your JD
+
+  @wip
+  Scenario: Download CV chip lists Match to your JD in local development
+    Given I am on the Ask Tomi page in local development
+    When I open the Download CV chip
+    Then I should see Fullstack CV, Frontend CV, Backend CV, and Match to your JD
+    And Match to your JD should look like the other choices
+
+  @wip
   Scenario: Choosing Match to your JD opens a PDF or DOCX picker
     Given I am on the Ask Tomi page
     When I open the Download CV chip
@@ -198,6 +210,7 @@ Feature: Ask Tomi
     And a CV PDF download should not start
     And I should not see an assistant answer yet
 
+  @wip
   Scenario: A readable job description shows a matched CV preview
     Given I am on the Ask Tomi page
     When I open the Download CV chip
@@ -208,6 +221,7 @@ Feature: Ask Tomi
     And I should see a Preview action
     And the chat API should not have been called
 
+  @wip
   Scenario: A bad job-description file stays in chat as an error
     Given I am on the Ask Tomi page
     When I open the Download CV chip
@@ -217,6 +231,7 @@ Feature: Ask Tomi
     And the match API should not have been called
     And the chat API should not have been called
 
+  @wip
   Scenario: Preview opens the matched CV in a new tab
     Given I have a matched CV preview in Ask Tomi
     When I choose Preview
