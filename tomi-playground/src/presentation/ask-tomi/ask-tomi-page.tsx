@@ -44,6 +44,11 @@ import {
 
 const NEAR_BOTTOM_PX = 80
 
+/** Match to your JD is unfinished: show it in local dev only, never on the public site. */
+function showMatchJd(): boolean {
+  return import.meta.env.DEV
+}
+
 const CV_CHOICES: { variant: CvVariant; label: string }[] = [
   { variant: 'fullstack', label: 'Fullstack CV' },
   { variant: 'frontend', label: 'Frontend CV' },
@@ -468,14 +473,16 @@ export function AskTomiPage() {
                               {label}
                             </DropdownMenuItem>
                           ))}
-                          <DropdownMenuItem
-                            className="w-full cursor-pointer"
-                            onSelect={() => {
-                              matchJdInputRef.current?.click()
-                            }}
-                          >
-                            Match to your JD
-                          </DropdownMenuItem>
+                          {showMatchJd() && (
+                            <DropdownMenuItem
+                              className="w-full cursor-pointer"
+                              onSelect={() => {
+                                matchJdInputRef.current?.click()
+                              }}
+                            >
+                              Match to your JD
+                            </DropdownMenuItem>
+                          )}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </Reveal>

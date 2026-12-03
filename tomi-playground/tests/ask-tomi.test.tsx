@@ -122,6 +122,7 @@ describe('Ask Tomi chat', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
     vi.restoreAllMocks()
   })
 
@@ -748,6 +749,22 @@ describe('Ask Tomi chat', () => {
       (call) => String(call[0]) === TOMI_CHAT_URL,
     )
     expect(chatCalls).toHaveLength(0)
+  })
+
+  it('hides Match to your JD on the public site', async () => {
+    vi.stubEnv('DEV', false)
+    const user = userEvent.setup()
+    await openAskTomi(user)
+
+    await user.click(screen.getByRole('button', { name: 'Download CV' }))
+
+    expect(
+      await screen.findByRole('menuitem', { name: 'Fullstack CV' }),
+    ).toBeInTheDocument()
+    expect(screen.getAllByRole('menuitem')).toHaveLength(3)
+    expect(
+      screen.queryByRole('menuitem', { name: 'Match to your JD' }),
+    ).not.toBeInTheDocument()
   })
 
   it('lists the three CVs when Download CV is opened', async () => {
