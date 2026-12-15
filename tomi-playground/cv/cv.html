@@ -2,19 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Tomas Babjak (Tomi), Senior Software Engineer &amp; Architect</title>
+    <title>Tomas Babjak (Tomi), Senior Full-stack Engineer</title>
     <link rel="stylesheet" href="cv.css" />
-
   </head>
   <body>
-    <div class="opening">
     <header>
       <h1>Tomas Babjak</h1>
-      <p class="headline">Senior Software Engineer &amp; Architect · Thailand</p>
+      <p class="headline">Senior Full-stack Engineer</p>
       <p class="contact">
         <a href="mailto:babjatom@gmail.com">babjatom@gmail.com</a>
-        ·
-        <a href="tel:+66827829578">+66 82 782 9578</a>
         ·
         <a href="https://www.linkedin.com/in/babyak">linkedin.com/in/babyak</a>
         ·
@@ -25,56 +21,43 @@
     </header>
 
     <p class="summary">
-      I'm a software engineer who ships and designs software, from small fixes
-      to complex production systems. For over 15 years I've worked with
-      engineering teams in Prague, Singapore, Bangkok, and Los Angeles, from
-      early startups to platforms at scale. That work includes an
-      image-compliance pipeline across about 80M images. My current stack
-      centers on React, Next.js, Go, Node.js, Postgres, AWS, and GCP; I pick
-      the languages, databases, and infrastructure that fit each problem. I
-      build with coding agents from specs, with a human review step before
-      production, and I shipped a grounded LLM assistant on Cloudflare Workers
-      AI.
+      Full-stack engineer with 15+ years at startups and large platforms, with
+      teams in Prague, Singapore, Bangkok and Los Angeles, including three
+      years as a hands-on CTO. I do my best work on products built on real
+      data: analytics dashboards, live database migrations with no downtime,
+      and pipelines over tens of millions of records. Currently working in
+      TypeScript, React, Next.js, Go, Postgres and AWS.
     </p>
 
     <h2>Skills</h2>
     <dl class="skills">
       <div>
         <dt>Languages</dt>
-        <dd>TypeScript, JavaScript, Go, Python, PHP, C#</dd>
+        <dd>TypeScript, JavaScript, Go, Python, PHP</dd>
       </div>
       <div>
         <dt>Frontend</dt>
         <dd>React, Next.js, Redux, Tailwind CSS, Storybook, Material UI</dd>
       </div>
       <div>
-        <dt>Backend</dt>
-        <dd>Node.js, NestJS, Go, Python, C/C++, PHP</dd>
-      </div>
-      <div>
-        <dt>Data</dt>
-        <dd>PostgreSQL, MySQL, MongoDB, DynamoDB</dd>
-      </div>
-      <div>
-        <dt>Cloud</dt>
+        <dt>Backend &amp; data</dt>
         <dd>
-          AWS (Lambda, Step Functions, AppSync), message queues, GCP, GKE,
-          Docker, Cloudflare Workers, R2, D1, GitHub Actions, Vercel
+          Node.js, NestJS, GraphQL, Temporal, PostgreSQL, MySQL, MongoDB,
+          DynamoDB, Redis
         </dd>
       </div>
       <div>
-        <dt>Observability</dt>
-        <dd>Datadog, Sentry, New Relic, Mixpanel</dd>
-      </div>
-      <div>
-        <dt>Practices</dt>
-        <dd>Testing, domain-driven design, Temporal durable executions</dd>
+        <dt>Cloud &amp; ops</dt>
+        <dd>
+          AWS (Lambda, Step Functions, AppSync), GCP, GKE, Docker, Cloudflare
+          Workers, GitHub Actions, Datadog, Sentry
+        </dd>
       </div>
       <div>
         <dt>AI tooling</dt>
         <dd>
-          Cursor, Claude Code, GitHub Copilot. Experimenting with local
-          open-source LLMs and inference on a rented GPU on vast.ai.
+          Claude Code, Claude Projects, Cursor, GitHub Copilot, local
+          open-source LLMs
         </dd>
       </div>
     </dl>
@@ -83,37 +66,37 @@
 
     <article class="job">
       <div class="row">
-        <p class="role">Fullstack Engineer · Plots Inc</p>
+        <p class="role">Full-stack Engineer · Plots Inc</p>
         <p class="when">2024–2026</p>
       </div>
-      <p class="meta">Remote (Los Angeles)</p>
-      <p class="stack">
-        React, Next.js, TypeScript, Go, AWS, DynamoDB, Lambda, Postgres,
-        GraphQL, AppSync, Tailwind CSS, Mixpanel
-      </p>
+      <p class="meta">Remote, Los Angeles · Event ticketing and analytics platform</p>
+      <p class="stack">React, Next.js, TypeScript, Go, Postgres, DynamoDB, AWS Lambda</p>
       <ul>
         <li>
-          Built full-stack public and event pages and internal analytics
-          dashboards in React, Next.js, TypeScript, and Go. Analytics paths
-          used Postgres, DynamoDB, and Lambda.
+          Built the event-manager dashboard in Next.js and React: ticket sales,
+          revenue and audience analytics on customizable charts, filtered by
+          date range and audience details, backed by Go services on Postgres,
+          DynamoDB and Lambda.
         </li>
         <li>
-          Led the response to a production incident where unreviewed AI-agent
-          edits from a stale branch were pushed toward production. Restored a
-          known-good state and tightened review and merge rules for AI-assisted
-          changes.
+          Built audience tools on top of it: filtering and sorting attendees,
+          and reaching them by SMS, push notification and email.
         </li>
         <li>
-          Migrated Next.js to a newer major version, preserved the critical ROI
-          UI, and kept Mixpanel on those paths through redesigns.
+          Built event and ticket management with QR-code tickets, and a web QR
+          scanner that event crews used at the door.
         </li>
         <li>
-          Developed redesigned onboarding and event pages, and expanded unit
-          and end-to-end tests across Go services and React/Next.js.
+          Added role-based access, so what each user sees and can edit depends
+          on their role.
         </li>
         <li>
-          Built features and tests from specs with coding agents, with human
-          review before each manual deploy.
+          Built the public event, onboarding and profile pages, and upgraded
+          Next.js a major version without breaking customers' ROI reports.
+        </li>
+        <li>
+          Expanded unit and end-to-end tests across the Go services and the
+          Next.js app.
         </li>
       </ul>
     </article>
@@ -123,87 +106,74 @@
         <p class="role">CTO (hands-on) · Elitebrains.com</p>
         <p class="when">2021–2024</p>
       </div>
-      <p class="meta">Prague</p>
-      <p class="stack">
-        React, Next.js, TypeScript, Node.js, Express, NestJS, MongoDB, MySQL, GCP,
-        Judge0 (self-hosted on GKE)
-      </p>
+      <p class="meta">Prague · Tech-hiring and coding-assessment platform</p>
+      <p class="stack">React, Next.js, TypeScript, Node.js, NestJS, MongoDB, GCP, GKE</p>
       <ul>
         <li>
-          Led engineering for an HR technical-screening and coding-assessment
-          platform.
+          Led a 3-person engineering team and owned the platform end to end:
+          architecture, delivery and infrastructure.
         </li>
         <li>
-          Built a React assessment UI and a Node.js path into the existing PHP
-          stack, with AI-generated coding questions evaluated by self-hosted
-          Judge0.
+          Built the React and Next.js assessment app, connected to the legacy
+          PHP system through a Node.js API.
         </li>
         <li>
-          Deployed Judge0 on GKE with monitoring and autoscaling, and set the
-          delivery process on GCP and bare metal so bursty assessment load ran
-          at low idle cost.
+          Self-hosted Judge0 on GKE with autoscaling and monitoring to grade
+          candidates' code on LLM-generated questions, so bursty test traffic
+          cost little when idle.
         </li>
       </ul>
     </article>
-    </div>
 
     <article class="job">
       <div class="row">
-        <p class="role">Tech Lead &amp; Web Engineer · PropertyGuru.com.sg</p>
+        <p class="role">Tech Lead &amp; Web Engineer · PropertyGuru</p>
         <p class="when">2017–2021</p>
       </div>
-      <p class="meta">Singapore</p>
-      <p class="stack">
-        React, Redux, TypeScript, NestJS, MongoDB, MySQL, GCP, AWS, Tableau
-      </p>
+      <p class="meta">Singapore · Southeast Asia's leading property portal</p>
+      <p class="stack">React, TypeScript, NestJS, MongoDB, MySQL, AWS, GCP</p>
       <ul>
         <li>
-          Led a 4-person Agile team on listings stats, supply and demand, and
+          Built an image-moderation pipeline on AWS with the data science team
+          for 80M+ listing photos: it scores each image, sends doubtful ones to
+          human review, and phases in enforcement by user type and listing
+          volume.
+        </li>
+        <li>
+          Rolled out a geo schema change for 20M+ building records one country
+          at a time, keeping downtime minimal.
+        </li>
+        <li>
+          Led a 4-person team on listing statistics, supply and demand, and
           user management.
         </li>
         <li>
-          Built a multi-step AWS image-compliance pipeline with Data Science
-          across on the order of 80M+ user images. The pipeline scored images,
-          routed review, and enforced policy gradually by user role and listing
-          volume, with Redis on the hot path.
-        </li>
-        <li>
-          Implemented a multi-country geo schema change for about 20M+ building
-          records with fast SQL, and rolled the change out country by country
-          so downtime stayed minimal.
-        </li>
-        <li>
-          Extracted critical paths from a legacy PHP framework into
-          independently deployable Node.js services, with Docker and custom
-          CI/CD, and modernized the frontend with React, Storybook, Material
-          UI, and TypeScript.
+          Moved critical paths out of a legacy PHP framework into Node.js
+          services with Docker and CI/CD, and rebuilt the frontend in React,
+          TypeScript and Storybook.
         </li>
       </ul>
     </article>
 
     <article class="job">
       <div class="row">
-        <p class="role">Web Engineer · Rabbit Finance, Co. Ltd.</p>
+        <p class="role">Web Engineer · Rabbit Finance</p>
         <p class="when">2014–2017</p>
       </div>
-      <p class="meta">Bangkok</p>
-      <p class="stack">
-        Node.js, TypeScript, PHP, Laravel, MongoDB, PostgreSQL
-      </p>
+      <p class="meta">Bangkok · Insurance and credit-card comparison</p>
+      <p class="stack">Node.js, TypeScript, PHP, Laravel, MongoDB, PostgreSQL</p>
       <ul>
         <li>
-          Led a small team on a financial-product comparison service (insurance
-          and credit cards) and a Laravel call-center CRM.
+          Migrated production from MongoDB to PostgreSQL overnight (500k
+          customers, 1M products) with zero downtime, running both databases in
+          parallel as a fallback.
         </li>
         <li>
-          Migrated MongoDB to PostgreSQL overnight for about 500k customers and
-          about 1M products on a high-CPU Google Compute Engine machine. The
-          public comparison engine stayed up with a dual-run fallback until
-          Postgres was the primary database.
+          Led a small team on the comparison site and a Laravel call-center CRM.
         </li>
         <li>
-          Built the web and CRM products and oversaw mobile work for a Bangkok
-          Skytrain rewards program.
+          Built the web and CRM products for a Bangkok Skytrain rewards program
+          and oversaw its mobile apps.
         </li>
       </ul>
     </article>
@@ -213,13 +183,12 @@
         <p class="role">Co-founder &amp; Web Engineer · BeatBeat</p>
         <p class="when">2012–2014</p>
       </div>
-      <p class="meta">Prague</p>
-      <p class="stack">Icecast, Python, MySQL</p>
       <ul>
         <li>
-          Built music streaming apps from zero, with Icecast streaming servers,
-          a Python control API, and a MySQL web app, and represented the
-          company at investor pitches.
+          Co-founded a music streaming startup in Prague: built the Icecast
+          streaming servers, a Python control API and the web app, and pitched
+          to investors.
+        </li>
       </ul>
     </article>
 
@@ -228,12 +197,10 @@
         <p class="role">Web Engineer · CLEEVIO</p>
         <p class="when">2010–2012</p>
       </div>
-      <p class="meta">Prague</p>
-      <p class="stack">C#, JavaScript, HTML, CSS</p>
       <ul>
         <li>
-          Built cross-browser extensions for Internet Explorer, Chrome, and
-          Firefox in C#, JavaScript, HTML, and CSS, including an ad blocker.
+          Built browser extensions for Internet Explorer, Chrome and Firefox in
+          Prague, including an ad blocker.
         </li>
       </ul>
     </article>
@@ -248,12 +215,10 @@
         </p>
         <p class="when">2026</p>
       </div>
-      <ul>
-        <li>
-          Built a persona-grounded interview assistant: a Python Cloudflare
-          Worker with follow-up memory and rate limits, and a public React chat.
-        </li>
-      </ul>
+      <p>
+        AI chat on my site that answers recruiters' questions about my
+        experience. Python on Cloudflare Workers, React front end.
+      </p>
     </article>
 
     <article class="project">
@@ -264,37 +229,29 @@
         </p>
         <p class="when">2026</p>
       </div>
-      <ul>
-        <li>
-          Built live flood monitoring for Thailand, with Cloudflare R2 storage and
-          Cloudflare Workers.
-        </li>
-      </ul>
+      <p>Live flood monitoring for Thailand on Cloudflare Workers and R2.</p>
     </article>
 
     <article class="project">
       <div class="row">
-        <p class="role">FlightRadar24 receiver</p>
+        <p class="role">ADS-B flight tracker</p>
         <p class="when">2023</p>
       </div>
-      <ul>
-        <li>
-          Built an ADS-B air-traffic receiver on a Raspberry Pi and a map for
-          the tracks. Directed coding agents to write C/C++ instead of Python
-          so the code fits the limited CPU and memory of the Pi.
-        </li>
-      </ul>
+      <p>
+        Raspberry Pi receiver that tracks aircraft overhead and maps them. I
+        chose C/C++ over Python to fit the Pi's limited CPU and memory.
+      </p>
     </article>
 
     <div class="end-matter">
-    <h2>Education</h2>
-    <div class="row">
-      <p class="role">Czech Technical University, Prague</p>
-      <p class="when">2009–2013</p>
-    </div>
+      <h2>Education</h2>
+      <div class="row">
+        <p class="role">Czech Technical University in Prague</p>
+        <p class="when">2009–2013</p>
+      </div>
 
-    <h2>Interests</h2>
-    <p>Plane spotting and flight tracking.</p>
+      <h2>Interests</h2>
+      <p>Plane spotting and flight tracking.</p>
     </div>
   </body>
 </html>

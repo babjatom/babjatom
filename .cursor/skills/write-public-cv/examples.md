@@ -1,16 +1,17 @@
 # CV bullet examples
 
-Use only facts from the persona. The good lines below are patterns, not new achievements.
+Use only facts from the persona or from Tomi. The good lines are patterns, not new achievements.
 
 ## Good
 
-- Built a multi-step AWS image-compliance pipeline with Data Science across on the order of 80M+ user images. The pipeline scored images, routed review, and enforced policy gradually by user role and listing volume, with Redis on the hot path.
-- Migrated MongoDB to PostgreSQL overnight for about 500k customers and about 1M products on a high-CPU Google Compute Engine machine. The public comparison engine stayed up with a dual-run fallback until Postgres was the primary database.
-- Implemented a multi-country geo schema change for about 20M+ building records with fast SQL, and rolled the change out country by country so downtime stayed minimal.
+- Migrated production from MongoDB to PostgreSQL overnight (500k customers, 1M products) with zero downtime, running both databases in parallel as a fallback.
+- Rolled out a geo schema change for 20M+ building records one country at a time, keeping downtime minimal.
+- Led a 3-person engineering team and owned the platform end to end: architecture, delivery and infrastructure.
 
 ## Bad
 
 - Worked on web development projects.
-- Collaborated with the team over Slack.
 - Supported production with various monitoring tools.
-- Improved performance by 30%. (The persona does not list that percentage.)
+- Improved performance by 30%. (No source for that percentage.)
+- Implemented a geo schema change for about 20M+ records with fast SQL. (Double hedge, vague "fast SQL".)
+- Built features and tests from specs with coding agents, with human review before each manual deploy. (Reads as AI-written and raises process questions.)

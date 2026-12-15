@@ -50,9 +50,7 @@ function showMatchJd(): boolean {
 }
 
 const CV_CHOICES: { variant: CvVariant; label: string }[] = [
-  { variant: 'fullstack', label: 'Fullstack CV' },
-  { variant: 'frontend', label: 'Frontend CV' },
-  { variant: 'backend', label: 'Backend CV' },
+  { variant: 'fullstack', label: 'CV (PDF)' },
 ]
 
 function AssistantBody({

@@ -176,7 +176,7 @@ describe('Ask Tomi chat', () => {
     ).toBeTruthy()
     expect(screen.getByTestId('schedule-call-chip')).toBeInTheDocument()
     expect(
-      screen.queryByRole('menuitem', { name: 'Fullstack CV' }),
+      screen.queryByRole('menuitem', { name: 'CV (PDF)' }),
     ).not.toBeInTheDocument()
     expect(
       screen.getByRole('button', {
@@ -759,15 +759,15 @@ describe('Ask Tomi chat', () => {
     await user.click(screen.getByRole('button', { name: 'Download CV' }))
 
     expect(
-      await screen.findByRole('menuitem', { name: 'Fullstack CV' }),
+      await screen.findByRole('menuitem', { name: 'CV (PDF)' }),
     ).toBeInTheDocument()
-    expect(screen.getAllByRole('menuitem')).toHaveLength(3)
+    expect(screen.getAllByRole('menuitem')).toHaveLength(1)
     expect(
       screen.queryByRole('menuitem', { name: 'Match to your JD' }),
     ).not.toBeInTheDocument()
   })
 
-  it('lists the three CVs when Download CV is opened', async () => {
+  it('lists the CV when Download CV is opened', async () => {
     const user = userEvent.setup()
     await openAskTomi(user)
 
@@ -789,26 +789,18 @@ describe('Ask Tomi chat', () => {
     await user.click(downloadCv)
 
     expect(
-      await screen.findByRole('menuitem', { name: 'Fullstack CV' }),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('menuitem', { name: 'Frontend CV' }),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('menuitem', { name: 'Backend CV' }),
+      await screen.findByRole('menuitem', { name: 'CV (PDF)' }),
     ).toBeInTheDocument()
     const matchJd = screen.getByRole('menuitem', { name: 'Match to your JD' })
     expect(matchJd).toBeInTheDocument()
     expect(matchJd).not.toHaveClass('bg-muted')
-    expect(screen.getByRole('menuitem', { name: 'Fullstack CV' })).not.toHaveClass(
+    expect(screen.getByRole('menuitem', { name: 'CV (PDF)' })).not.toHaveClass(
       'bg-muted',
     )
     const menu = screen.getByRole('menu')
     expect(menu).toHaveStyle({ width: '320px' })
     for (const name of [
-      'Fullstack CV',
-      'Frontend CV',
-      'Backend CV',
+      'CV (PDF)',
       'Match to your JD',
     ]) {
       expect(screen.getByRole('menuitem', { name })).toHaveClass(
@@ -950,9 +942,7 @@ describe('Ask Tomi chat', () => {
   })
 
   it.each([
-    ['Fullstack CV', 'fullstack'],
-    ['Frontend CV', 'frontend'],
-    ['Backend CV', 'backend'],
+    ['CV (PDF)', 'fullstack'],
   ] as const)(
     'downloads the %s PDF without asking the chat',
     async (label, variant) => {

@@ -181,10 +181,10 @@ Feature: Ask Tomi
     And the chat API should not have been called
     And the scheduler should not have booked yet
 
-  Scenario: Download CV chip lists the CV choices
+  Scenario: Download CV chip lists the CV
     Given I am on the Ask Tomi page
     When I open the Download CV chip
-    Then I should see Fullstack CV, Frontend CV, and Backend CV
+    Then I should see CV (PDF)
     And each choice should be as wide as the Download CV chip
     And each choice should show a hand pointer
     And I should not see an assistant answer yet
@@ -198,7 +198,7 @@ Feature: Ask Tomi
   Scenario: Download CV chip lists Match to your JD in local development
     Given I am on the Ask Tomi page in local development
     When I open the Download CV chip
-    Then I should see Fullstack CV, Frontend CV, Backend CV, and Match to your JD
+    Then I should see CV (PDF) and Match to your JD
     And Match to your JD should look like the other choices
 
   @wip
@@ -238,25 +238,11 @@ Feature: Ask Tomi
     Then the full matched CV should open in a new tab
     And the chat API should not have been called
 
-  Scenario: Choosing Fullstack CV starts a PDF download
+  Scenario: Choosing CV (PDF) starts a PDF download
     Given I am on the Ask Tomi page
     When I open the Download CV chip
-    And I choose Fullstack CV
-    Then the full-stack CV PDF download should start
-    And I should not see an assistant answer yet
-
-  Scenario: Choosing Frontend CV starts a PDF download
-    Given I am on the Ask Tomi page
-    When I open the Download CV chip
-    And I choose Frontend CV
-    Then the frontend CV PDF download should start
-    And I should not see an assistant answer yet
-
-  Scenario: Choosing Backend CV starts a PDF download
-    Given I am on the Ask Tomi page
-    When I open the Download CV chip
-    And I choose Backend CV
-    Then the backend CV PDF download should start
+    And I choose CV (PDF)
+    Then the CV PDF download should start
     And I should not see an assistant answer yet
 
   Scenario: Pasting a Cal.com link previews slots

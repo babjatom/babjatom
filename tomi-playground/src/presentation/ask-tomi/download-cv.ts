@@ -4,14 +4,6 @@ export const CV_VARIANTS = {
     href: '/tomi-babjak-cv.pdf',
     filename: 'tomi-babjak-cv.pdf',
   },
-  frontend: {
-    href: '/tomi-babjak-cv-frontend.pdf',
-    filename: 'tomi-babjak-cv-frontend.pdf',
-  },
-  backend: {
-    href: '/tomi-babjak-cv-backend.pdf',
-    filename: 'tomi-babjak-cv-backend.pdf',
-  },
 } as const
 
 export type CvVariant = keyof typeof CV_VARIANTS
