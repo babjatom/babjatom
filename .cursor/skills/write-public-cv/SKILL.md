@@ -35,7 +35,7 @@ Read [examples.md](examples.md) before you rewrite bullets.
 ## Page order
 
 1. Header.
-2. Summary: three sentences. Career length and the CTO years, what Tomi is best at with real anchors, then "Currently working in ..." for the stack. No filler such as "from small fixes to complex systems" or "I pick the tools that fit each problem".
+2. Summary: keep the wording Tomi approved in `cv/cv.html` unless he asks for a change. Do not mention CTO anywhere; the Elitebrains role is Head of Engineering.
 3. Skills: five rows at most (Languages, Frontend, Backend & data, Cloud & ops, AI tooling). Leave out tools not used in the last five years.
 4. Experience, newest first. Keep every employer so the dates stay continuous. Roles before 2014 get one bullet and no stack line.
 5. Projects, one plain sentence or two each.
