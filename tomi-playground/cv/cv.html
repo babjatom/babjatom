@@ -7,16 +7,15 @@
   </head>
   <body>
     <header>
-      <h1>Tomas Babjak</h1>
-      <p class="headline">Senior Full-stack Engineer</p>
+      <div>
+        <h1>Tomas Babjak</h1>
+        <p class="headline">Senior Full-stack Engineer</p>
+      </div>
       <p class="contact">
         <a href="mailto:babjatom@gmail.com">babjatom@gmail.com</a>
-        ·
-        <a href="https://www.linkedin.com/in/babyak">linkedin.com/in/babyak</a>
-        ·
-        <a href="https://github.com/babjatom">github.com/babjatom</a>
-        ·
         <a href="https://tomibabjak.dev">tomibabjak.dev</a>
+        <a href="https://www.linkedin.com/in/babyak">linkedin.com/in/babyak</a>
+        <a href="https://github.com/babjatom">github.com/babjatom</a>
       </p>
     </header>
 
@@ -42,21 +41,21 @@
       <div>
         <dt>Backend &amp; data</dt>
         <dd>
-          Node.js, NestJS, GraphQL, Temporal, PostgreSQL, MySQL, MongoDB,
-          DynamoDB, Redis
+            Node.js, NestJS, GraphQL, Temporal, PostgreSQL, MySQL, MongoDB,
+            DynamoDB, Redis
         </dd>
       </div>
       <div>
         <dt>Cloud &amp; ops</dt>
         <dd>
-          AWS (Lambda, Step Functions, AppSync), GCP, GKE, Docker, Cloudflare
-          Workers, GitHub Actions, Datadog, Sentry
+            AWS (Lambda, Step Functions, AppSync), GCP, GKE, Docker, Cloudflare
+            Workers, GitHub Actions, Datadog, Sentry
         </dd>
       </div>
       <div>
         <dt>AI tooling</dt>
         <dd>
-          Claude Code, Claude Projects, Cursor, GitHub Copilot, local
+            Claude Code, Claude Projects, Cursor, GitHub Copilot, local
           open-source LLMs
         </dd>
       </div>
@@ -65,193 +64,183 @@
     <h2>Experience</h2>
 
     <article class="job">
-      <div class="row">
-        <p class="role">Full-stack Engineer · Plots Inc</p>
-        <p class="when">2024–2026</p>
+      <p class="when">2024–2026</p>
+      <div class="body">
+        <p class="role">Full-stack Engineer at Plots Inc</p>
+        <p class="meta">Remote / Los Angeles · Event ticketing and analytics platform</p>
+        <p class="stack">React, Next.js, TypeScript, Go, Postgres, DynamoDB, AWS Lambda</p>
+        <ul>
+          <li>
+            Built the event-manager dashboard in Next.js and React: ticket sales,
+            revenue and audience analytics on customizable charts, filtered by
+            date range and audience details, backed by Go services on Postgres,
+            DynamoDB and Lambda.
+          </li>
+          <li>
+            Built audience tools on top of it: filtering and sorting attendees,
+            and reaching them by SMS, push notification and email.
+          </li>
+          <li>
+            Built event and ticket management with QR-code tickets, and a web QR
+            scanner that event crews used at the door.
+          </li>
+          <li>
+            Added role-based access, so what each user sees and can edit depends
+            on their role.
+          </li>
+          <li>
+            Built the public event, onboarding and profile pages, and upgraded
+            Next.js a major version without breaking customers' ROI reports.
+          </li>
+          <li>
+            Expanded unit and end-to-end tests across the Go services and the
+            Next.js app.
+          </li>
+        </ul>
       </div>
-      <p class="meta">Remote, Los Angeles · Event ticketing and analytics platform</p>
-      <p class="stack">React, Next.js, TypeScript, Go, Postgres, DynamoDB, AWS Lambda</p>
-      <ul>
-        <li>
-          Built the event-manager dashboard in Next.js and React: ticket sales,
-          revenue and audience analytics on customizable charts, filtered by
-          date range and audience details, backed by Go services on Postgres,
-          DynamoDB and Lambda.
-        </li>
-        <li>
-          Built audience tools on top of it: filtering and sorting attendees,
-          and reaching them by SMS, push notification and email.
-        </li>
-        <li>
-          Built event and ticket management with QR-code tickets, and a web QR
-          scanner that event crews used at the door.
-        </li>
-        <li>
-          Added role-based access, so what each user sees and can edit depends
-          on their role.
-        </li>
-        <li>
-          Built the public event, onboarding and profile pages, and upgraded
-          Next.js a major version without breaking customers' ROI reports.
-        </li>
-        <li>
-          Expanded unit and end-to-end tests across the Go services and the
-          Next.js app.
-        </li>
-      </ul>
     </article>
 
     <article class="job">
-      <div class="row">
-        <p class="role">CTO (hands-on) · Elitebrains.com</p>
-        <p class="when">2021–2024</p>
+      <p class="when">2021–2024</p>
+      <div class="body">
+        <p class="role">CTO (hands-on) at Elitebrains.com</p>
+        <p class="meta">Prague · Tech-hiring and coding-assessment platform</p>
+        <p class="stack">React, Next.js, TypeScript, Node.js, NestJS, MongoDB, GCP, GKE</p>
+        <ul>
+          <li>
+            Led a 3-person engineering team and owned the platform end to end:
+            architecture, delivery and infrastructure.
+          </li>
+          <li>
+            Built the React and Next.js assessment app, connected to the legacy
+            PHP system through a Node.js API.
+          </li>
+          <li>
+            Self-hosted Judge0 on GKE with autoscaling and monitoring to grade
+            candidates' code on LLM-generated questions, so bursty test traffic
+            cost little when idle.
+          </li>
+        </ul>
       </div>
-      <p class="meta">Prague · Tech-hiring and coding-assessment platform</p>
-      <p class="stack">React, Next.js, TypeScript, Node.js, NestJS, MongoDB, GCP, GKE</p>
-      <ul>
-        <li>
-          Led a 3-person engineering team and owned the platform end to end:
-          architecture, delivery and infrastructure.
-        </li>
-        <li>
-          Built the React and Next.js assessment app, connected to the legacy
-          PHP system through a Node.js API.
-        </li>
-        <li>
-          Self-hosted Judge0 on GKE with autoscaling and monitoring to grade
-          candidates' code on LLM-generated questions, so bursty test traffic
-          cost little when idle.
-        </li>
-      </ul>
     </article>
 
     <article class="job">
-      <div class="row">
-        <p class="role">Tech Lead &amp; Web Engineer · PropertyGuru</p>
-        <p class="when">2017–2021</p>
+      <p class="when">2017–2021</p>
+      <div class="body">
+        <p class="role">Tech Lead &amp; Web Engineer at PropertyGuru</p>
+        <p class="meta">Singapore · Southeast Asia's leading property portal</p>
+        <p class="stack">React, TypeScript, NestJS, MongoDB, MySQL, AWS, GCP</p>
+        <ul>
+          <li>
+            Built an image-moderation pipeline on AWS with the data science team
+            for 80M+ listing photos: it scores each image, sends doubtful ones to
+            human review, and phases in enforcement by user type and listing
+            volume.
+          </li>
+          <li>
+            Rolled out a geo schema change for 20M+ building records one country
+            at a time, keeping downtime minimal.
+          </li>
+          <li>
+            Led a 4-person team on listing statistics, supply and demand, and
+            user management.
+          </li>
+          <li>
+            Moved critical paths out of a legacy PHP framework into Node.js
+            services with Docker and CI/CD, and rebuilt the frontend in React,
+            TypeScript and Storybook.
+          </li>
+        </ul>
       </div>
-      <p class="meta">Singapore · Southeast Asia's leading property portal</p>
-      <p class="stack">React, TypeScript, NestJS, MongoDB, MySQL, AWS, GCP</p>
-      <ul>
-        <li>
-          Built an image-moderation pipeline on AWS with the data science team
-          for 80M+ listing photos: it scores each image, sends doubtful ones to
-          human review, and phases in enforcement by user type and listing
-          volume.
-        </li>
-        <li>
-          Rolled out a geo schema change for 20M+ building records one country
-          at a time, keeping downtime minimal.
-        </li>
-        <li>
-          Led a 4-person team on listing statistics, supply and demand, and
-          user management.
-        </li>
-        <li>
-          Moved critical paths out of a legacy PHP framework into Node.js
-          services with Docker and CI/CD, and rebuilt the frontend in React,
-          TypeScript and Storybook.
-        </li>
-      </ul>
     </article>
 
     <article class="job">
-      <div class="row">
-        <p class="role">Web Engineer · Rabbit Finance</p>
-        <p class="when">2014–2017</p>
+      <p class="when">2014–2017</p>
+      <div class="body">
+        <p class="role">Web Engineer at Rabbit Finance</p>
+        <p class="meta">Bangkok · Insurance and credit-card comparison</p>
+        <p class="stack">Node.js, TypeScript, PHP, Laravel, MongoDB, PostgreSQL</p>
+        <ul>
+          <li>
+            Migrated production from MongoDB to PostgreSQL overnight (500k
+            customers, 1M products) with zero downtime, running both databases in
+            parallel as a fallback.
+          </li>
+          <li>
+            Led a small team on the comparison site and a Laravel call-center CRM.
+          </li>
+          <li>
+            Built the web and CRM products for a Bangkok Skytrain rewards program
+            and oversaw its mobile apps.
+          </li>
+        </ul>
       </div>
-      <p class="meta">Bangkok · Insurance and credit-card comparison</p>
-      <p class="stack">Node.js, TypeScript, PHP, Laravel, MongoDB, PostgreSQL</p>
-      <ul>
-        <li>
-          Migrated production from MongoDB to PostgreSQL overnight (500k
-          customers, 1M products) with zero downtime, running both databases in
-          parallel as a fallback.
-        </li>
-        <li>
-          Led a small team on the comparison site and a Laravel call-center CRM.
-        </li>
-        <li>
-          Built the web and CRM products for a Bangkok Skytrain rewards program
-          and oversaw its mobile apps.
-        </li>
-      </ul>
     </article>
 
     <article class="job">
-      <div class="row">
-        <p class="role">Co-founder &amp; Web Engineer · BeatBeat</p>
-        <p class="when">2012–2014</p>
+      <p class="when">2012–2014</p>
+      <div class="body">
+        <p class="role">Co-founder at BeatBeat</p>
+        <p class="meta">Prague</p>
+        <p class="desc">
+            A jukebox in your pocket: an app and a system for bars and venues that
+          let guests pick the music. The project that got me into design.
+        </p>
       </div>
-      <ul>
-        <li>
-          Co-founded a music streaming startup in Prague: built the Icecast
-          streaming servers, a Python control API and the web app, and pitched
-          to investors.
-        </li>
-      </ul>
     </article>
 
     <article class="job">
-      <div class="row">
-        <p class="role">Web Engineer · CLEEVIO</p>
-        <p class="when">2010–2012</p>
+      <p class="when">2010–2012</p>
+      <div class="body">
+        <p class="role">Web Engineer at CLEEVIO</p>
+        <p class="meta">Prague</p>
+        <p class="desc">
+            Built browser extensions for Internet Explorer, Chrome and Firefox,
+          including an ad blocker.
+        </p>
       </div>
-      <ul>
-        <li>
-          Built browser extensions for Internet Explorer, Chrome and Firefox in
-          Prague, including an ad blocker.
-        </li>
-      </ul>
     </article>
 
     <h2>Projects</h2>
 
-    <article class="project">
-      <div class="row">
-        <p class="role">
-          Ask Tomi ·
-          <a href="https://tomibabjak.dev">tomibabjak.dev</a>
+    <article class="job">
+      <p class="when">2026</p>
+      <div class="body">
+        <p class="role">Ask Tomi · <a href="https://tomibabjak.dev">tomibabjak.dev</a></p>
+        <p class="desc">
+            AI chat on my site that answers recruiters' questions about my
+          experience. Python on Cloudflare Workers, React front end.
         </p>
-        <p class="when">2026</p>
       </div>
-      <p>
-        AI chat on my site that answers recruiters' questions about my
-        experience. Python on Cloudflare Workers, React front end.
-      </p>
     </article>
 
-    <article class="project">
-      <div class="row">
-        <p class="role">
-          Flood monitor ·
-          <a href="https://flood.tomibabjak.dev/">flood.tomibabjak.dev</a>
-        </p>
-        <p class="when">2026</p>
+    <article class="job">
+      <p class="when">2026</p>
+      <div class="body">
+        <p class="role">Flood monitor · <a href="https://flood.tomibabjak.dev/">flood.tomibabjak.dev</a></p>
+        <p class="desc">Live flood monitoring for Thailand on Cloudflare Workers and R2.</p>
       </div>
-      <p>Live flood monitoring for Thailand on Cloudflare Workers and R2.</p>
     </article>
 
-    <article class="project">
-      <div class="row">
+    <article class="job">
+      <p class="when">2023</p>
+      <div class="body">
         <p class="role">ADS-B flight tracker</p>
-        <p class="when">2023</p>
+        <p class="desc">
+            Raspberry Pi receiver that tracks aircraft overhead and maps them. I
+          chose C/C++ over Python to fit the Pi's limited CPU and memory.
+        </p>
       </div>
-      <p>
-        Raspberry Pi receiver that tracks aircraft overhead and maps them. I
-        chose C/C++ over Python to fit the Pi's limited CPU and memory.
-      </p>
     </article>
 
     <div class="end-matter">
       <h2>Education</h2>
-      <div class="row">
-        <p class="role">Czech Technical University in Prague</p>
+      <article class="job">
         <p class="when">2009–2013</p>
-      </div>
-
-      <h2>Interests</h2>
-      <p>Plane spotting and flight tracking.</p>
+        <div class="body">
+          <p class="role">Czech Technical University in Prague</p>
+        </div>
+      </article>
     </div>
   </body>
 </html>
