@@ -1,22 +1,22 @@
 @font-face {
-  font-family: "Inter";
+  font-family: "Exo 2";
   font-style: normal;
   font-weight: 300;
-  src: url("../node_modules/@fontsource/inter/files/inter-latin-300-normal.woff2")
+  src: url("../node_modules/@fontsource/exo-2/files/exo-2-latin-300-normal.woff2")
     format("woff2");
 }
 @font-face {
-  font-family: "Inter";
+  font-family: "Exo 2";
   font-style: normal;
   font-weight: 400;
-  src: url("../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2")
+  src: url("../node_modules/@fontsource/exo-2/files/exo-2-latin-400-normal.woff2")
     format("woff2");
 }
 @font-face {
-  font-family: "Inter";
+  font-family: "Exo 2";
   font-style: normal;
   font-weight: 500;
-  src: url("../node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2")
+  src: url("../node_modules/@fontsource/exo-2/files/exo-2-latin-500-normal.woff2")
     format("woff2");
 }
 
@@ -44,7 +44,7 @@ body {
 
 body {
   color: var(--ink);
-  font-family: "Inter", sans-serif;
+  font-family: "Exo 2", sans-serif;
   font-size: 9.6pt;
   font-weight: 400;
   line-height: 1.5;

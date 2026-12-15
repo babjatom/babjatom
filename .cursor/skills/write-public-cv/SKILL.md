@@ -56,5 +56,5 @@ Ask Tomi Match to your JD is visitor-facing. Specs live in `tomi-playground/spec
 ## After an edit
 
 1. Update `cv/cv.html`. Styles live in `cv/cv.css`.
-2. Run `pnpm install` in `tomi-playground` (the CSS loads Inter from node_modules), then print: `google-chrome --headless=new --no-pdf-header-footer --print-to-pdf=public/tomi-babjak-cv.pdf "file://$PWD/cv/cv.html"`. Check that page 1 is full.
+2. Run `pnpm install` in `tomi-playground` (the CSS loads Exo 2 from node_modules), then print: `google-chrome --headless=new --no-pdf-header-footer --print-to-pdf=public/tomi-babjak-cv.pdf "file://$PWD/cv/cv.html"`. Check that page 1 is full.
 3. If the visitor-facing download changes, update `specs/ask-tomi.feature` first.
