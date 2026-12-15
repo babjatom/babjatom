@@ -40,7 +40,7 @@ Read [examples.md](examples.md) before you rewrite bullets.
 4. Experience, newest first. Keep every employer so the dates stay continuous. Roles before 2014 get one bullet and no stack line.
 5. Projects, one plain sentence or two each.
 6. Education: institution and years only. Do not claim a degree.
-7. Interests: plane spotting.
+7. No Interests section.
 
 ## Job description match
 
