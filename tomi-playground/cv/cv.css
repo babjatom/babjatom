@@ -27,8 +27,9 @@
 
 :root {
   --ink: #1a1a1a;
-  --muted: #555;
-  --faint: #777;
+  --header-muted: #555;
+  --muted: #2e2e2e;
+  --faint: #4a4a4a;
   --date-col: 34mm;
 }
 
@@ -80,7 +81,7 @@ h1 {
 
 .headline {
   margin-top: 2px;
-  color: var(--muted);
+  color: var(--header-muted);
   font-size: 10.5pt;
   font-weight: 300;
 }
@@ -89,7 +90,7 @@ h1 {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  color: var(--muted);
+  color: var(--header-muted);
   font-size: 9pt;
   line-height: 1.6;
 }
@@ -130,7 +131,7 @@ h2 {
 .skills dt,
 .when {
   color: var(--muted);
-  font-weight: 300;
+  font-weight: 400;
 }
 
 .when {
@@ -159,20 +160,20 @@ h2 {
 .meta {
   margin-top: 1px;
   color: var(--muted);
-  font-weight: 300;
+  font-weight: 400;
 }
 
 .stack {
   color: var(--faint);
   font-size: 8.6pt;
-  font-weight: 300;
+  font-weight: 400;
 }
 
 .desc,
 ul {
   margin-top: 4px;
   color: var(--muted);
-  font-weight: 300;
+  font-weight: 400;
 }
 
 ul {
