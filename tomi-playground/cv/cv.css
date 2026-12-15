@@ -72,17 +72,31 @@ header {
   gap: 16px;
 }
 
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+/* Height of the name line plus the title line. */
+.avatar {
+  width: 58.5pt;
+  height: 58.5pt;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 h1 {
-  font-size: 19pt;
+  font-size: 28.5pt;
   font-weight: 400;
   letter-spacing: -0.01em;
   line-height: 1.15;
 }
 
 .headline {
-  margin-top: 2px;
+  margin-top: 3px;
   color: var(--header-muted);
-  font-size: 10.5pt;
+  font-size: 15.75pt;
   font-weight: 300;
 }
 
