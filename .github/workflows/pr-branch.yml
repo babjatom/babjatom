@@ -19,7 +19,15 @@ jobs:
       - name: Validate conventional branch name
         env:
           BRANCH: ${{ github.head_ref }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
         run: |
+          # Dependabot names its own branches (dependabot/<ecosystem>/...) and
+          # GitHub has no setting to change that prefix. Its PR titles are
+          # still checked as Conventional Commits by pr-title.yml.
+          if [[ "$AUTHOR" == "dependabot[bot]" && "$BRANCH" == dependabot/* ]]; then
+            echo "Dependabot branch, skipping name check: $BRANCH"
+            exit 0
+          fi
           pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)/[a-z0-9]+(-[a-z0-9]+)*$'
           if [[ ! "$BRANCH" =~ $pattern ]]; then
             echo "Branch name must be type/short-description."
