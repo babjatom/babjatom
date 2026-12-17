@@ -507,7 +507,11 @@ export function AskTomiPage() {
                         Schedule call
                       </Button>
                     </Reveal>
-                    <Reveal rootRef={listRef} delayMs={60} className="min-w-0 sm:flex-1">
+                    <Reveal
+                      rootRef={listRef}
+                      delayMs={60}
+                      className="hidden min-w-0 sm:block sm:flex-1"
+                    >
                       <Button
                         type="button"
                         variant="secondary"
@@ -532,7 +536,7 @@ export function AskTomiPage() {
                     </div>
                     </div>
                     <div
-                      className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+                      className="hidden grid-cols-1 gap-2 sm:grid sm:grid-cols-2"
                       data-testid="starter-lines"
                     >
                     {STARTER_PROMPTS.slice(1).map((prompt, index) => (

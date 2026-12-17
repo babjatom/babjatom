@@ -20,10 +20,12 @@ Feature: Ask Tomi
     And I should not see a coming-soon placeholder
     And I should not see the 3D scene
 
-  Scenario: Empty chat hides the suggested-question hint on a phone
+  Scenario: Empty chat shows only Download CV and Schedule call on a phone
     Given I am on a mobile viewport
     And I am on the Ask Tomi page
-    Then I should see starter prompts
+    Then I should see the Download CV chip
+    And I should see the Schedule call chip
+    And I should not see the suggested-question chips
     And I should not see the suggested-question hint
 
   Scenario: Empty chat centers starter prompts when they fit
@@ -42,9 +44,9 @@ Feature: Ask Tomi
   Scenario: Empty chat scrolls starter prompts when they do not fit
     Given I am on a short mobile viewport
     And I am on the Ask Tomi page
-    Then I should see starter prompts
-    And the conversation area should scroll so I can reach every starter
-    And the first starter prompt should not be clipped
+    Then I should see the Download CV chip
+    And the conversation area should scroll so I can reach every chip
+    And the Download CV chip should not be clipped
 
 
   Scenario: Active chat scrolls inside the conversation area

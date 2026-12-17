@@ -223,12 +223,22 @@ describe('Ask Tomi chat', () => {
     expect(askTitleMesh?.className).toBe(playgroundTitleMesh?.className)
   })
 
-  it('hides the suggested-question hint on a mobile viewport', () => {
+  it('shows only Download CV and Schedule call on a mobile viewport', () => {
     renderApp('/')
 
+    // Phone layouts rely on Tailwind `hidden sm:*` (see ask-tomi.feature).
+    const hiddenClass = /(?:^|\s)hidden(?:\s|$)/
+    expect(screen.getByTestId('download-cv-chip').className).not.toMatch(
+      hiddenClass,
+    )
     expect(
-      screen.getByRole('button', { name: 'What’s your tech stack?' }),
-    ).toBeInTheDocument()
+      screen.getByTestId('schedule-call-chip').parentElement?.className,
+    ).not.toMatch(hiddenClass)
+    const techStackWrapper = screen.getByRole('button', {
+      name: 'What’s your tech stack?',
+    }).parentElement
+    expect(techStackWrapper).toHaveClass('hidden', 'sm:block')
+    expect(screen.getByTestId('starter-lines')).toHaveClass('hidden', 'sm:grid')
 
     const starterHint = screen.getByText(
       /start with a suggested question, or type your own below/i,
