@@ -10,23 +10,13 @@ export function AnalyticsPage() {
           Analytics
         </h1>
         <p className="mt-2 max-w-2xl text-muted-foreground">
-          Mock visit data with the shared table, plus shadcn/ui chart examples
-          (area, bar, line, pie, radar, radial, tooltip) styled by the active
-          theme.
+          shadcn/ui chart examples (area, bar, line, pie, radar, radial,
+          tooltip) styled by the active theme, plus mock visit data in the
+          shared table.
         </p>
       </header>
 
-      <Reveal as="section" className="flex flex-col gap-3">
-        <div>
-          <h2 className="font-display text-2xl font-semibold">Recent visits</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Same interactive table used on Theme Playground.
-          </p>
-        </div>
-        <VisitsDataTable />
-      </Reveal>
-
-      <Reveal as="section" className="flex min-w-0 flex-col gap-3" delayMs={60}>
+      <Reveal as="section" className="flex min-w-0 flex-col gap-3">
         <div>
           <h2 className="font-display text-2xl font-semibold">Charts</h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -34,6 +24,16 @@ export function AnalyticsPage() {
           </p>
         </div>
         <AnalyticsCharts />
+      </Reveal>
+
+      <Reveal as="section" className="flex flex-col gap-3" delayMs={60}>
+        <div>
+          <h2 className="font-display text-2xl font-semibold">Recent visits</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Same interactive table used on Theme Playground.
+          </p>
+        </div>
+        <VisitsDataTable />
       </Reveal>
     </div>
   )
