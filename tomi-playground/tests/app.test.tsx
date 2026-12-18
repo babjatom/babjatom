@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '@/App'
 import { densityToIfsCount } from '@/domain/ifs'
+import { findPresetTheme } from '@/domain/presets'
 import {
   DEFAULT_MAZE_DENSITY,
   densityToGrid,
@@ -317,6 +318,11 @@ describe('babjatom shell navigation', () => {
 
     await user.click(screen.getByRole('button', { name: /ink night/i }))
     expect(document.documentElement.dataset.theme).toBe('ink-night')
+    const inkNight = findPresetTheme('ink-night')!
+    const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')!
+    expect(decodeURIComponent(icon.href)).toContain(
+      `fill="hsl(${inkNight.tokens.primary})"`,
+    )
     expect(window.localStorage.getItem('tomi-playground:theme-id')).toBe(
       'ink-night',
     )

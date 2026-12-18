@@ -1,5 +1,6 @@
 import type { Theme, ThemeTokens } from '@/domain/theme'
 import { THEME_TOKEN_KEYS } from '@/domain/theme'
+import { applyThemeFavicon } from './apply-favicon'
 
 export function applyThemeTokens(tokens: ThemeTokens, root: HTMLElement = document.documentElement) {
   for (const key of THEME_TOKEN_KEYS) {
@@ -10,4 +11,5 @@ export function applyThemeTokens(tokens: ThemeTokens, root: HTMLElement = docume
 export function applyTheme(theme: Theme, root: HTMLElement = document.documentElement) {
   applyThemeTokens(theme.tokens, root)
   root.dataset.theme = theme.id
+  if (root === document.documentElement) applyThemeFavicon(theme.tokens)
 }

@@ -1,10 +1,11 @@
 import { cn } from '@/lib/utils'
+import { BRAND_MARK_PATHS, BRAND_MARK_STROKE_WIDTH } from './brand-mark'
 
 type BrandLogoProps = {
   className?: string
 }
 
-/** The ">TB_" prompt mark: white strokes on a black tile. */
+/** The ">TB_" prompt mark. Tile uses the theme primary, strokes the primary foreground. */
 export function BrandLogo({ className }: BrandLogoProps) {
   return (
     <svg
@@ -14,18 +15,23 @@ export function BrandLogo({ className }: BrandLogoProps) {
       aria-label="TB logo"
       className={cn('block', className)}
     >
-      <rect x="112" y="122" width="800" height="780" fill="#000" />
+      <rect
+        x="112"
+        y="122"
+        width="800"
+        height="780"
+        fill="hsl(var(--primary))"
+      />
       <g
         fill="none"
-        stroke="#fff"
-        strokeWidth="44"
+        stroke="hsl(var(--primary-foreground))"
+        strokeWidth={BRAND_MARK_STROKE_WIDTH}
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        <path d="M170 428 L252 510 L170 592" />
-        <path d="M326 428 H450 M384 428 V596" />
-        <path d="M518 428 V596 H588 A43 43 0 0 0 588 510 H518 M518 428 H578 A41 41 0 0 1 578 510" />
-        <path d="M708 596 H854" />
+        {BRAND_MARK_PATHS.map((d) => (
+          <path key={d} d={d} />
+        ))}
       </g>
     </svg>
   )

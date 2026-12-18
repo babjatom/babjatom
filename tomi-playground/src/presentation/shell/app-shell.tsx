@@ -233,7 +233,7 @@ export function AppShell() {
               sidebarCollapsed && 'lg:justify-center lg:w-full',
             )}
           >
-            <BrandLogo className="h-10 w-10 shrink-0 overflow-hidden rounded-xl" />
+            <BrandLogo className="theme-orb h-10 w-10 shrink-0 overflow-hidden rounded-xl" />
             <div
               className={cn('animate-rise', sidebarCollapsed && 'lg:hidden')}
             >
