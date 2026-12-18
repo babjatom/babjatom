@@ -52,7 +52,7 @@ describe('Dos games page', () => {
     ).toBeInTheDocument()
   })
 
-  it('shows the catalog with Wolfenstein 3D, Doom, and shareware credits', async () => {
+  it('shows the catalog with all games and their shareware/freeware credits', async () => {
     const user = userEvent.setup()
     renderApp('/')
     await openDosGames(user)
@@ -67,6 +67,16 @@ describe('Dos games page', () => {
     ).toBeInTheDocument()
     expect(
       screen.getByText(/shareware episode 1 © 1993 id Software.*DOOM1\.WAD only/i),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Bio Menace' })).toBeInTheDocument()
+    expect(
+      screen.getByText(/© 1993 Apogee Software, released as freeware by 3D Realms in 2005/i),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'Lure of the Temptress' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/© 1992 Revolution Software, released as freeware in 2003/i),
     ).toBeInTheDocument()
   })
 

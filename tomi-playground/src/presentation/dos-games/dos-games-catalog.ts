@@ -25,6 +25,22 @@ export const dosGames: DosGame[] = [
       'Shareware episode 1 © 1993 id Software. Free to share under the included README.TXT terms (DOOM1.WAD only).',
     bundlePath: 'games/doom/doom.jsdos?v=2',
   },
+  {
+    id: 'biomenace',
+    title: 'Bio Menace',
+    summary: '',
+    credit:
+      '© 1993 Apogee Software, released as freeware by 3D Realms in 2005. Free to share with all files as released (see the included readme.txt).',
+    bundlePath: 'games/biomenace/biomenace.jsdos?v=1',
+  },
+  {
+    id: 'lure',
+    title: 'Lure of the Temptress',
+    summary: '',
+    credit:
+      '© 1992 Revolution Software, released as freeware in 2003. Free to share under the included LICENSE.txt terms.',
+    bundlePath: 'games/lure/lure.jsdos?v=1',
+  },
 ]
 
 export function getDosGame(id: string): DosGame | undefined {

@@ -57,12 +57,13 @@ build time (that folder is git-ignored and **not** committed here). js-dos
 bundles a DOSBox-based emulator core, which is distributed under the GPL; see the
 js-dos project for the exact terms.
 
-### DOS shareware games
+### DOS shareware and freeware games
 
-Two **shareware, episode&nbsp;1** game bundles are included under
-`tomi-playground/public/games/`. These are the freely distributable shareware
-builds — **not** the registered/full versions — and each is redistributed under
-its own bundled terms, which are preserved next to the game files:
+Four game bundles are included under `tomi-playground/public/games/`: two
+**shareware, episode&nbsp;1** builds (freely distributable, **not** the
+registered/full versions) and two full games their rights holders released as
+**freeware**. Each is redistributed under its own bundled terms, which are
+preserved next to the game files:
 
 - **Wolfenstein 3D** (`wolf3d/wolf3d.jsdos`) — Shareware episode 1, © 1992 id
   Software, published by Apogee Software. Redistribution of the shareware
@@ -77,13 +78,28 @@ its own bundled terms, which are preserved next to the game files:
   [`doom/ORDER.FRM`](tomi-playground/public/games/doom/ORDER.FRM) are preserved.
   "DOOM" and related marks are trademarks of id Software / ZeniMax.
 
+- **Bio Menace** (`biomenace/biomenace.jsdos`) — Full game, all three episodes,
+  © 1993 Apogee Software, released as freeware by 3D Realms in December 2005.
+  The bundled [`biomenace/readme.txt`](tomi-playground/public/games/biomenace/readme.txt)
+  allows uploading and downloading the full game provided all files are
+  distributed as released; every file of the 2005 release is kept unmodified in
+  the bundle (including `FILE_ID.DIZ`, which still carries the original 1993
+  BBS warning). Apogee retains all rights; it may not be sold.
+
+- **Lure of the Temptress** (`lure/lure.jsdos`) — Full game (original DOS
+  `Lure.exe`), © 1992 Revolution Software, released as freeware in 2003 and
+  distributed via ScummVM. Free distribution is allowed provided the bundled
+  [`lure/LICENSE.txt`](tomi-playground/public/games/lure/LICENSE.txt) and all
+  copyright notices and disclaimers are left intact; no fee may be charged for
+  the game itself. All game content © Revolution Software Ltd.
+
 Notes:
 
-- Only the shareware episode 1 data is distributed. Do not replace these with
-  registered/full data (`WL6` for Wolfenstein 3D, `DOOM.WAD` for Doom).
+- For Wolfenstein 3D and Doom, only the shareware episode 1 data is
+  distributed. Do not replace these with registered/full data (`WL6` for Wolfenstein 3D, `DOOM.WAD` for Doom).
 - Copyright and trademark notices in the bundled documentation are preserved and
   must not be removed.
 - Redistribution of these bundles here is limited to the free, non-commercial,
-  online distribution the shareware licenses allow. Commercial, retail,
+  online distribution the bundled licenses allow. Commercial, retail,
   CD-ROM/rack, or bundled redistribution of Wolfenstein 3D requires prior
   written permission from Apogee per `VENDOR.DOC`.

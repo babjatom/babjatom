@@ -13,6 +13,10 @@ Feature: Dos games
     And I should see a short shareware credit for Wolfenstein 3D
     And I should see Doom in the catalog
     And I should see a short shareware credit for Doom
+    And I should see Bio Menace in the catalog
+    And I should see a short freeware credit for Bio Menace
+    And I should see Lure of the Temptress in the catalog
+    And I should see a short freeware credit for Lure of the Temptress
 
   Scenario: Visitor starts Wolfenstein 3D
     Given I am on the Dos games page
