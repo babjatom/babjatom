@@ -8,6 +8,16 @@ Feature: Shell navigation
     And the pages menu should list Ask Tomi, ADS-B radar, Theme Playground, Analytics, Dos games, and Flood monitor
     And an ambient maze light should sit behind the page content
 
+  Scenario: Shell shows the TB logo
+    Given I am on the home page
+    Then the sidebar brand should show the ">TB_" logo in the active theme's primary colors
+    And the browser tab should use the same logo as its favicon
+
+  Scenario: Logo and favicon follow the theme
+    Given I am on the Theme Playground
+    When I pick another theme
+    Then the sidebar logo and the favicon should switch to that theme's primary colors
+
   Scenario: Ambient maze light stays decorative
     Given I am on the home page
     Then the ambient maze light should not capture pointer events

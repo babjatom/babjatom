@@ -7,11 +7,11 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
-  SwatchBook,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { track } from '@/infrastructure/analytics'
 import { cn } from '@/lib/utils'
+import { BrandLogo } from '@/presentation/shared/brand-logo'
 import { IfsBackground } from '@/presentation/shared/ifs-background'
 import { MazeLightBackground } from '@/presentation/shared/maze-light-background'
 import { useTomiChat } from '@/presentation/ask-tomi/use-tomi-chat'
@@ -233,9 +233,7 @@ export function AppShell() {
               sidebarCollapsed && 'lg:justify-center lg:w-full',
             )}
           >
-            <div className="theme-orb flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <SwatchBook className="h-5 w-5" />
-            </div>
+            <BrandLogo className="theme-orb h-10 w-10 shrink-0 overflow-hidden rounded-xl" />
             <div
               className={cn('animate-rise', sidebarCollapsed && 'lg:hidden')}
             >

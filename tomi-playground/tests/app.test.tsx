@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '@/App'
 import { densityToIfsCount } from '@/domain/ifs'
+import { findPresetTheme } from '@/domain/presets'
 import {
   DEFAULT_MAZE_DENSITY,
   densityToGrid,
@@ -12,6 +13,8 @@ import {
 } from '@/domain/maze-prefs'
 import { track } from '@/infrastructure/analytics'
 import { setMatchMediaMatches } from './setup'
+import indexHtml from '../index.html?raw'
+import favicon from '../public/favicon.svg?raw'
 
 function renderApp(path = '/') {
   window.history.pushState({}, '', path)
@@ -69,6 +72,15 @@ describe('babjatom shell navigation', () => {
       screen.queryByRole('button', { name: /random theme/i }),
     ).not.toBeInTheDocument()
     expect(screen.getByTestId('maze-light-background')).toBeInTheDocument()
+  })
+
+  it('shows the TB logo in the sidebar brand and as the favicon', () => {
+    renderApp('/')
+    expect(screen.getByRole('img', { name: 'TB logo' })).toBeInTheDocument()
+
+    expect(indexHtml).toContain('rel="icon" type="image/svg+xml" href="/favicon.svg"')
+    expect(indexHtml).toContain('rel="apple-touch-icon" href="/apple-touch-icon.png"')
+    expect(favicon).toContain('M170 428 L252 510 L170 592')
   })
 
   it('keeps the ambient maze light behind content and non-interactive', () => {
@@ -306,6 +318,11 @@ describe('babjatom shell navigation', () => {
 
     await user.click(screen.getByRole('button', { name: /ink night/i }))
     expect(document.documentElement.dataset.theme).toBe('ink-night')
+    const inkNight = findPresetTheme('ink-night')!
+    const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')!
+    expect(decodeURIComponent(icon.href)).toContain(
+      `fill="hsl(${inkNight.tokens.primary})"`,
+    )
     expect(window.localStorage.getItem('tomi-playground:theme-id')).toBe(
       'ink-night',
     )
