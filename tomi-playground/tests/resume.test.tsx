@@ -297,6 +297,9 @@ describe('Resume home page', () => {
     expect(screen.getByRole('button', { name: 'Close the radar' })).toHaveFocus()
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('dialog')).toBeNull()
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Open the radar' })).toHaveFocus(),
+    )
 
     await user.click(screen.getByRole('button', { name: 'Open the radar' }))
     expect(screen.getByRole('dialog')).toBeInTheDocument()

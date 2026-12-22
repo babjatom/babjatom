@@ -1,4 +1,5 @@
 import { ArrowUpRight, ChevronDown } from 'lucide-react'
+import { useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import plotsCreateEvent from '@/assets/plots/create-event.webp'
 import plotsMap from '@/assets/plots/map.webp'
@@ -58,7 +59,7 @@ function RadarArt() {
  * On a phone it draws at twice the size and shrinks, so the radar's own buttons
  * do not cover the map.
  */
-function LiveRadar({ onOpen }: { onOpen: () => void }) {
+function LiveRadar({ onOpen }: { onOpen: (opener: HTMLElement) => void }) {
   return (
     <>
       <RadarArt />
@@ -73,7 +74,7 @@ function LiveRadar({ onOpen }: { onOpen: () => void }) {
         type="button"
         aria-label="Open the live radar"
         aria-haspopup="dialog"
-        onClick={onOpen}
+        onClick={(event) => onOpen(event.currentTarget)}
         className="absolute inset-0 cursor-pointer rounded-(--resume-card-radius) outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       />
     </>
@@ -176,7 +177,9 @@ export function ProjectCard({ project }: { project: ResumeProject }) {
   const navigate = useNavigate()
   // Kept in the history entry, so Back on a phone closes the radar.
   const radarOpen = isRadar && Boolean(location.state?.radarOpen)
-  const openRadar = (source: 'picture' | 'text') => {
+  const radarOpener = useRef<HTMLElement | null>(null)
+  const openRadar = (source: 'picture' | 'text', opener: HTMLElement) => {
+    radarOpener.current = opener
     track('Resume Radar Opened', { source })
     navigate(location.pathname, { state: { radarOpen: true } })
   }
@@ -194,7 +197,7 @@ export function ProjectCard({ project }: { project: ResumeProject }) {
         <div className="theme-mesh absolute inset-0 opacity-60" />
         <div className="relative h-full">
           {isRadar ? (
-            <LiveRadar onOpen={() => openRadar('picture')} />
+            <LiveRadar onOpen={(opener) => openRadar('picture', opener)} />
           ) : screens ? (
             <AppScreens screens={screens} />
           ) : website ? (
@@ -255,7 +258,7 @@ export function ProjectCard({ project }: { project: ResumeProject }) {
           <button
             type="button"
             aria-haspopup="dialog"
-            onClick={() => openRadar('text')}
+            onClick={(event) => openRadar('text', event.currentTarget)}
             className="mt-3 flex w-fit cursor-pointer items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"
           >
             Open the radar
@@ -264,6 +267,7 @@ export function ProjectCard({ project }: { project: ResumeProject }) {
           <RadarOverlay
             open={radarOpen}
             onClose={() => navigate(location.pathname, { replace: true })}
+            onClosed={() => radarOpener.current?.focus()}
           />
         </>
       )}
