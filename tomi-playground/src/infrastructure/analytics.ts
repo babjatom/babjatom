@@ -10,6 +10,11 @@ export type AnalyticsEventMap = {
     link: 'book_call' | 'download_cv' | 'email' | 'linkedin' | 'github'
   }
   'Resume Project Opened': { project_id: string }
+  'Resume Project Link Clicked': {
+    project_id: string
+    destination: 'app_store' | 'website'
+    source: 'picture' | 'text'
+  }
   'Theme Selected': {
     theme_id: string
     source: 'preset' | 'random'

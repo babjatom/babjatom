@@ -18,6 +18,8 @@ export type ResumeProject = {
   points: string[]
   /** Page on this site that shows the project live. */
   to?: string
+  /** Public page of the product. The picture and a text link open it. */
+  link?: { href: string; label: string; kind: 'app_store' | 'website' }
 }
 
 /** Facts come from cv/cv.html. Change them there first. */
@@ -45,6 +47,11 @@ export const RESUME_PROJECTS: ResumeProject[] = [
       'Built the audience tools, so managers can filter attendees and reach them by SMS, push and email.',
       'Built QR-code tickets and the web scanner that event crews used at the door.',
     ],
+    link: {
+      href: 'https://apps.apple.com/us/app/plots-host-find-events/id1633178565',
+      label: 'View on the App Store',
+      kind: 'app_store',
+    },
   },
   {
     id: 'elitebrains',
@@ -57,6 +64,11 @@ export const RESUME_PROJECTS: ResumeProject[] = [
       'Built the assessment app and connected it to the older PHP system through a Node.js API.',
       'Ran autoscaled code grading on Kubernetes, so busy test days were covered and quiet ones cost little.',
     ],
+    link: {
+      href: 'https://www.elitebrains.com/',
+      label: 'Visit the website',
+      kind: 'website',
+    },
   },
   {
     id: 'propertyguru',
@@ -69,6 +81,11 @@ export const RESUME_PROJECTS: ResumeProject[] = [
       'Rolled out a location data change for 20M+ building records, one country at a time.',
       'Led a 4-person team on listing statistics, supply and demand, and user management.',
     ],
+    link: {
+      href: 'https://apps.apple.com/sg/app/propertyguru-singapore/id482524585',
+      label: 'View on the App Store',
+      kind: 'app_store',
+    },
   },
   {
     id: 'rabbit',

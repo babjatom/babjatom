@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '@/App'
 import { askTomiChat } from '@/infrastructure/tomi-chat-api'
+import { track } from '@/infrastructure/analytics'
 import { downloadCvPdf } from '@/presentation/ask-tomi/download-cv'
 import { TECH_LOGOS } from '@/presentation/resume/tech-logos'
 import indexHtml from '../index.html?raw'
@@ -199,6 +200,64 @@ describe('Resume home page', () => {
     const radar = screen.getByTitle('Live ADS-B radar')
     expect(radar).toHaveAttribute('src', 'https://adsb.tomibabjak.dev')
     expect(radar).toHaveClass('pointer-events-none')
+  })
+
+  it('shows the Elitebrains home page on its project', () => {
+    renderApp()
+    const project = within(screen.getByRole('article', { name: 'Elitebrains' }))
+    expect(project.getByRole('img')).toHaveAttribute(
+      'alt',
+      'Elitebrains website: home page',
+    )
+  })
+
+  it.each([
+    [
+      'Plots',
+      'Open Plots on the App Store in a new tab',
+      'View on the App Store: Plots',
+      'https://apps.apple.com/us/app/plots-host-find-events/id1633178565',
+      'app_store',
+    ],
+    [
+      'Elitebrains',
+      'Open Elitebrains website in a new tab',
+      'Visit the website: Elitebrains',
+      'https://www.elitebrains.com/',
+      'website',
+    ],
+    [
+      'PropertyGuru',
+      'Open PropertyGuru on the App Store in a new tab',
+      'View on the App Store: PropertyGuru',
+      'https://apps.apple.com/sg/app/propertyguru-singapore/id482524585',
+      'app_store',
+    ],
+  ])('links %s to its public page', async (name, picture, text, href, destination) => {
+    const user = userEvent.setup()
+    renderApp()
+    const project = within(screen.getByRole('article', { name }))
+    for (const [label, source] of [
+      [picture, 'picture'],
+      [text, 'text'],
+    ] as const) {
+      const link = project.getByRole('link', { name: label })
+      expect(link).toHaveAttribute('href', href)
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(link).toHaveAttribute('rel', 'noreferrer')
+      await user.click(link)
+      expect(track).toHaveBeenCalledWith('Resume Project Link Clicked', {
+        project_id: name.toLowerCase(),
+        destination,
+        source,
+      })
+    }
+  })
+
+  it('does not link Rabbit Finance', () => {
+    renderApp()
+    const project = within(screen.getByRole('article', { name: 'Rabbit Finance' }))
+    expect(project.queryByRole('link')).not.toBeInTheDocument()
   })
 
   it('opens the radar page', async () => {
