@@ -16,8 +16,6 @@ export type ResumeProject = {
   /** Names from TECH_LOGOS or plain text, shown as a line of tools. */
   stack: string[]
   points: string[]
-  /** Page on this site that shows the project live. */
-  to?: string
   /** Public page of the product. The picture and a text link open it. */
   link?: { href: string; label: string; kind: 'app_store' | 'website' }
 }
@@ -34,7 +32,6 @@ export const RESUME_PROJECTS: ResumeProject[] = [
       'My own receiver picks up the signals aircraft broadcast and maps the traffic overhead, live.',
       'I chose C/C++ over Python to fit the limited CPU and memory of the Pi.',
     ],
-    to: '/adsb-radar',
   },
   {
     id: 'plots',

@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '@/App'
@@ -270,11 +270,37 @@ describe('Resume home page', () => {
     }
   })
 
-  it('opens the radar page', async () => {
+  it.each(['Open the live radar', 'Open the radar'])(
+    'opens the usable radar over the page from "%s" and closes it',
+    async (name) => {
+      const user = userEvent.setup()
+      renderApp()
+      await user.click(screen.getByRole('button', { name }))
+
+      const overlay = within(screen.getByRole('dialog', { name: 'Live ADS-B radar' }))
+      const map = overlay.getByTitle('Live ADS-B radar map')
+      expect(map).toHaveAttribute('src', 'https://adsb.tomibabjak.dev')
+      expect(map).not.toHaveClass('pointer-events-none')
+      expect(window.location.pathname).toBe('/')
+
+      await user.click(overlay.getByRole('button', { name: 'Close the radar' }))
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(window.location.pathname).toBe('/')
+    },
+  )
+
+  it('closes the radar with Escape and with Back', async () => {
     const user = userEvent.setup()
     renderApp()
-    await user.click(screen.getByRole('link', { name: 'Open the radar' }))
-    expect(window.location.pathname).toBe('/adsb-radar')
+    await user.click(screen.getByRole('button', { name: 'Open the radar' }))
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: 'Open the radar' }))
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    act(() => window.history.back())
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(window.location.pathname).toBe('/')
   })
 
   it('sends unknown addresses to the Resume', () => {
