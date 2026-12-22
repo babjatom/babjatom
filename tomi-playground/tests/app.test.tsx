@@ -46,14 +46,15 @@ describe('babjatom shell navigation', () => {
     setViewport(1440, 900)
   })
 
-  it('renders Ask Tomi as the home page with pages nav', () => {
-    renderApp('/')
+  it('renders Ask Tomi with the sidebar pages nav', () => {
+    renderApp('/ask-tomi')
     expect(screen.getByRole('heading', { name: 'Ask Tomi' })).toBeInTheDocument()
     expect(screen.getByLabelText('Question')).toBeInTheDocument()
 
     const pagesNav = screen.getByRole('navigation', { name: /pages/i })
     const links = within(pagesNav).getAllByRole('link')
     expect(links.map((link) => link.textContent)).toEqual([
+      'Resume',
       'Ask Tomi',
       'ADS-B radar',
       'Theme Playground',
@@ -75,7 +76,7 @@ describe('babjatom shell navigation', () => {
   })
 
   it('shows the TB logo in the sidebar brand and as the favicon', () => {
-    renderApp('/')
+    renderApp('/ask-tomi')
     expect(screen.getByRole('img', { name: 'TB logo' })).toBeInTheDocument()
 
     expect(indexHtml).toContain('rel="icon" type="image/svg+xml" href="/favicon.svg"')
@@ -84,7 +85,7 @@ describe('babjatom shell navigation', () => {
   })
 
   it('keeps the ambient maze light behind content and non-interactive', () => {
-    renderApp('/')
+    renderApp('/ask-tomi')
     const canvas = screen.getByTestId('maze-light-background')
     expect(canvas.tagName).toBe('CANVAS')
     expect(canvas).toHaveAttribute('aria-hidden')
@@ -93,7 +94,7 @@ describe('babjatom shell navigation', () => {
   })
 
   it('starts the ambient maze at maximum density on desktop', () => {
-    renderApp('/')
+    renderApp('/ask-tomi')
     const canvas = screen.getByTestId('maze-light-background')
     const maxGrid = densityToGrid(MAX_MAZE_DENSITY, 1440, 900)
     expect(DEFAULT_MAZE_DENSITY).toBe(MAX_MAZE_DENSITY)
@@ -103,7 +104,7 @@ describe('babjatom shell navigation', () => {
 
   it('uses a taller maze grid on a tall phone viewport', () => {
     setViewport(390, 844)
-    renderApp('/')
+    renderApp('/ask-tomi')
     const canvas = screen.getByTestId('maze-light-background')
     const cols = Number(canvas.getAttribute('data-maze-cols'))
     const rows = Number(canvas.getAttribute('data-maze-rows'))
@@ -116,7 +117,7 @@ describe('babjatom shell navigation', () => {
 
   it('halves maze density on a tall phone viewport', () => {
     setViewport(390, 844)
-    renderApp('/')
+    renderApp('/ask-tomi')
     const canvas = screen.getByTestId('maze-light-background')
     const expected = densityToGrid(DEFAULT_MAZE_DENSITY, 390, 844)
     expect(canvas).toHaveAttribute('data-maze-cols', String(expected.cols))
@@ -129,7 +130,7 @@ describe('babjatom shell navigation', () => {
 
   it('uses the same ambient maze light speed on a tall phone as on desktop', () => {
     setViewport(390, 844)
-    renderApp('/')
+    renderApp('/ask-tomi')
     const canvas = screen.getByTestId('maze-light-background')
     expect(canvas).toHaveAttribute(
       'data-maze-light-speed',
@@ -139,7 +140,7 @@ describe('babjatom shell navigation', () => {
   })
 
   it('regenerates the maze grid when resized to a tall phone shape', async () => {
-    renderApp('/')
+    renderApp('/ask-tomi')
     const canvas = screen.getByTestId('maze-light-background')
     const rebuildBefore = canvas.getAttribute('data-maze-rebuild')
 
@@ -181,7 +182,7 @@ describe('babjatom shell navigation', () => {
       get: () => hidden,
     })
 
-    renderApp('/')
+    renderApp('/ask-tomi')
     const canvas = screen.getByTestId('maze-light-background')
 
     await waitFor(() => {
@@ -203,7 +204,7 @@ describe('babjatom shell navigation', () => {
 
   it('keeps the ambient IFS behind content and non-interactive', () => {
     window.localStorage.setItem('tomi-playground:ambient-background', 'ifs')
-    renderApp('/')
+    renderApp('/ask-tomi')
     const canvas = screen.getByTestId('ifs-background')
     expect(canvas.tagName).toBe('CANVAS')
     expect(canvas).toHaveAttribute('aria-hidden')
@@ -214,7 +215,7 @@ describe('babjatom shell navigation', () => {
 
   it('migrates the legacy fern background id to IFS', () => {
     window.localStorage.setItem('tomi-playground:ambient-background', 'fern')
-    renderApp('/')
+    renderApp('/ask-tomi')
     expect(screen.getByTestId('ifs-background')).toBeInTheDocument()
     expect(screen.queryByTestId('maze-light-background')).not.toBeInTheDocument()
   })
@@ -222,7 +223,7 @@ describe('babjatom shell navigation', () => {
   it('keeps the pages menu collapsed on mobile viewports', async () => {
     const user = userEvent.setup()
     setMatchMediaMatches(true)
-    renderApp('/')
+    renderApp('/ask-tomi')
 
     expect(screen.queryByRole('navigation', { name: /pages/i })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /toggle sidebar/i })).toBeInTheDocument()
@@ -234,7 +235,7 @@ describe('babjatom shell navigation', () => {
   it('dismisses the mobile menu when tapping outside', async () => {
     const user = userEvent.setup()
     setMatchMediaMatches(true)
-    renderApp('/')
+    renderApp('/ask-tomi')
 
     await user.click(screen.getByRole('button', { name: /toggle sidebar/i }))
     expect(screen.getByRole('navigation', { name: /pages/i })).toBeInTheDocument()
@@ -246,7 +247,7 @@ describe('babjatom shell navigation', () => {
   it('collapses the menu on mobile when a nav link is clicked', async () => {
     const user = userEvent.setup()
     setMatchMediaMatches(true)
-    renderApp('/')
+    renderApp('/ask-tomi')
 
     await user.click(screen.getByRole('button', { name: /toggle sidebar/i }))
     const pagesNav = screen.getByRole('navigation', { name: /pages/i })
@@ -260,7 +261,7 @@ describe('babjatom shell navigation', () => {
 
   it('navigates to the theme playground route', async () => {
     const user = userEvent.setup()
-    renderApp('/')
+    renderApp('/ask-tomi')
 
     const pagesNav = screen.getByRole('navigation', { name: /pages/i })
     await user.click(
@@ -270,9 +271,9 @@ describe('babjatom shell navigation', () => {
     expect(screen.getByText(/recent visits/i)).toBeInTheDocument()
   })
 
-  it('navigates to Ask Tomi home from the pages menu', async () => {
+  it('navigates to Ask Tomi from the pages menu', async () => {
     const user = userEvent.setup()
-    renderApp('/')
+    renderApp('/ask-tomi')
 
     const pagesNav = screen.getByRole('navigation', { name: /pages/i })
     await user.click(
@@ -284,7 +285,7 @@ describe('babjatom shell navigation', () => {
 
     await user.click(within(pagesNav).getByRole('link', { name: 'Ask Tomi' }))
 
-    expect(window.location.pathname).not.toMatch(/ask-tomi/)
+    expect(window.location.pathname).toBe('/ask-tomi')
     expect(screen.getByRole('heading', { name: 'Ask Tomi' })).toBeInTheDocument()
     expect(screen.getByLabelText('Question')).toBeInTheDocument()
     expect(
@@ -299,17 +300,17 @@ describe('babjatom shell navigation', () => {
     expect(screen.queryByText(/coming soon/i)).not.toBeInTheDocument()
   })
 
-  it('redirects the legacy Ask Tomi URL to home', () => {
-    renderApp('/ask-tomi')
+  it('redirects the legacy Ask Tomi URL', () => {
+    renderApp('/tomi-ai')
 
-    expect(window.location.pathname).not.toMatch(/ask-tomi/)
+    expect(window.location.pathname).toBe('/ask-tomi')
     expect(screen.getByRole('heading', { name: 'Ask Tomi' })).toBeInTheDocument()
     expect(screen.getByLabelText('Question')).toBeInTheDocument()
   })
 
   it('switches themes from Theme Playground', async () => {
     const user = userEvent.setup()
-    renderApp('/')
+    renderApp('/ask-tomi')
 
     const pagesNav = screen.getByRole('navigation', { name: /pages/i })
     await user.click(
@@ -334,7 +335,7 @@ describe('babjatom shell navigation', () => {
 
   it('generates a random theme and persists it', async () => {
     const user = userEvent.setup()
-    renderApp('/')
+    renderApp('/ask-tomi')
 
     const pagesNav = screen.getByRole('navigation', { name: /pages/i })
     await user.click(
@@ -354,7 +355,7 @@ describe('babjatom shell navigation', () => {
 
   it('switches fonts from Theme Playground and persists them', async () => {
     const user = userEvent.setup()
-    renderApp('/')
+    renderApp('/ask-tomi')
 
     const pagesNav = screen.getByRole('navigation', { name: /pages/i })
     await user.click(
@@ -372,7 +373,7 @@ describe('babjatom shell navigation', () => {
 
   it('keeps the selected font when switching themes', async () => {
     const user = userEvent.setup()
-    renderApp('/')
+    renderApp('/ask-tomi')
 
     const pagesNav = screen.getByRole('navigation', { name: /pages/i })
     await user.click(
@@ -388,7 +389,7 @@ describe('babjatom shell navigation', () => {
 
   it('shows theme and font controls above typography on Theme Playground', async () => {
     const user = userEvent.setup()
-    renderApp('/')
+    renderApp('/ask-tomi')
 
     const pagesNav = screen.getByRole('navigation', { name: /pages/i })
     await user.click(
@@ -422,7 +423,7 @@ describe('babjatom shell navigation', () => {
 
   it('shows background controls before themes and settings when Maze is on', async () => {
     const user = userEvent.setup()
-    renderApp('/')
+    renderApp('/ask-tomi')
 
     const pagesNav = screen.getByRole('navigation', { name: /pages/i })
     await user.click(
@@ -491,7 +492,7 @@ describe('babjatom shell navigation', () => {
 
   it('shows IFS background and shared settings when IFS is selected', async () => {
     const user = userEvent.setup()
-    renderApp('/')
+    renderApp('/ask-tomi')
 
     const pagesNav = screen.getByRole('navigation', { name: /pages/i })
     await user.click(
@@ -526,7 +527,7 @@ describe('babjatom shell navigation', () => {
 
   it('switches IFS variants and persists the choice', async () => {
     const user = userEvent.setup()
-    const { unmount } = renderApp('/')
+    const { unmount } = renderApp('/ask-tomi')
 
     const pagesNav = screen.getByRole('navigation', { name: /pages/i })
     await user.click(
@@ -545,7 +546,7 @@ describe('babjatom shell navigation', () => {
     )
 
     unmount()
-    renderApp('/')
+    renderApp('/ask-tomi')
 
     expect(screen.getByTestId('ifs-background')).toHaveAttribute(
       'data-ifs-variant',
@@ -565,7 +566,7 @@ describe('babjatom shell navigation', () => {
 
   it('hides ambient backgrounds when None is selected', async () => {
     const user = userEvent.setup()
-    renderApp('/')
+    renderApp('/ask-tomi')
 
     const pagesNav = screen.getByRole('navigation', { name: /pages/i })
     await user.click(
@@ -593,7 +594,7 @@ describe('babjatom shell navigation', () => {
 
   it('persists background and maze prefs across remount', async () => {
     const user = userEvent.setup()
-    const { unmount } = renderApp('/')
+    const { unmount } = renderApp('/ask-tomi')
 
     const pagesNav = screen.getByRole('navigation', { name: /pages/i })
     await user.click(
@@ -609,7 +610,7 @@ describe('babjatom shell navigation', () => {
     await user.click(screen.getByRole('button', { name: /^none$/i }))
 
     unmount()
-    renderApp('/')
+    renderApp('/ask-tomi')
 
     expect(
       screen.queryByTestId('maze-light-background'),

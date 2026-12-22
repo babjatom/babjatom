@@ -15,7 +15,7 @@ describe('ADS-B radar page', () => {
 
   it('opens from the pages menu with an embedded radar and a fullscreen link', async () => {
     const user = userEvent.setup()
-    renderApp('/')
+    renderApp('/ask-tomi')
 
     const pagesNav = screen.getByRole('navigation', { name: /pages/i })
     await user.click(within(pagesNav).getByRole('link', { name: 'ADS-B radar' }))

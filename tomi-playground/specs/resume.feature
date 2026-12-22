@@ -1,0 +1,72 @@
+Feature: Resume
+  Visitors see who Tomi is, what they built, and how to reach them.
+  The Resume is the site home page.
+
+  Scenario: Visitor sees the introduction
+    Given I am on the home page
+    Then I should see a card with a portrait, the title "Senior Full-stack Engineer", and links to LinkedIn and GitHub
+    And I should see a card with a dotted globe that downloads the complete resume
+    And I should see a short text about Tomi with links to email and book a call
+
+  Scenario: Visitor changes the theme with the dice
+    Given I am on the home page
+    When I choose the dice
+    Then the page should switch to a random theme
+
+  Scenario: Visitor opens the contact panel
+    Given I am on the home page
+    When I open "Book a call or ask me"
+    Then I should see Book a call and Email me
+    And I should see a question box below them
+    When I press Escape or tap outside
+    Then the panel should close
+
+  Scenario: Visitor asks from the contact panel
+    Given I have opened the contact panel
+    Then I should not see the Tomi AI button
+    When I type a question
+    Then I should see the Tomi AI button
+    When I choose Tomi AI
+    Then I should be on the Ask Tomi page
+    And my question should already be sent
+    And I should see the assistant answer without asking again
+
+  Scenario: Visitor sees the tech carousel
+    Given I am on the home page
+    Then I should see a moving row of logos of the tech Tomi uses
+    And the row should pause when I point at it
+    And the row should stand still when I prefer reduced motion
+
+  Scenario: Visitor sees the projects
+    Given I am on the home page
+    Then I should see ADS-B radar, Plots, Elitebrains, PropertyGuru, and Rabbit Finance in that order
+    And each project should show its years and what it is
+
+  Scenario: Visitor sees the Plots and PropertyGuru apps
+    Given I am on the home page
+    When I scroll to the Plots project
+    Then its picture should show three screenshots of the Plots mobile app
+    When I scroll to the PropertyGuru project
+    Then its picture should show three screenshots of the PropertyGuru mobile app
+    And each screenshot should have a short description for screen readers
+
+  Scenario: Visitor opens a project description
+    Given I am on the home page
+    When I open "What I did" on Plots
+    Then I should see the description in place
+
+  Scenario: Visitor sees the live radar on its project card
+    Given I am on the home page
+    Then the ADS-B radar card should show the live radar
+    And the map should not catch the page scroll
+
+  Scenario: Visitor opens the radar page
+    Given I am on the home page
+    When I choose "Open the radar" on ADS-B radar
+    Then I should be on the ADS-B radar page
+
+  Scenario: Shared links describe the page
+    When I share the home page
+    Then the preview should name Tomas Babjak, Senior Full-stack Engineer
+    When I share the Ask Tomi page
+    Then the preview should name Ask Tomi

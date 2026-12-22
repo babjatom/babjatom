@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button'
 import { track } from '@/infrastructure/analytics'
+import { ADSB_URL } from './adsb-url'
 
-const ADSB_URL = 'https://adsb.tomibabjak.dev'
 
 export function AdsbRadarPage() {
   return (

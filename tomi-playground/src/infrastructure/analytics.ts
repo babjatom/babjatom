@@ -4,8 +4,12 @@ export type AnalyticsEventMap = {
   'Page Viewed': { path: string }
   'Nav Clicked': {
     to: string
-    source: 'sidebar' | 'home' | 'brand' | 'ask_tomi_composer' | 'adsb_fullscreen'
+    source: 'sidebar' | 'resume_menu' | 'home' | 'brand' | 'ask_tomi_composer' | 'adsb_fullscreen'
   }
+  'Resume Link Clicked': {
+    link: 'book_call' | 'download_cv' | 'email' | 'linkedin' | 'github'
+  }
+  'Resume Project Opened': { project_id: string }
   'Theme Selected': {
     theme_id: string
     source: 'preset' | 'random'
@@ -22,7 +26,7 @@ export type AnalyticsEventMap = {
     starter_id?: string
     turn_index: number
     is_follow_up: boolean
-    submit_method?: 'button' | 'enter' | 'chip'
+    submit_method?: 'button' | 'enter' | 'chip' | 'resume'
   }
   'Ask Tomi Chip Clicked': {
     chip:

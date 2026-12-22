@@ -3,7 +3,7 @@ Feature: ADS-B radar
   to the full receiver site.
 
   Scenario: Visitor opens ADS-B radar
-    Given I am on the home page
+    Given I am on the Ask Tomi page
     When I open ADS-B radar from the pages menu
     Then I should see the ADS-B radar heading
     And I should see a short explanation of ADS-B

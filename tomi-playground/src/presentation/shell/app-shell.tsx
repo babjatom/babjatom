@@ -15,14 +15,16 @@ import { BrandLogo } from '@/presentation/shared/brand-logo'
 import { IfsBackground } from '@/presentation/shared/ifs-background'
 import { MazeLightBackground } from '@/presentation/shared/maze-light-background'
 import { useTomiChat } from '@/presentation/ask-tomi/use-tomi-chat'
+import { ResumeHeader } from './resume-header'
 import { useTheme } from '@/presentation/theme/theme-provider'
 
-type ShellPage =
+export type ShellPage =
   | { kind: 'route'; to: string; label: string; end: boolean }
   | { kind: 'external'; href: string; label: string }
 
 const pages: ShellPage[] = [
-  { kind: 'route', to: '/', label: 'Ask Tomi', end: true },
+  { kind: 'route', to: '/', label: 'Resume', end: true },
+  { kind: 'route', to: '/ask-tomi', label: 'Ask Tomi', end: false },
   { kind: 'route', to: '/adsb-radar', label: 'ADS-B radar', end: false },
   { kind: 'route', to: '/theme-playground', label: 'Theme Playground', end: false },
   { kind: 'route', to: '/analytics', label: 'Analytics', end: false },
@@ -90,6 +92,9 @@ function ChatHistoryNav({ onNavigate }: { onNavigate: () => void }) {
   )
 }
 
+const RESUME_TITLE = 'Tomas Babjak, Senior Full-stack Engineer'
+const ASK_TOMI_TITLE = 'Ask Tomi'
+
 const MOBILE_BREAKPOINT = '(max-width: 1023px)'
 
 function getIsMobileViewport() {
@@ -102,7 +107,8 @@ function getIsMobileViewport() {
 export function AppShell() {
   const { sidebarCollapsed, setSidebarCollapsed } = useTheme()
   const { pathname } = useLocation()
-  const isAskTomi = pathname === '/'
+  const isResume = pathname === '/'
+  const isAskTomi = pathname.replace(/\/$/, '') === '/ask-tomi'
   const [isMobile, setIsMobile] = useState(getIsMobileViewport)
   const mobileMenuOpen = isMobile && !sidebarCollapsed
 
@@ -132,6 +138,22 @@ export function AppShell() {
       document.body.style.overflow = previousOverflow
     }
   }, [mobileMenuOpen])
+
+  useEffect(() => {
+    document.title = isAskTomi ? ASK_TOMI_TITLE : RESUME_TITLE
+  }, [isAskTomi])
+
+  // The Resume has its own header instead of the sidebar, and no ambient background.
+  if (isResume) {
+    return (
+      <div className="relative min-h-screen bg-background">
+        <ResumeHeader pages={pages} />
+        <main className="px-4 pb-28 sm:px-6 sm:pb-12">
+          <Outlet />
+        </main>
+      </div>
+    )
+  }
 
   const menuPanel = (
     <>

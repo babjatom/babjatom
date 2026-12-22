@@ -11,17 +11,19 @@ The app has CSS-variable themes, analytics charts, and Ask Tomi.
 GitHub Pages serves the app in this folder.
 The routes are:
 
-- `/`: Ask Tomi chat (site home)
+- `/`: Resume (site home)
+- `/ask-tomi`: Ask Tomi chat
 - `/adsb-radar`: live ADS-B radar with a fullscreen link to adsb.tomibabjak.dev
 - `/theme-playground`: component showcase and visits table
 - `/analytics`: visits table plus area, bar, line, pie, radar, radial, and tooltip charts
 - `/dos-games`: curated shareware/freeware DOS games in-browser
-- `/ask-tomi` and `/tomi-ai`: redirect to `/`
+- `/tomi-ai`: redirects to `/ask-tomi`
 - `/privacy`: short privacy note (hosting, Ask Tomi, profile pixel)
 
-The sidebar Pages menu lists Ask Tomi, ADS-B radar, Theme Playground, Analytics, Dos games, and Flood monitor.
+The Pages menu lists Resume, Ask Tomi, ADS-B radar, Theme Playground, Analytics, Dos games, and Flood monitor.
 Flood monitor opens https://flood.tomibabjak.dev/ in a new tab.
 That link shows an off-site icon.
+The Resume shows the menu behind a hamburger button, next to a dice that picks a random theme. Every other page shows the menu in the sidebar.
 Theme and font controls are on Theme Playground.
 Those controls include a random theme.
 A Privacy link sits under the sidebar footer.

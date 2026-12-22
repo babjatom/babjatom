@@ -3,7 +3,7 @@ Feature: Dos games
   and play them in the browser with saves.
 
   Scenario: Dos games appears in the pages menu
-    Given I am on the home page
+    Given I am on the Ask Tomi page
     Then the pages menu should list Dos games
 
   Scenario: Visitor opens the Dos games catalog
