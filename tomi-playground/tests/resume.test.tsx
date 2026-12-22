@@ -293,6 +293,8 @@ describe('Resume home page', () => {
     const user = userEvent.setup()
     renderApp()
     await user.click(screen.getByRole('button', { name: 'Open the radar' }))
+    // Focus in the map's iframe would keep Escape from the page.
+    expect(screen.getByRole('button', { name: 'Close the radar' })).toHaveFocus()
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('dialog')).toBeNull()
 

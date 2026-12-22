@@ -32,17 +32,18 @@ export function RadarOverlay({
             Live ADS-B radar
           </DialogPrimitive.Title>
           <img src={iphone} alt="" className="radar-phone-photo" />
+          {/* First in the tab order, so Escape reaches the dialog and not the map. */}
+          <DialogPrimitive.Close
+            aria-label="Close the radar"
+            className="fixed right-3 top-[calc(env(safe-area-inset-top)+3.25rem)] z-10 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-card-foreground shadow-lg outline-none transition-colors hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring sm:right-5 sm:top-5"
+          >
+            <X className="h-5 w-5" aria-hidden />
+          </DialogPrimitive.Close>
           <iframe
             title="Live ADS-B radar map"
             src={ADSB_URL}
             className="radar-phone-screen border-0"
           />
-          <DialogPrimitive.Close
-            aria-label="Close the radar"
-            className="fixed right-3 top-[calc(env(safe-area-inset-top)+0.75rem)] flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-card-foreground shadow-lg outline-none transition-colors hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring sm:right-5 sm:top-5"
-          >
-            <X className="h-5 w-5" aria-hidden />
-          </DialogPrimitive.Close>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>

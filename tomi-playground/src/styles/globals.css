@@ -414,7 +414,20 @@ body {
     left: 6.48%;
     top: 7.83%;
     width: 88.74%;
-    height: 89.8%;
-    border-radius: 0 0 11% 11% / 0 0 5.4% 5.4%;
+    /* Leaves the home bar's strip free, so the round corners cut no map text. */
+    height: 87.2%;
+    border-radius: 0 0 0.375rem 0.375rem;
+  }
+
+  .radar-phone::after {
+    position: absolute;
+    bottom: 3.1%;
+    left: 50%;
+    width: 32%;
+    height: 0.25rem;
+    border-radius: 9999px;
+    background: rgb(255 255 255 / 0.7);
+    content: '';
+    translate: -50% 0;
   }
 }
