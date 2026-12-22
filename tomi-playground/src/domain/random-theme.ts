@@ -3,8 +3,12 @@ import { createTheme, type Theme, type ThemeTokens } from './theme'
 /**
  * Generates a coherent random theme from a numeric seed.
  * Pure domain logic — no React or DOM dependencies.
+ * Pass the current radius to always get a different one.
  */
-export function generateRandomTheme(seed = Date.now()): Theme {
+export function generateRandomTheme(
+  seed = Date.now(),
+  currentRadius?: string,
+): Theme {
   const random = mulberry32(seed)
   const next = (min: number, max: number) =>
     Math.floor(random() * (max - min + 1)) + min
@@ -42,7 +46,9 @@ export function generateRandomTheme(seed = Date.now()): Theme {
     ? hsl(hue, next(10, 22), next(20, 28))
     : hsl(hue, next(10, 22), next(78, 88))
   const destructive = hsl(0, next(60, 80), next(42, 55))
-  const radii = ['0.25rem', '0.5rem', '0.75rem', '1rem', '1.25rem'] as const
+  const radii = ['0.25rem', '0.5rem', '0.75rem', '1rem', '1.25rem'].filter(
+    (option) => option !== currentRadius,
+  )
   const radius = radii[next(0, radii.length - 1)]!
 
   const tokens: ThemeTokens = {

@@ -72,7 +72,7 @@ function LiveRadar() {
         onClick={() =>
           track('Nav Clicked', { to: '/adsb-radar', source: 'home' })
         }
-        className="absolute inset-0 rounded-[2.5rem] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        className="absolute inset-0 rounded-(--resume-card-radius) outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       />
     </>
   )
@@ -108,7 +108,7 @@ function AppScreens({ screens }: { screens: AppScreen[] }) {
           width={600}
           height={screen.height}
           loading="lazy"
-          className="h-auto w-full rounded-lg sm:rounded-2xl"
+          className="h-auto w-full rounded-[calc(var(--resume-image-radius)*0.5)] sm:rounded-(--resume-image-radius)"
         />
       ))}
     </div>
@@ -147,7 +147,7 @@ export function ProjectCard({ project }: { project: ResumeProject }) {
   const screens = APP_SCREENS[project.id]
   return (
     <article aria-labelledby={`project-${project.id}`}>
-      <div className="resume-card relative aspect-[16/9] overflow-hidden rounded-[2.5rem]">
+      <div className="resume-card relative aspect-[16/9] overflow-hidden rounded-(--resume-card-radius)">
         <div className="theme-mesh absolute inset-0 opacity-60" />
         <div className="relative h-full">
           {project.id === 'adsb-radar' ? (

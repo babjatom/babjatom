@@ -59,11 +59,11 @@ export function ContactPill() {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((current) => !current)}
-        className="flex h-10 cursor-pointer items-center gap-4 whitespace-nowrap rounded-full border border-border bg-secondary pl-4 pr-2 text-sm text-secondary-foreground shadow-lg outline-none transition-colors hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring sm:shadow-none"
+        className="flex h-10 cursor-pointer items-center gap-4 whitespace-nowrap rounded-(--resume-control-radius) border border-border bg-secondary pl-4 pr-2 text-sm text-secondary-foreground shadow-lg outline-none transition-colors hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring sm:shadow-none"
       >
         Book a call or ask me
         <span
-          className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-primary to-accent text-primary-foreground"
+          className="flex h-6 w-6 items-center justify-center rounded-(--radius) bg-gradient-to-br from-primary to-accent text-primary-foreground"
           aria-hidden
         >
           {open && <X className="h-3.5 w-3.5" />}
@@ -76,12 +76,12 @@ export function ContactPill() {
         aria-label="Contact Tomi"
         hidden={!open}
         className={cn(
-          'absolute bottom-full left-1/2 mb-2 w-[min(22rem,calc(100vw-2rem))] -translate-x-1/2 rounded-3xl border border-border bg-card p-4 text-card-foreground shadow-2xl sm:bottom-auto sm:top-full sm:mb-0 sm:mt-2',
+          'absolute bottom-full left-1/2 mb-2 w-[min(22rem,calc(100vw-2rem))] -translate-x-1/2 rounded-(--resume-panel-radius) border border-border bg-card p-4 text-card-foreground shadow-2xl sm:bottom-auto sm:top-full sm:mb-0 sm:mt-2',
         )}
       >
         <p className="px-1 font-medium">Hey! Let’s chat 👋</p>
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <Button asChild className="rounded-full">
+          <Button asChild className="rounded-(--resume-control-radius)">
             <a
               href={RESUME_LINKS.bookCall}
               target="_blank"
@@ -92,7 +92,7 @@ export function ContactPill() {
               Book a call
             </a>
           </Button>
-          <Button asChild variant="outline" className="rounded-full">
+          <Button asChild variant="outline" className="rounded-(--resume-control-radius)">
             <a
               href={RESUME_LINKS.email}
               onClick={() => track('Resume Link Clicked', { link: 'email' })}
@@ -104,7 +104,7 @@ export function ContactPill() {
         </div>
         <form
           onSubmit={handleSubmit}
-          className="mt-2 flex h-12 items-center rounded-full border border-input bg-background pl-4 pr-1.5 focus-within:ring-2 focus-within:ring-ring"
+          className="mt-2 flex h-12 items-center rounded-(--resume-control-radius) border border-input bg-background pl-4 pr-1.5 focus-within:ring-2 focus-within:ring-ring"
         >
           <input
             type="text"
@@ -120,7 +120,7 @@ export function ContactPill() {
               type="submit"
               size="sm"
               disabled={pending}
-              className="animate-fade-in-up rounded-full"
+              className="animate-fade-in-up rounded-(--resume-control-radius)"
             >
               Tomi AI
               <ArrowRight className="h-4 w-4" aria-hidden />

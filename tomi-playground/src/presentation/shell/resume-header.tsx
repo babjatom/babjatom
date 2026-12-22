@@ -32,6 +32,7 @@ export function ResumeHeader({ pages }: { pages: ShellPage[] }) {
           <Button
             variant="ghost"
             size="icon"
+            className="rounded-(--resume-control-radius)"
             aria-label="Random theme"
             title="Random theme"
             onClick={randomizeTheme}
@@ -40,14 +41,23 @@ export function ResumeHeader({ pages }: { pages: ShellPage[] }) {
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Open menu">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="rounded-(--resume-control-radius)"
+                aria-label="Open menu"
+              >
                 <Menu className="h-5 w-5" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="min-w-52">
+            <DropdownMenuContent align="end" className="min-w-52 rounded-(--resume-panel-radius) p-2">
               {pages.map((page) =>
                 page.kind === 'external' ? (
-                  <DropdownMenuItem key={page.href} asChild>
+                  <DropdownMenuItem
+                    key={page.href}
+                    asChild
+                    className="rounded-(--resume-control-radius) px-3"
+                  >
                     <a
                       href={page.href}
                       target="_blank"
@@ -66,7 +76,11 @@ export function ResumeHeader({ pages }: { pages: ShellPage[] }) {
                     </a>
                   </DropdownMenuItem>
                 ) : (
-                  <DropdownMenuItem key={page.to} asChild>
+                  <DropdownMenuItem
+                    key={page.to}
+                    asChild
+                    className="rounded-(--resume-control-radius) px-3"
+                  >
                     <Link
                       to={page.to}
                       aria-current={pathname === page.to ? 'page' : undefined}

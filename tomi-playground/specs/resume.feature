@@ -12,6 +12,7 @@ Feature: Resume
     Given I am on the home page
     When I choose the dice
     Then the page should switch to a random theme
+    And cards, buttons, inputs, and images should all change to that theme's corner radius
 
   Scenario: Visitor opens the contact panel
     Given I am on the home page

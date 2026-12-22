@@ -64,7 +64,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }
 
   const randomizeTheme = () => {
-    const next = service.createRandomTheme()
+    const next = service.createRandomTheme(undefined, theme.tokens.radius)
     setThemes((current) => {
       const withoutGenerated = current.filter((item) => !item.generated)
       return [...withoutGenerated, next]
