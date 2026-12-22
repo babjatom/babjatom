@@ -168,7 +168,7 @@ describe('Resume home page', () => {
       'Plots',
       'Elitebrains',
       'PropertyGuru',
-      'Rabbit Finance',
+      'Rabbit Care',
     ])
 
     const plots = screen.getByRole('article', { name: 'Plots' })
@@ -207,8 +207,8 @@ describe('Resume home page', () => {
   it.each([
     ['Elitebrains', 'Elitebrains website: home page'],
     [
-      'Rabbit Finance',
-      'Rabbit Care website, formerly Rabbit Finance: home page',
+      'Rabbit Care',
+      'Rabbit Care website: home page',
     ],
   ])('shows the website home page on %s', (name, alt) => {
     renderApp()
@@ -235,9 +235,9 @@ describe('Resume home page', () => {
     ],
     [
       'rabbit',
-      'Rabbit Finance',
-      'Open Rabbit Finance website in a new tab',
-      'Visit the website: Rabbit Finance',
+      'Rabbit Care',
+      'Open Rabbit Care website in a new tab',
+      'Visit the website: Rabbit Care',
       'https://rabbitcare.com/en',
       'website',
     ],

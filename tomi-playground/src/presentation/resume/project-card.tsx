@@ -122,7 +122,7 @@ const WEBSITE_SCREENS: Record<string, { src: string; alt: string }> = {
   elitebrains: { src: elitebrainsHome, alt: 'Elitebrains website: home page' },
   rabbit: {
     src: rabbitHome,
-    alt: 'Rabbit Care website, formerly Rabbit Finance: home page',
+    alt: 'Rabbit Care website: home page',
   },
 }
 
