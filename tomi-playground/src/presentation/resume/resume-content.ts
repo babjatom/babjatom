@@ -98,5 +98,11 @@ export const RESUME_PROJECTS: ResumeProject[] = [
       'Led a small team on the comparison site and the call-center CRM.',
       'Built the web and CRM products for a Bangkok Skytrain rewards program.',
     ],
+    // Rabbit Finance is now Rabbit Care: rabbitfinance.com redirects there.
+    link: {
+      href: 'https://rabbitcare.com/en',
+      label: 'Visit the website',
+      kind: 'website',
+    },
   },
 ]

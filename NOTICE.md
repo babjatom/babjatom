@@ -40,7 +40,7 @@ per-family license text ships alongside each font:
 
 ### Product screenshots
 
-These are screenshots from public App Store listings and a public website. They
+These are screenshots from public App Store listings and public websites. They
 illustrate past work and are **not** licensed for reuse:
 
 - `tomi-playground/src/assets/plots/` —
@@ -51,6 +51,8 @@ illustrate past work and are **not** licensed for reuse:
   © PropertyGuru Pte Ltd.
 - `tomi-playground/src/assets/elitebrains/` — home page of
   [elitebrains.com](https://www.elitebrains.com/), © Elite Brains.
+- `tomi-playground/src/assets/rabbit/` — home page of
+  [rabbitcare.com](https://rabbitcare.com/en), © Rabbit Care Broker Co., Ltd.
 
 ### UI primitives and libraries
 
