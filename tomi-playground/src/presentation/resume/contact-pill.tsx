@@ -59,15 +59,10 @@ export function ContactPill() {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((current) => !current)}
-        className="flex h-10 cursor-pointer items-center gap-4 whitespace-nowrap rounded-(--resume-control-radius) border border-border bg-secondary pl-4 pr-2 text-sm text-secondary-foreground shadow-lg outline-none transition-colors hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring sm:shadow-none"
+        className="flex h-10 cursor-pointer items-center gap-2 whitespace-nowrap rounded-(--resume-control-radius) border border-border bg-secondary px-4 text-sm text-secondary-foreground shadow-lg outline-none transition-colors hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring sm:shadow-none"
       >
         Book a call or ask me
-        <span
-          className="flex h-6 w-6 items-center justify-center rounded-(--radius) bg-gradient-to-br from-primary to-accent text-primary-foreground"
-          aria-hidden
-        >
-          {open && <X className="h-3.5 w-3.5" />}
-        </span>
+        {open && <X className="h-4 w-4" aria-hidden />}
       </button>
 
       <div

@@ -107,8 +107,10 @@ describe('Resume home page', () => {
     renderApp()
     const pill = screen.getByRole('button', { name: 'Book a call or ask me' })
     expect(screen.queryByRole('region', { name: 'Contact Tomi' })).toBeNull()
+    expect(pill.childElementCount).toBe(0)
 
     await user.click(pill)
+    expect(pill.querySelector('svg')).not.toBeNull()
     const panel = within(screen.getByRole('region', { name: 'Contact Tomi' }))
     expect(panel.getByRole('link', { name: 'Book a call' })).toBeInTheDocument()
     expect(panel.getByRole('link', { name: 'Email me' })).toBeInTheDocument()
