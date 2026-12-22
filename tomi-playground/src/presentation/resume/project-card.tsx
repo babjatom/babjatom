@@ -46,6 +46,8 @@ function RadarArt() {
 /**
  * The live radar. It ignores the pointer, so the map does not catch the page
  * scroll. A click on the picture opens the radar page, where the map is usable.
+ * On a phone it draws at twice the size and shrinks, so the radar's own buttons
+ * do not cover the map.
  */
 function LiveRadar() {
   return (
@@ -56,7 +58,7 @@ function LiveRadar() {
         src={ADSB_URL}
         loading="lazy"
         tabIndex={-1}
-        className="pointer-events-none absolute inset-0 h-full w-full border-0"
+        className="pointer-events-none absolute left-0 top-0 h-[200%] w-[200%] origin-top-left scale-50 border-0 sm:h-full sm:w-full sm:scale-100"
       />
       <Link
         to="/adsb-radar"
