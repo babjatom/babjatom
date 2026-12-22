@@ -25,7 +25,7 @@ export const RESUME_PROJECTS: ResumeProject[] = [
   {
     id: 'adsb-radar',
     name: 'ADS-B radar',
-    years: '2023',
+    years: '2026',
     kind: 'My favourite side project that I built from scratch, from the hardware and antenna that collect overhead aircraft signals to the frontend, backend, database and infrastructure',
     stack: ['Python', 'Raspberry Pi'],
     points: [
