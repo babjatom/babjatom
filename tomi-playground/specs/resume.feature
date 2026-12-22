@@ -47,9 +47,14 @@ Feature: Resume
     When I open "What I did" on Plots
     Then I should see the description in place
 
-  Scenario: Visitor opens the live radar
+  Scenario: Visitor sees the live radar on its project card
     Given I am on the home page
-    When I choose "See it live" on ADS-B radar
+    Then the ADS-B radar card should show the live radar
+    And the map should not catch the page scroll
+
+  Scenario: Visitor opens the radar page
+    Given I am on the home page
+    When I choose "Open the radar" on ADS-B radar
     Then I should be on the ADS-B radar page
 
   Scenario: Shared links describe the page

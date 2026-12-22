@@ -169,10 +169,17 @@ describe('Resume home page', () => {
     expect(details).toHaveAttribute('open')
   })
 
-  it('opens the live radar page', async () => {
+  it('shows the live radar on the ADS-B card', () => {
+    renderApp()
+    const radar = screen.getByTitle('Live ADS-B radar')
+    expect(radar).toHaveAttribute('src', 'https://adsb.tomibabjak.dev')
+    expect(radar).toHaveClass('pointer-events-none')
+  })
+
+  it('opens the radar page', async () => {
     const user = userEvent.setup()
     renderApp()
-    await user.click(screen.getByRole('link', { name: 'See it live' }))
+    await user.click(screen.getByRole('link', { name: 'Open the radar' }))
     expect(window.location.pathname).toBe('/adsb-radar')
   })
 

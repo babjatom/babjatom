@@ -1,10 +1,11 @@
 import { ArrowUpRight, ChevronDown } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { track } from '@/infrastructure/analytics'
+import { ADSB_URL } from '@/presentation/adsb-radar/adsb-url'
 import type { ResumeProject } from './resume-content'
 import { TECH_LOGOS } from './tech-logos'
 
-/** Drawn stand-in for the live radar, so the home page does not load it. */
+/** Drawn radar that shows until the live one has loaded. */
 function RadarArt() {
   return (
     <svg
@@ -39,6 +40,33 @@ function RadarArt() {
         ))}
       </g>
     </svg>
+  )
+}
+
+/**
+ * The live radar. It ignores the pointer, so the map does not catch the page
+ * scroll. A click on the picture opens the radar page, where the map is usable.
+ */
+function LiveRadar() {
+  return (
+    <>
+      <RadarArt />
+      <iframe
+        title="Live ADS-B radar"
+        src={ADSB_URL}
+        loading="lazy"
+        tabIndex={-1}
+        className="pointer-events-none absolute inset-0 h-full w-full border-0"
+      />
+      <Link
+        to="/adsb-radar"
+        aria-label="Open the ADS-B radar page"
+        onClick={() =>
+          track('Nav Clicked', { to: '/adsb-radar', source: 'home' })
+        }
+        className="absolute inset-0 rounded-[2.5rem] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+      />
+    </>
   )
 }
 
@@ -77,7 +105,7 @@ export function ProjectCard({ project }: { project: ResumeProject }) {
         <div className="theme-mesh absolute inset-0 opacity-60" />
         <div className="relative h-full">
           {project.id === 'adsb-radar' ? (
-            <RadarArt />
+            <LiveRadar />
           ) : (
             <CompanyArt project={project} />
           )}
@@ -127,7 +155,7 @@ export function ProjectCard({ project }: { project: ResumeProject }) {
           }
           className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"
         >
-          See it live
+          Open the radar
           <ArrowUpRight className="h-4 w-4" aria-hidden />
         </Link>
       )}
