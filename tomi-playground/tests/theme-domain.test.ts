@@ -23,6 +23,12 @@ describe('theme domain', () => {
     expect(ember.tokens).toEqual(seeded.tokens)
   })
 
+  it('always changes the radius when it knows the current one', () => {
+    for (let seed = 0; seed < 50; seed += 1) {
+      expect(generateRandomTheme(seed, '1rem').tokens.radius).not.toBe('1rem')
+    }
+  })
+
   it('generates deterministic random themes from a seed', () => {
     const a = generateRandomTheme(42)
     const b = generateRandomTheme(42)

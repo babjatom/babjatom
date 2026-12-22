@@ -11,6 +11,7 @@ Feature: Themes
     Given I am on the Theme Playground page
     When I generate a random theme
     Then the playground should use that generated theme
+    And its corners should be rounder or sharper than before
     And that theme should be remembered in this browser
 
   Scenario: Default theme when nothing is remembered

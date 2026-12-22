@@ -90,7 +90,14 @@ describe('Resume home page', () => {
   it('switches to a random theme with the dice', async () => {
     const user = userEvent.setup()
     renderApp()
-    await user.click(screen.getByRole('button', { name: 'Random theme' }))
+    const dice = screen.getByRole('button', { name: 'Random theme' })
+    const radius = () =>
+      document.documentElement.style.getPropertyValue('--radius')
+    for (let roll = 0; roll < 5; roll += 1) {
+      const before = radius()
+      await user.click(dice)
+      expect(radius()).not.toBe(before)
+    }
     expect(document.documentElement.dataset.theme).toMatch(/^random-/)
   })
 

@@ -58,13 +58,13 @@ function SocialLink({
 
 function IntroCard() {
   return (
-    <div className="resume-card flex items-center overflow-hidden rounded-[2.5rem]">
+    <div className="resume-card flex items-center overflow-hidden rounded-(--resume-card-radius)">
       <img
         src={portrait}
         alt="Tomas Babjak"
         width={240}
         height={240}
-        className="h-32 w-32 shrink-0 rounded-[2.4rem] object-cover"
+        className="h-32 w-32 shrink-0 rounded-[calc(var(--resume-card-radius)-1px)] object-cover"
       />
       <div className="min-w-0 px-4 py-3">
         <p className={eyebrowClassName}>Building products end to end</p>
@@ -99,7 +99,7 @@ function CvCard() {
         track('Resume Link Clicked', { link: 'download_cv' })
         downloadCvPdf('fullstack')
       }}
-      className="resume-card group relative flex h-[8.125rem] cursor-pointer flex-col items-start justify-between overflow-hidden rounded-[2.5rem] px-6 py-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="resume-card group relative flex h-[8.125rem] cursor-pointer flex-col items-start justify-between overflow-hidden rounded-(--resume-card-radius) px-6 py-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <svg
         viewBox="0 0 200 200"
@@ -130,7 +130,7 @@ function CvCard() {
         />
         Complete resume
       </span>
-      <span className="relative rounded-full border border-border bg-secondary/90 px-3 py-1.5 text-xs text-secondary-foreground">
+      <span className="relative rounded-(--resume-control-radius) border border-border bg-secondary/90 px-3 py-1.5 text-xs text-secondary-foreground">
         Working remotely
       </span>
     </button>

@@ -38,8 +38,8 @@ export class ThemeService {
     }
   }
 
-  createRandomTheme(seed?: number): Theme {
-    const theme = generateRandomTheme(seed)
+  createRandomTheme(seed?: number, currentRadius?: string): Theme {
+    const theme = generateRandomTheme(seed, currentRadius)
     this.persistence.saveCustomTheme(JSON.stringify(theme))
     this.persistence.saveThemeId(theme.id)
     return theme

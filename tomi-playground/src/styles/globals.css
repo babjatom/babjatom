@@ -278,7 +278,18 @@ body {
   );
 }
 
-/* Resume: rounded glass cards with a faint two-color rim */
+/*
+ * Resume: every corner scales from the theme radius, so a new theme reshapes
+ * cards, buttons, inputs and images together.
+ */
+:root {
+  --resume-card-radius: calc(var(--radius) * 3);
+  --resume-panel-radius: calc(var(--radius) * 1.75);
+  --resume-control-radius: calc(var(--radius) * 1.5);
+  --resume-image-radius: calc(var(--radius) * 1.2);
+}
+
+/* Resume: glass cards with a faint two-color rim */
 .resume-card {
   border: 1px solid transparent;
   background:
