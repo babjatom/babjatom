@@ -29,6 +29,7 @@ const pages: ShellPage[] = [
   { kind: 'route', to: '/theme-playground', label: 'Theme Playground', end: false },
   { kind: 'route', to: '/analytics', label: 'Analytics', end: false },
   { kind: 'route', to: '/dos-games', label: 'Dos games', end: false },
+  { kind: 'route', to: '/cves', label: 'Recent CVEs', end: false },
   {
     kind: 'external',
     href: 'https://flood.tomibabjak.dev/',

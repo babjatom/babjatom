@@ -82,6 +82,7 @@ describe('Resume home page', () => {
       'Theme Playground',
       'Analytics',
       'Dos games',
+      'Recent CVEs',
       'Flood monitor',
     ])
     await user.click(screen.getByRole('menuitem', { name: 'Analytics' }))

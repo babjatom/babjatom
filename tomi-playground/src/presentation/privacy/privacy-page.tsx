@@ -61,6 +61,25 @@ export function PrivacyPage() {
         </section>
 
         <section className="space-y-2">
+          <h2 className="font-display text-lg font-semibold">Recent CVEs</h2>
+          <p>
+            When you open Recent CVEs, your browser loads the public CVE
+            lists from GitHub (
+            <code className="break-all rounded bg-muted px-1 py-0.5 text-xs">
+              raw.githubusercontent.com
+            </code>
+            ) and CVE sighting counts from CIRCL, Luxembourg’s computer
+            security response center (
+            <code className="break-all rounded bg-muted px-1 py-0.5 text-xs">
+              vulnerability.circl.lu
+            </code>
+            ). If you filter by technology, CIRCL also receives the product
+            names to look up. Both receive normal request metadata such as
+            your IP address.
+          </p>
+        </section>
+
+        <section className="space-y-2">
           <h2 className="font-display text-lg font-semibold">
             GitHub profile pixel
           </h2>

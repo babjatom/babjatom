@@ -60,6 +60,7 @@ describe('babjatom shell navigation', () => {
       'Theme Playground',
       'Analytics',
       'Dos games',
+      'Recent CVEs',
       'Flood monitor',
     ])
     const adsbLink = within(pagesNav).getByRole('link', { name: 'ADS-B radar' })

@@ -8,7 +8,7 @@ Feature: Shell navigation
     And I should not see the sidebar
     And I should not see an ambient background
     When I open the menu
-    Then it should list Resume, Ask Tomi, ADS-B radar, Theme Playground, Analytics, Dos games, and Flood monitor
+    Then it should list Resume, Ask Tomi, ADS-B radar, Theme Playground, Analytics, Dos games, Recent CVEs, and Flood monitor
 
   Scenario: Other pages keep the sidebar
     Given I am on the Ask Tomi page

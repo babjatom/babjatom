@@ -33,4 +33,5 @@ These files are not run by Cucumber. They are for humans and agents. Do not add 
 | `ask-tomi.feature` | `tests/ask-tomi.test.tsx`, `tests/parse-jd-file.test.ts`, `tests/tomi-cv-match-api.test.ts`, `tests/print-matched-cv.test.ts` |
 | `dos-games.feature` | `tests/dos-games.test.tsx`, `tests/app.test.tsx` |
 | `adsb-radar.feature` | `tests/adsb-radar.test.tsx`, `tests/app.test.tsx` |
+| `recent-cves.feature` | `tests/recent-cves.test.tsx`, `tests/cve.test.ts` |
 | `privacy.feature` | `tests/privacy.test.tsx` |
