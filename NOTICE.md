@@ -54,6 +54,12 @@ illustrate past work and are **not** licensed for reuse:
 - `tomi-playground/src/assets/rabbit/` — home page of
   [rabbitcare.com](https://rabbitcare.com/en), © Rabbit Care Broker Co., Ltd.
 
+### Photos
+
+- `tomi-playground/src/assets/iphone/` — phone cut out of
+  [photo 11216260](https://www.pexels.com/photo/11216260/) by Keifer Costa,
+  [Pexels License](https://www.pexels.com/license/).
+
 ### UI primitives and libraries
 
 Runtime dependencies are installed from npm and retain their own licenses (see

@@ -81,10 +81,19 @@ Feature: Resume
     Then the ADS-B radar card should show the live radar
     And the map should not catch the page scroll
 
-  Scenario: Visitor opens the radar page
+  Scenario: Visitor opens the live radar over the home page
     Given I am on the home page
-    When I choose "Open the radar" on ADS-B radar
-    Then I should be on the ADS-B radar page
+    When I click the ADS-B radar picture or "Open the radar"
+    Then the live radar should open over the home page
+    And I should be able to use its map
+    And I should see a close button in the corner
+    When I close it, press Escape, or go back
+    Then I should be on the home page without the radar
+
+  Scenario: Radar fits the screen
+    Given I have opened the live radar from the home page
+    Then on a phone it should fill the screen
+    And on a larger screen it should show inside an iPhone with the page blurred around it
 
   Scenario: Shared links describe the page
     When I share the home page

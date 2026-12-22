@@ -380,3 +380,54 @@ body {
     animation: none;
   }
 }
+
+/*
+ * Radar overlay on the home page. A phone gets the plain map, edge to edge.
+ * With room for it, the map sits on the screen of the iPhone photo, below the
+ * status bar. The percentages are that screen's place in the 879x1775 photo.
+ */
+.radar-phone-photo {
+  display: none;
+}
+
+.radar-phone-screen {
+  width: 100%;
+  height: 100%;
+}
+
+@media (min-width: 40rem) and (min-height: 32rem) {
+  .radar-phone {
+    aspect-ratio: 879 / 1775;
+    height: min(calc(100dvh - 5rem), 55rem);
+    background: transparent;
+  }
+
+  .radar-phone-photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 2rem 3rem rgb(0 0 0 / 0.45));
+  }
+
+  .radar-phone-screen {
+    position: absolute;
+    left: 6.48%;
+    top: 7.83%;
+    width: 88.74%;
+    /* Leaves the home bar's strip free, so the round corners cut no map text. */
+    height: 87.2%;
+    border-radius: 0 0 0.375rem 0.375rem;
+  }
+
+  .radar-phone::after {
+    position: absolute;
+    bottom: 3.1%;
+    left: 50%;
+    width: 32%;
+    height: 0.25rem;
+    border-radius: 9999px;
+    background: rgb(255 255 255 / 0.7);
+    content: '';
+    translate: -50% 0;
+  }
+}

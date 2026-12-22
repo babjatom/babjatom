@@ -1,5 +1,6 @@
 import { ArrowUpRight, ChevronDown } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { useRef } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import plotsCreateEvent from '@/assets/plots/create-event.webp'
 import plotsMap from '@/assets/plots/map.webp'
 import plotsTickets from '@/assets/plots/tickets.webp'
@@ -10,6 +11,7 @@ import guruListings from '@/assets/propertyguru/listings.webp'
 import guruSearch from '@/assets/propertyguru/search.webp'
 import { track } from '@/infrastructure/analytics'
 import { ADSB_URL } from '@/presentation/adsb-radar/adsb-url'
+import { RadarOverlay } from './radar-overlay'
 import type { ResumeProject } from './resume-content'
 import { TECH_LOGOS } from './tech-logos'
 
@@ -53,11 +55,11 @@ function RadarArt() {
 
 /**
  * The live radar. It ignores the pointer, so the map does not catch the page
- * scroll. A click on the picture opens the radar page, where the map is usable.
+ * scroll. A click on the picture opens the radar overlay, where the map is usable.
  * On a phone it draws at twice the size and shrinks, so the radar's own buttons
  * do not cover the map.
  */
-function LiveRadar() {
+function LiveRadar({ onOpen }: { onOpen: (opener: HTMLElement) => void }) {
   return (
     <>
       <RadarArt />
@@ -68,13 +70,12 @@ function LiveRadar() {
         tabIndex={-1}
         className="pointer-events-none absolute left-0 top-0 h-[200%] w-[200%] origin-top-left scale-50 border-0 sm:h-full sm:w-full sm:scale-100"
       />
-      <Link
-        to="/adsb-radar"
-        aria-label="Open the ADS-B radar page"
-        onClick={() =>
-          track('Nav Clicked', { to: '/adsb-radar', source: 'home' })
-        }
-        className="absolute inset-0 rounded-(--resume-card-radius) outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+      <button
+        type="button"
+        aria-label="Open the live radar"
+        aria-haspopup="dialog"
+        onClick={(event) => onOpen(event.currentTarget)}
+        className="absolute inset-0 cursor-pointer rounded-(--resume-card-radius) outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       />
     </>
   )
@@ -171,6 +172,17 @@ export function ProjectCard({ project }: { project: ResumeProject }) {
   const screens = APP_SCREENS[project.id]
   const website = WEBSITE_SCREENS[project.id]
   const { link } = project
+  const isRadar = project.id === 'adsb-radar'
+  const location = useLocation()
+  const navigate = useNavigate()
+  // Kept in the history entry, so Back on a phone closes the radar.
+  const radarOpen = isRadar && Boolean(location.state?.radarOpen)
+  const radarOpener = useRef<HTMLElement | null>(null)
+  const openRadar = (source: 'picture' | 'text', opener: HTMLElement) => {
+    radarOpener.current = opener
+    track('Resume Radar Opened', { source })
+    navigate(location.pathname, { state: { radarOpen: true } })
+  }
   const trackLink = (source: 'picture' | 'text') => {
     if (!link) return
     track('Resume Project Link Clicked', {
@@ -184,8 +196,8 @@ export function ProjectCard({ project }: { project: ResumeProject }) {
       <div className="resume-card relative aspect-[16/9] overflow-hidden rounded-(--resume-card-radius)">
         <div className="theme-mesh absolute inset-0 opacity-60" />
         <div className="relative h-full">
-          {project.id === 'adsb-radar' ? (
-            <LiveRadar />
+          {isRadar ? (
+            <LiveRadar onOpen={(opener) => openRadar('picture', opener)} />
           ) : screens ? (
             <AppScreens screens={screens} />
           ) : website ? (
@@ -241,17 +253,23 @@ export function ProjectCard({ project }: { project: ResumeProject }) {
           {project.stack.join(', ')}
         </p>
       </details>
-      {project.to && (
-        <Link
-          to={project.to}
-          onClick={() =>
-            track('Nav Clicked', { to: project.to!, source: 'home' })
-          }
-          className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"
-        >
-          Open the radar
-          <ArrowUpRight className="h-4 w-4" aria-hidden />
-        </Link>
+      {isRadar && (
+        <>
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={(event) => openRadar('text', event.currentTarget)}
+            className="mt-3 flex w-fit cursor-pointer items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"
+          >
+            Open the radar
+            <ArrowUpRight className="h-4 w-4" aria-hidden />
+          </button>
+          <RadarOverlay
+            open={radarOpen}
+            onClose={() => navigate(location.pathname, { replace: true })}
+            onClosed={() => radarOpener.current?.focus()}
+          />
+        </>
       )}
       {link && (
         <a
