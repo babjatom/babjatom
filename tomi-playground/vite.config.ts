@@ -1,5 +1,5 @@
 import path from 'node:path'
-import { copyFileSync } from 'node:fs'
+import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
@@ -18,9 +18,34 @@ function spaFallback(): Plugin {
   }
 }
 
+/**
+ * Link previews do not run JavaScript, so Ask Tomi needs its own HTML.
+ * GitHub Pages serves ask-tomi.html at /ask-tomi.
+ */
+function askTomiHtml(): Plugin {
+  return {
+    name: 'ask-tomi-html',
+    closeBundle() {
+      const dist = path.resolve(rootDir, 'dist')
+      const html = readFileSync(path.join(dist, 'index.html'), 'utf8')
+        .replaceAll('Tomas Babjak, Senior Full-stack Engineer', 'Ask Tomi')
+        .replaceAll(
+          'Tomas Babjak builds and ships web products end to end with React, Next.js, Go and Node.js.',
+          'AI assistant that answers questions about Tomi’s experience.',
+        )
+        .replaceAll('og-resume.png', 'og-image.png')
+        .replace(
+          'content="https://tomibabjak.dev/"',
+          'content="https://tomibabjak.dev/ask-tomi"',
+        )
+      writeFileSync(path.join(dist, 'ask-tomi.html'), html)
+    },
+  }
+}
+
 export default defineConfig({
   base: '/',
-  plugins: [react(), tailwindcss(), spaFallback()],
+  plugins: [react(), tailwindcss(), spaFallback(), askTomiHtml()],
   resolve: {
     alias: {
       '@': path.resolve(rootDir, './src'),

@@ -74,7 +74,7 @@ function renderApp(path = '/') {
 
 async function openAskTomi(
   user: ReturnType<typeof userEvent.setup>,
-  path = '/',
+  path = '/ask-tomi',
 ) {
   renderApp(path)
   const pagesNav = screen.getByRole('navigation', { name: /pages/i })
@@ -224,7 +224,7 @@ describe('Ask Tomi chat', () => {
   })
 
   it('shows only Download CV and Schedule call on a mobile viewport', () => {
-    renderApp('/')
+    renderApp('/ask-tomi')
 
     // Phone layouts rely on Tailwind `hidden sm:*` (see ask-tomi.feature).
     const hiddenClass = /(?:^|\s)hidden(?:\s|$)/
@@ -1178,7 +1178,7 @@ describe('Ask Tomi chat', () => {
   })
 
   it('lists the current chat in the sidebar', () => {
-    const { container } = renderApp('/')
+    const { container } = renderApp('/ask-tomi')
 
     const myChat = screen.getByText('My chat')
     const pages = screen.getByText('Pages')
@@ -1201,7 +1201,7 @@ describe('Ask Tomi chat', () => {
 
   it('keeps the previous chat in the sidebar when starting a new one', async () => {
     const user = userEvent.setup()
-    renderApp('/')
+    renderApp('/ask-tomi')
 
     await user.click(screen.getByRole('button', { name: 'What’s your tech stack?' }))
     expect(
@@ -1246,7 +1246,7 @@ describe('Ask Tomi chat', () => {
         Response.json({ answer: 'Follow-up on the stack.' }),
       )
     vi.stubGlobal('fetch', fetchMock)
-    renderApp('/')
+    renderApp('/ask-tomi')
 
     await user.click(screen.getByRole('button', { name: 'What’s your tech stack?' }))
     expect(
@@ -1303,7 +1303,7 @@ describe('Ask Tomi chat', () => {
         Response.json({ answer: 'Second answer about projects.' }),
       )
     vi.stubGlobal('fetch', fetchMock)
-    const first = renderApp('/')
+    const first = renderApp('/ask-tomi')
 
     await user.click(screen.getByRole('button', { name: 'What’s your tech stack?' }))
     expect(
@@ -1318,7 +1318,7 @@ describe('Ask Tomi chat', () => {
     ).toBeInTheDocument()
 
     first.unmount()
-    renderApp('/')
+    renderApp('/ask-tomi')
 
     expect(
       within(conversation()).getByText('What other projects?'),
@@ -1337,7 +1337,7 @@ describe('Ask Tomi chat', () => {
 
   it('drops a chat that has been idle for more than 30 minutes', async () => {
     const user = userEvent.setup()
-    const first = renderApp('/')
+    const first = renderApp('/ask-tomi')
 
     await user.type(
       screen.getByLabelText('Question'),
@@ -1358,7 +1358,7 @@ describe('Ask Tomi chat', () => {
     window.localStorage.setItem(TOMI_CHAT_HISTORY_KEY, JSON.stringify(parsed))
 
     first.unmount()
-    renderApp('/')
+    renderApp('/ask-tomi')
 
     expect(
       screen.queryByText('Where did the Prague office sit?'),
@@ -1378,7 +1378,7 @@ describe('Ask Tomi chat', () => {
 
   it('disables New chat after three chats', async () => {
     const user = userEvent.setup()
-    renderApp('/')
+    renderApp('/ask-tomi')
 
     await user.click(screen.getByRole('button', { name: 'What’s your tech stack?' }))
     expect(
@@ -1423,7 +1423,7 @@ describe('Ask Tomi chat', () => {
 
   it('hides the chat list away from Ask Tomi', async () => {
     const user = userEvent.setup()
-    renderApp('/')
+    renderApp('/ask-tomi')
 
     const pagesNav = screen.getByRole('navigation', { name: /pages/i })
     await user.click(

@@ -1,0 +1,135 @@
+import { ArrowUpRight, ChevronDown } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { track } from '@/infrastructure/analytics'
+import type { ResumeProject } from './resume-content'
+import { TECH_LOGOS } from './tech-logos'
+
+/** Drawn stand-in for the live radar, so the home page does not load it. */
+function RadarArt() {
+  return (
+    <svg
+      viewBox="0 0 400 225"
+      className="h-full w-full"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden
+    >
+      <g fill="none" stroke="hsl(var(--primary) / 0.45)">
+        {[35, 70, 105, 140, 175].map((r) => (
+          <circle key={r} cx="200" cy="112" r={r} />
+        ))}
+        <path d="M0 112H400M200 0V225" stroke="hsl(var(--primary) / 0.25)" />
+      </g>
+      <path
+        className="radar-sweep"
+        d="M200 112 L200 -88 A200 200 0 0 1 341 -29 Z"
+        fill="hsl(var(--primary) / 0.22)"
+      />
+      <g fill="hsl(var(--foreground))">
+        {[
+          [255, 70, 40],
+          [130, 85, 110],
+          [285, 160, 300],
+          [160, 170, 200],
+        ].map(([x, y, turn]) => (
+          <path
+            key={x}
+            d="M0 -8 L2 -2 L9 3 L2 2 L1 7 L3 9 L-3 9 L-1 7 L-2 2 L-9 3 L-2 -2 Z"
+            transform={`translate(${x} ${y}) rotate(${turn})`}
+          />
+        ))}
+      </g>
+    </svg>
+  )
+}
+
+function CompanyArt({ project }: { project: ResumeProject }) {
+  const logos = TECH_LOGOS.filter((logo) => project.stack.includes(logo.name))
+  return (
+    <div
+      className="flex h-full flex-col items-center justify-center gap-6 px-6"
+      aria-hidden
+    >
+      <span className="text-center font-display text-4xl font-bold tracking-tight sm:text-6xl">
+        {project.name}
+      </span>
+      <span className="flex flex-wrap justify-center gap-5 text-foreground/70">
+        {logos.map((logo) => (
+          <svg
+            key={logo.name}
+            viewBox={logo.viewBox}
+            className="h-6 w-6"
+            fill="currentColor"
+          >
+            {logo.paths.map((d) => (
+              <path key={d} d={d} />
+            ))}
+          </svg>
+        ))}
+      </span>
+    </div>
+  )
+}
+
+export function ProjectCard({ project }: { project: ResumeProject }) {
+  return (
+    <article aria-labelledby={`project-${project.id}`}>
+      <div className="relative aspect-[16/9] overflow-hidden rounded-2xl border border-border/70 bg-card">
+        <div className="theme-mesh absolute inset-0 opacity-60" />
+        <div className="relative h-full">
+          {project.id === 'adsb-radar' ? (
+            <RadarArt />
+          ) : (
+            <CompanyArt project={project} />
+          )}
+        </div>
+      </div>
+      <div className="mt-4 flex items-baseline justify-between gap-4">
+        <h3
+          id={`project-${project.id}`}
+          className="font-display text-xl font-semibold"
+        >
+          {project.name}
+        </h3>
+        <p className="shrink-0 text-sm text-muted-foreground">{project.years}</p>
+      </div>
+      <p className="mt-1 text-muted-foreground">{project.kind}</p>
+      <details
+        className="group mt-3"
+        onToggle={(event) => {
+          if (event.currentTarget.open) {
+            track('Resume Project Opened', { project_id: project.id })
+          }
+        }}
+      >
+        <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-md text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+          What I did
+          <span className="sr-only"> at {project.name}</span>
+          <ChevronDown
+            className="h-4 w-4 transition-transform group-open:rotate-180"
+            aria-hidden
+          />
+        </summary>
+        <ul className="mt-3 list-disc space-y-2 pl-5 text-foreground/90">
+          {project.points.map((point) => (
+            <li key={point}>{point}</li>
+          ))}
+        </ul>
+        <p className="mt-3 text-sm text-muted-foreground">
+          {project.stack.join(', ')}
+        </p>
+      </details>
+      {project.to && (
+        <Link
+          to={project.to}
+          onClick={() =>
+            track('Nav Clicked', { to: project.to!, source: 'home' })
+          }
+          className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"
+        >
+          See it live
+          <ArrowUpRight className="h-4 w-4" aria-hidden />
+        </Link>
+      )}
+    </article>
+  )
+}

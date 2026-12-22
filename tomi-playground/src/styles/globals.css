@@ -277,3 +277,74 @@ body {
     transparent 100%
   );
 }
+
+/* Resume: endless logo row */
+.tech-carousel {
+  overflow: hidden;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 10%,
+    black 90%,
+    transparent
+  );
+}
+
+.tech-carousel-track {
+  display: flex;
+  width: max-content;
+  animation: tech-carousel-scroll 70s linear infinite;
+}
+
+.tech-carousel:hover .tech-carousel-track {
+  animation-play-state: paused;
+}
+
+.tech-carousel-list {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  padding-block: 0.5rem;
+}
+
+@keyframes tech-carousel-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.radar-sweep {
+  transform-origin: 200px 112px;
+  animation: radar-sweep 8s linear infinite;
+}
+
+@keyframes radar-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tech-carousel {
+    mask-image: none;
+  }
+
+  .tech-carousel-track {
+    width: 100%;
+    animation: none;
+  }
+
+  .tech-carousel-list {
+    flex-shrink: 1;
+    flex-wrap: wrap;
+    row-gap: 1.25rem;
+  }
+
+  .tech-carousel-copy {
+    display: none;
+  }
+
+  .radar-sweep {
+    animation: none;
+  }
+}

@@ -7,6 +7,7 @@ import { DosGamesPage } from '@/presentation/dos-games/dos-games-page'
 import { FontProvider } from '@/presentation/font/font-provider'
 import { MazeProvider } from '@/presentation/maze/maze-provider'
 import { PrivacyPage } from '@/presentation/privacy/privacy-page'
+import { ResumePage } from '@/presentation/resume/resume-page'
 import { AppShell } from '@/presentation/shell/app-shell'
 import { PageViewTracker } from '@/presentation/shell/page-view-tracker'
 import { ThemeProvider } from '@/presentation/theme/theme-provider'
@@ -24,14 +25,14 @@ export default function App() {
               <PageViewTracker />
               <Routes>
                 <Route element={<AppShell />}>
-                  <Route index element={<AskTomiPage />} />
+                  <Route index element={<ResumePage />} />
+                  <Route path="ask-tomi" element={<AskTomiPage />} />
                   <Route path="adsb-radar" element={<AdsbRadarPage />} />
                   <Route path="theme-playground" element={<ComponentShowcase />} />
                   <Route path="analytics" element={<AnalyticsPage />} />
                   <Route path="dos-games" element={<DosGamesPage />} />
                   <Route path="privacy" element={<PrivacyPage />} />
-                  <Route path="ask-tomi" element={<Navigate to="/" replace />} />
-                  <Route path="tomi-ai" element={<Navigate to="/" replace />} />
+                  <Route path="tomi-ai" element={<Navigate to="/ask-tomi" replace />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Route>
               </Routes>

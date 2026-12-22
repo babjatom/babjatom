@@ -22,7 +22,8 @@ type ShellPage =
   | { kind: 'external'; href: string; label: string }
 
 const pages: ShellPage[] = [
-  { kind: 'route', to: '/', label: 'Ask Tomi', end: true },
+  { kind: 'route', to: '/', label: 'Resume', end: true },
+  { kind: 'route', to: '/ask-tomi', label: 'Ask Tomi', end: false },
   { kind: 'route', to: '/adsb-radar', label: 'ADS-B radar', end: false },
   { kind: 'route', to: '/theme-playground', label: 'Theme Playground', end: false },
   { kind: 'route', to: '/analytics', label: 'Analytics', end: false },
@@ -44,6 +45,49 @@ const navItemClassName = ({ isActive }: { isActive: boolean }) =>
       ? 'border-primary bg-primary/10 text-foreground'
       : 'border-transparent bg-secondary/50 hover:bg-secondary',
   )
+
+/** The same pages as the sidebar, as one row. Only the Resume uses it. */
+function TopNav() {
+  const linkClassName =
+    'rounded-sm text-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring'
+
+  return (
+    <nav className="flex items-center gap-5" aria-label="Pages">
+      {pages.map((page) =>
+        page.kind === 'external' ? (
+          <a
+            key={page.href}
+            href={page.href}
+            target="_blank"
+            rel="noreferrer"
+            title="Opens in a new tab"
+            onClick={() =>
+              track('Nav Clicked', { to: page.href, source: 'top_nav' })
+            }
+            className={cn(linkClassName, 'flex items-center gap-1.5')}
+          >
+            {page.label}
+            <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          </a>
+        ) : (
+          <NavLink
+            key={page.to}
+            to={page.to}
+            end={page.end}
+            onClick={() =>
+              track('Nav Clicked', { to: page.to, source: 'top_nav' })
+            }
+            className={({ isActive }) =>
+              cn(linkClassName, isActive && 'font-semibold text-foreground')
+            }
+          >
+            {page.label}
+          </NavLink>
+        ),
+      )}
+    </nav>
+  )
+}
 
 function ChatHistoryNav({ onNavigate }: { onNavigate: () => void }) {
   const { chatList, newChatDisabled, startNewChat, selectChat } = useTomiChat()
@@ -90,6 +134,9 @@ function ChatHistoryNav({ onNavigate }: { onNavigate: () => void }) {
   )
 }
 
+const RESUME_TITLE = 'Tomas Babjak, Senior Full-stack Engineer'
+const ASK_TOMI_TITLE = 'Ask Tomi'
+
 const MOBILE_BREAKPOINT = '(max-width: 1023px)'
 
 function getIsMobileViewport() {
@@ -102,7 +149,8 @@ function getIsMobileViewport() {
 export function AppShell() {
   const { sidebarCollapsed, setSidebarCollapsed } = useTheme()
   const { pathname } = useLocation()
-  const isAskTomi = pathname === '/'
+  const isResume = pathname === '/'
+  const isAskTomi = pathname.replace(/\/$/, '') === '/ask-tomi'
   const [isMobile, setIsMobile] = useState(getIsMobileViewport)
   const mobileMenuOpen = isMobile && !sidebarCollapsed
 
@@ -132,6 +180,10 @@ export function AppShell() {
       document.body.style.overflow = previousOverflow
     }
   }, [mobileMenuOpen])
+
+  useEffect(() => {
+    document.title = isAskTomi ? ASK_TOMI_TITLE : RESUME_TITLE
+  }, [isAskTomi])
 
   const menuPanel = (
     <>
@@ -207,18 +259,25 @@ export function AppShell() {
   return (
     <div
       className={cn(
-        'relative lg:grid lg:grid-cols-[auto_1fr]',
+        'relative',
+        isResume ? 'bg-background' : 'lg:grid lg:grid-cols-[auto_1fr]',
         isAskTomi
           ? 'flex h-dvh max-h-dvh flex-col overflow-hidden'
           : 'min-h-screen',
       )}
     >
-      <MazeLightBackground />
-      <IfsBackground />
+      {!isResume && (
+        <>
+          <MazeLightBackground />
+          <IfsBackground />
+        </>
+      )}
       <aside
         className={cn(
-          'relative z-30 shrink-0 border-b border-border/80 bg-card/70 pt-[env(safe-area-inset-top)] backdrop-blur-md transition-[width,padding] duration-300 lg:min-h-screen lg:border-b-0 lg:border-r lg:pt-0',
-          sidebarCollapsed ? 'lg:w-[4.5rem]' : 'lg:w-72',
+          'relative z-30 shrink-0 border-b border-border/80 bg-card/70 pt-[env(safe-area-inset-top)] backdrop-blur-md',
+          !isResume &&
+            'transition-[width,padding] duration-300 lg:min-h-screen lg:border-b-0 lg:border-r lg:pt-0',
+          !isResume && (sidebarCollapsed ? 'lg:w-[4.5rem]' : 'lg:w-72'),
         )}
       >
         <div className="flex items-center justify-between gap-3 px-4 py-4">
@@ -230,12 +289,15 @@ export function AppShell() {
             }}
             className={cn(
               'flex items-center gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring',
-              sidebarCollapsed && 'lg:justify-center lg:w-full',
+              !isResume && sidebarCollapsed && 'lg:justify-center lg:w-full',
             )}
           >
             <BrandLogo className="theme-orb h-10 w-10 shrink-0 overflow-hidden rounded-xl" />
             <div
-              className={cn('animate-rise', sidebarCollapsed && 'lg:hidden')}
+              className={cn(
+                'animate-rise',
+                !isResume && sidebarCollapsed && 'lg:hidden',
+              )}
             >
               <p className="font-display text-lg font-semibold leading-none">
                 babjatom
@@ -254,9 +316,10 @@ export function AppShell() {
           >
             <Menu className="h-5 w-5" />
           </Button>
+          {isResume && !isMobile && <TopNav />}
         </div>
 
-        {!isMobile && (
+        {!isResume && !isMobile && (
           <div className="px-4 pb-4">
             {!sidebarCollapsed && menuPanel}
 
