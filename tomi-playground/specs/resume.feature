@@ -16,8 +16,10 @@ Feature: Resume
 
   Scenario: Visitor opens the contact panel
     Given I am on the home page
+    Then "Book a call or ask me" should show only its text
     When I open "Book a call or ask me"
-    Then I should see Book a call and Email me
+    Then the button should show a close icon
+    And I should see Book a call and Email me
     And I should see a question box below them
     When I press Escape or tap outside
     Then the panel should close
