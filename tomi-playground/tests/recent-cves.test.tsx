@@ -168,7 +168,7 @@ describe('Recent CVEs page', () => {
     expect(popular.queryByText(id(103))).not.toBeInTheDocument()
 
     expect(within(items[0]).getByRole('link', { name: id(101) })).toBeInTheDocument()
-    expect(within(items[0]).getByText(/Seen 50 times this week/)).toBeInTheDocument()
+    expect(within(items[0]).getByText(/Seen 50 times in 3 months/)).toBeInTheDocument()
     expect(within(items[0]).queryByText('Used in attacks')).not.toBeInTheDocument()
     expect(within(items[1]).getByRole('link', { name: id(102) })).toBeInTheDocument()
     expect(within(items[1]).getByText('Used in attacks')).toBeInTheDocument()
@@ -181,8 +181,8 @@ describe('Recent CVEs page', () => {
     const [url] = fetchMock.mock.calls.find(([called]) => called.includes('/most_sighted?'))!
     const from = Date.parse(new URL(url).searchParams.get('date_from')!)
     const days = (Date.now() - from) / 86_400_000
-    expect(days).toBeGreaterThanOrEqual(7)
-    expect(days).toBeLessThan(8)
+    expect(days).toBeGreaterThanOrEqual(90)
+    expect(days).toBeLessThan(91)
   })
 
   it('still ranks CVEs when the list of exploited ones is not available', async () => {
@@ -248,7 +248,7 @@ describe('Recent CVEs page', () => {
     renderApp('/cves')
     await user.click(screen.getByRole('button', { name: 'Redis' }))
     expect(
-      await screen.findByText('No Redis CVE is among the most popular ones this week.'),
+      await screen.findByText('No Redis CVE is among the most popular ones of the last 3 months.'),
     ).toBeInTheDocument()
     expect(await screen.findByText('No CVE found for Redis.')).toBeInTheDocument()
   })

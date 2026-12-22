@@ -65,7 +65,7 @@ function CveCard({ cve }: { cve: Cve }) {
           <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden />
         </a>
         <p className="basis-full text-xs text-muted-foreground">
-          {cve.sightings ? `Seen ${cve.sightings} times this week · ` : null}
+          {cve.sightings ? `Seen ${cve.sightings} times in 3 months · ` : null}
           Published{' '}
           <time dateTime={cve.publishedAt}>
             {publishedFormat.format(new Date(cve.publishedAt))}
@@ -234,7 +234,7 @@ export function RecentCvesPage() {
           title="Most popular"
           description={
             <>
-              Dangerous CVEs that got the most attention in the last 7 days,
+              Dangerous CVEs that got the most attention in the last 3 months,
               counted by{' '}
               <a
                 href="https://vulnerability.circl.lu/"
@@ -247,7 +247,7 @@ export function RecentCvesPage() {
               . CISA reports which ones are used in attacks.
             </>
           }
-          emptyText={`No ${technology?.label ?? ''} CVE is among the most popular ones this week.`}
+          emptyText={`No ${technology?.label ?? ''} CVE is among the most popular ones of the last 3 months.`}
           firstPage={popularCves(technology)}
         />
         <CveColumn

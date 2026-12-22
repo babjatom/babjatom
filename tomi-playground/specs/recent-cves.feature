@@ -11,9 +11,9 @@ Feature: Recent CVEs
 
   Scenario: Most popular shows dangerous CVEs that get attention now
     Given I am on the Recent CVEs page
-    Then Most popular should list the CVEs that were seen most often in the last 7 days, most seen first
+    Then Most popular should list the CVEs that were seen most often in the last 3 months, most seen first
     And each of them should be rated High or Critical, or be used in real attacks
-    And each of them should show how often it was seen this week
+    And each of them should show how often it was seen in that time
     And the ones that CISA reports as used in real attacks should be marked
     And I should see that CIRCL and CISA are the sources
 
@@ -45,7 +45,7 @@ Feature: Recent CVEs
   Scenario: No popular CVE matches the technology
     Given I am on the Recent CVEs page
     When I choose a technology without popular CVEs
-    Then Most popular should say that no CVE of that technology is popular this week
+    Then Most popular should say that no CVE of that technology is among the most popular ones
 
   Scenario: Visitor loads older CVEs
     Given I am on the Recent CVEs page

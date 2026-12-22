@@ -11,7 +11,7 @@ export type Cve = {
   publishedAt: string
   score: number | null
   severity: CveSeverity | null
-  /** How often the CVE was seen in posts, reports, and scans in the last days. */
+  /** How often the CVE was seen in posts, reports, and scans in the last 3 months. */
   sightings?: number
   /** CISA lists the CVE as used in real attacks. */
   exploited?: boolean
