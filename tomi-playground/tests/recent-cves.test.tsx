@@ -247,6 +247,20 @@ describe('Recent CVEs page', () => {
     ).toBeInTheDocument()
   })
 
+  it('loads a record again when GitHub says that there were too many requests', async () => {
+    vi.resetModules()
+    const { fetchCves } = await import('@/infrastructure/cve-list-api')
+    vi.useFakeTimers()
+    try {
+      fetchMock.mockResolvedValueOnce(new Response('', { status: 429 }))
+      const cves = fetchCves([{ id: id(1) }])
+      await vi.advanceTimersByTimeAsync(1000)
+      expect((await cves).map((cve) => cve.id)).toEqual([id(1)])
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('says when no CVE matches the technology', async () => {
     const user = userEvent.setup()
     renderApp('/cves')
