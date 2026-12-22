@@ -29,7 +29,8 @@ function record(n: number) {
     cveMetadata: {
       cveId: id(n),
       state: n === 3 ? 'REJECTED' : 'PUBLISHED',
-      datePublished: publishedAt(n),
+      // Number 104 is popular, but it is from 2018.
+      datePublished: n === 104 ? '2018-05-04T03:00:00.000Z' : publishedAt(n),
     },
     containers: {
       cna: {
@@ -116,12 +117,14 @@ describe('Recent CVEs page', () => {
   beforeEach(() => {
     window.localStorage.clear()
     setMatchMediaMatches(false)
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-22T15:00:00Z') })
     fetchMock.mockReset()
     vi.stubGlobal('fetch', fetchMock)
     serveCves()
   })
 
   afterEach(() => {
+    vi.useRealTimers()
     vi.unstubAllGlobals()
   })
 
@@ -163,12 +166,13 @@ describe('Recent CVEs page', () => {
     renderApp('/cves')
     const popular = await findColumn('Most popular')
     const items = popular.getAllByRole('listitem')
-    // 10 per page, and number 103 is neither High nor used in attacks.
-    expect(items).toHaveLength(9)
+    // 10 per page. Number 103 is neither High nor used in attacks, and 104 is old.
+    expect(items).toHaveLength(8)
+    expect(popular.queryByText(id(104))).not.toBeInTheDocument()
     expect(popular.queryByText(id(103))).not.toBeInTheDocument()
 
     expect(within(items[0]).getByRole('link', { name: id(101) })).toBeInTheDocument()
-    expect(within(items[0]).getByText(/Seen 50 times in 3 months/)).toBeInTheDocument()
+    expect(within(items[0]).getByText(/Seen 50 times in a year/)).toBeInTheDocument()
     expect(within(items[0]).queryByText('Used in attacks')).not.toBeInTheDocument()
     expect(within(items[1]).getByRole('link', { name: id(102) })).toBeInTheDocument()
     expect(within(items[1]).getByText('Used in attacks')).toBeInTheDocument()
@@ -181,8 +185,8 @@ describe('Recent CVEs page', () => {
     const [url] = fetchMock.mock.calls.find(([called]) => called.includes('/most_sighted?'))!
     const from = Date.parse(new URL(url).searchParams.get('date_from')!)
     const days = (Date.now() - from) / 86_400_000
-    expect(days).toBeGreaterThanOrEqual(90)
-    expect(days).toBeLessThan(91)
+    expect(days).toBeGreaterThanOrEqual(365)
+    expect(days).toBeLessThan(366)
   })
 
   it('still ranks CVEs when the list of exploited ones is not available', async () => {
@@ -205,7 +209,7 @@ describe('Recent CVEs page', () => {
     await user.click(popular.getByRole('button', { name: 'Show more' }))
 
     await popular.findByRole('link', { name: id(112) })
-    expect(popular.getAllByRole('listitem')).toHaveLength(11)
+    expect(popular.getAllByRole('listitem')).toHaveLength(10)
     expect(popular.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument()
     expect(all.getAllByRole('listitem')).toHaveLength(9)
   })
@@ -266,7 +270,7 @@ describe('Recent CVEs page', () => {
     renderApp('/cves')
     await user.click(screen.getByRole('button', { name: 'Redis' }))
     expect(
-      await screen.findByText('No Redis CVE is among the most popular ones of the last 3 months.'),
+      await screen.findByText('No Redis CVE is among the most popular ones of the last year.'),
     ).toBeInTheDocument()
     expect(await screen.findByText('No CVE found for Redis.')).toBeInTheDocument()
   })

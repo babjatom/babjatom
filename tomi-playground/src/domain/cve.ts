@@ -11,7 +11,7 @@ export type Cve = {
   publishedAt: string
   score: number | null
   severity: CveSeverity | null
-  /** How often the CVE was seen in posts, reports, and scans in the last 3 months. */
+  /** How often the CVE was seen in posts, reports, and scans in the last year. */
   sightings?: number
   /** CISA lists the CVE as used in real attacks. */
   exploited?: boolean
@@ -91,6 +91,15 @@ function findProduct(container: CveContainer): string | null {
     return affected.length > 1 ? `${name} and others` : name
   }
   return null
+}
+
+const RECENT_YEARS = 2
+
+/** Published in the last 2 years. Attackers still scan for much older CVEs. */
+export function isRecent(cve: Pick<Cve, 'publishedAt'>, now = new Date()): boolean {
+  const oldest = new Date(now)
+  oldest.setFullYear(oldest.getFullYear() - RECENT_YEARS)
+  return Date.parse(cve.publishedAt) >= oldest.getTime()
 }
 
 /** Rated High or Critical, or already used in real attacks. */

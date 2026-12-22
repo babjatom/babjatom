@@ -11,7 +11,8 @@ Feature: Recent CVEs
 
   Scenario: Most popular shows dangerous CVEs that get attention now
     Given I am on the Recent CVEs page
-    Then Most popular should list the CVEs that were seen most often in the last 3 months, most seen first
+    Then Most popular should list the CVEs that were seen most often in the last 12 months, most seen first
+    And each of them should be published in the last 2 years
     And each of them should be rated High or Critical, or be used in real attacks
     And each of them should show how often it was seen in that time
     And the ones that CISA reports as used in real attacks should be marked
