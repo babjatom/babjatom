@@ -90,15 +90,9 @@ function findProduct(container: CveContainer): string | null {
   return null
 }
 
-/** Keeps the CVEs that are rated High or Critical, or already used in real attacks. */
-export function onlyDangerous(cves: Cve[]): Cve[] {
-  return cves.filter((cve) => cve.exploited || (cve.score ?? 0) >= 7)
-}
-
-export function newestFirst(cves: Cve[]): Cve[] {
-  return cves.toSorted(
-    (a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt),
-  )
+/** Rated High or Critical, or already used in real attacks. */
+export function isDangerous(cve: Cve): boolean {
+  return Boolean(cve.exploited) || (cve.score ?? 0) >= 7
 }
 
 /** Returns null for records that are rejected or incomplete. */

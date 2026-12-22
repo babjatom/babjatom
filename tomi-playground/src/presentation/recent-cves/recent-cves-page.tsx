@@ -2,7 +2,7 @@ import { type ReactNode, useId } from 'react'
 import { ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { cveUrl, newestFirst, onlyDangerous, type Cve, type CveSeverity } from '@/domain/cve'
+import { cveUrl, isDangerous, type Cve, type CveSeverity } from '@/domain/cve'
 import { cn } from '@/lib/utils'
 import {
   fetchPopularCveRefs,
@@ -102,15 +102,15 @@ function CveColumn({
   title,
   description,
   fetchRefs,
-  arrange,
+  keep,
 }: {
   title: string
   description: ReactNode
   fetchRefs: FetchCveRefs
-  arrange: (page: Cve[]) => Cve[]
+  keep?: (cve: Cve) => boolean
 }) {
   const headingId = useId()
-  const { cves, status, hasMore, loadMore } = useCveList(fetchRefs, arrange)
+  const { cves, status, hasMore, loadMore } = useCveList(fetchRefs, keep)
   const isLoading = status === 'loading'
 
   return (
@@ -119,7 +119,7 @@ function CveColumn({
         <h2 id={headingId} className="font-display text-2xl font-semibold">
           {title}
         </h2>
-        <p className="mt-1 text-sm text-muted-foreground lg:min-h-10">
+        <p className="mt-1 text-sm text-muted-foreground lg:min-h-15 xl:min-h-10">
           {description}
         </p>
       </div>
@@ -197,7 +197,7 @@ export function RecentCvesPage() {
             </>
           }
           fetchRefs={fetchPopularCveRefs}
-          arrange={onlyDangerous}
+          keep={isDangerous}
         />
         <CveColumn
           title="All"
@@ -216,7 +216,6 @@ export function RecentCvesPage() {
             </>
           }
           fetchRefs={fetchRecentCveRefs}
-          arrange={newestFirst}
         />
       </div>
     </div>

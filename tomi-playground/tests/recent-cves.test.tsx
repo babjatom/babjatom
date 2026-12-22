@@ -6,6 +6,10 @@ import { setMatchMediaMatches } from './setup'
 
 const id = (n: number) => `CVE-2026-${10000 + n}`
 
+/** A higher number is an older CVE. */
+const publishedAt = (n: number) =>
+  new Date(Date.UTC(2026, 11, 22, 12, -n)).toISOString()
+
 /** Numbers 102 and 103 are only Medium, and most of the new CVEs have no score. */
 function scores(n: number) {
   if (n === 1) return [9.8]
@@ -18,7 +22,7 @@ function record(n: number) {
     cveMetadata: {
       cveId: id(n),
       state: n === 3 ? 'REJECTED' : 'PUBLISHED',
-      datePublished: new Date(Date.UTC(2026, 11, 22, 12, -n)).toISOString(),
+      datePublished: publishedAt(n),
     },
     containers: {
       cna: {
@@ -51,11 +55,15 @@ function exploitedResponse() {
 
 /** A log with 25 new CVEs, split into small chunks to exercise the stream reader. */
 function logResponse() {
-  const log = Array.from({ length: 25 }, (_, index) => ({
-    fetchTime: 'a "quoted" } time',
-    new: [{ cveId: id(index + 1) }],
-    updated: [{ cveId: 'CVE-2020-9999' }],
+  const changes = Array.from({ length: 25 }, (_, index) => ({
+    cveId: id(index + 1),
+    dateUpdated: publishedAt(index + 1),
   }))
+  const log = [
+    // The newest batch has more than one page, and its order is not by time.
+    { fetchTime: 'a "quoted" } time', new: changes.slice(0, 15).reverse() },
+    { fetchTime: 'older', new: changes.slice(15), updated: [{ cveId: 'CVE-2020-9999' }] },
+  ]
   const bytes = new TextEncoder().encode(JSON.stringify(log, null, 2))
   return new Response(
     new ReadableStream<Uint8Array>({
@@ -122,6 +130,10 @@ describe('Recent CVEs page', () => {
     const items = all.getAllByRole('listitem')
     // 10 per page, and number 3 is rejected.
     expect(items).toHaveLength(9)
+
+    expect(items.map((item) => within(item).getByRole('link').textContent)).toEqual(
+      [1, 2, 4, 5, 6, 7, 8, 9, 10].map(id),
+    )
 
     const first = within(items[0])
     const link = first.getByRole('link', { name: id(1) })
