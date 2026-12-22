@@ -1,10 +1,13 @@
 export type CveSeverity = 'Critical' | 'High' | 'Medium' | 'Low' | 'None'
 
+export type AffectedProduct = { vendor: string; product: string }
+
 export type Cve = {
   id: string
   title: string | null
   description: string
   product: string | null
+  affected: AffectedProduct[]
   publishedAt: string
   score: number | null
   severity: CveSeverity | null
@@ -114,6 +117,10 @@ export function parseCveRecord(record: CveRecord): Cve | null {
     title: cna.title?.trim() || null,
     description: description?.value?.trim() ?? '',
     product: findProduct(cna),
+    affected: (cna.affected ?? []).map(({ vendor, product, packageName }) => ({
+      vendor: vendor ?? '',
+      product: product || packageName || '',
+    })),
     publishedAt: datePublished,
     score,
     severity: score === null ? null : severityOf(score),

@@ -73,7 +73,9 @@ export function PrivacyPage() {
             <code className="break-all rounded bg-muted px-1 py-0.5 text-xs">
               vulnerability.circl.lu
             </code>
-            ). Both receive normal request metadata such as your IP address.
+            ). If you filter by technology, CIRCL also receives the product
+            names to look up. Both receive normal request metadata such as
+            your IP address.
           </p>
         </section>
 

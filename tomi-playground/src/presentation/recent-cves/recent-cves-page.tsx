@@ -1,14 +1,16 @@
-import { type ReactNode, useId } from 'react'
+import { type ReactNode, useId, useState } from 'react'
 import { ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { cveUrl, isDangerous, type Cve, type CveSeverity } from '@/domain/cve'
-import { cn } from '@/lib/utils'
+import { cveUrl, type Cve, type CveSeverity } from '@/domain/cve'
+import { technologies, type Technology } from '@/domain/technologies'
 import {
-  fetchPopularCveRefs,
-  fetchRecentCveRefs,
-} from '@/infrastructure/cve-list-api'
-import { type FetchCveRefs, useCveList } from './use-cve-list'
+  newestCves,
+  popularCves,
+  type LoadCvePage,
+} from '@/infrastructure/cve-pages'
+import { cn } from '@/lib/utils'
+import { useCveList } from './use-cve-list'
 
 const severityClassNames: Record<CveSeverity, string> = {
   Critical: 'border-destructive bg-destructive text-destructive-foreground',
@@ -101,16 +103,16 @@ function LoadingCards() {
 function CveColumn({
   title,
   description,
-  fetchRefs,
-  keep,
+  emptyText,
+  firstPage,
 }: {
   title: string
   description: ReactNode
-  fetchRefs: FetchCveRefs
-  keep?: (cve: Cve) => boolean
+  emptyText: string
+  firstPage: LoadCvePage
 }) {
   const headingId = useId()
-  const { cves, status, hasMore, loadMore } = useCveList(fetchRefs, keep)
+  const { cves, status, hasMore, loadMore } = useCveList(firstPage)
   const isLoading = status === 'loading'
 
   return (
@@ -140,6 +142,10 @@ function CveColumn({
 
       {isLoading && cves.length === 0 ? <LoadingCards /> : null}
 
+      {status === 'ready' && cves.length === 0 ? (
+        <p className="rounded-xl border bg-card p-4 text-sm">{emptyText}</p>
+      ) : null}
+
       {status === 'error' ? (
         <div role="alert" className="flex flex-wrap items-center gap-3">
           <p>The CVEs did not load. Check your connection and try again.</p>
@@ -164,9 +170,51 @@ function CveColumn({
   )
 }
 
+function TechnologyChips({
+  selected,
+  onSelect,
+}: {
+  selected?: Technology
+  onSelect: (technology?: Technology) => void
+}) {
+  const chip = (label: string, technology?: Technology) => {
+    const isSelected = selected?.id === technology?.id
+    return (
+      <button
+        key={label}
+        type="button"
+        aria-pressed={isSelected}
+        className={cn(
+          'shrink-0 cursor-pointer rounded-full border px-3 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          isSelected
+            ? 'bg-primary font-medium text-primary-foreground'
+            : 'bg-card hover:bg-secondary',
+        )}
+        onClick={() => onSelect(isSelected ? undefined : technology)}
+      >
+        {label}
+      </button>
+    )
+  }
+
+  return (
+    <div
+      role="group"
+      aria-label="Filter by technology"
+      // One row that scrolls sideways on phones.
+      className="-mx-3 flex gap-2 overflow-x-auto px-3 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+    >
+      {chip('Everything')}
+      {technologies.map((technology) => chip(technology.label, technology))}
+    </div>
+  )
+}
+
 const sourceLinkClassName = 'underline underline-offset-4 hover:text-foreground'
 
 export function RecentCvesPage() {
+  const [technology, setTechnology] = useState<Technology>()
+
   return (
     <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-8">
       <header className="animate-rise">
@@ -178,8 +226,11 @@ export function RecentCvesPage() {
         </p>
       </header>
 
+      <TechnologyChips selected={technology} onSelect={setTechnology} />
+
       <div className="grid items-start gap-x-6 gap-y-10 lg:grid-cols-2">
         <CveColumn
+          key={`popular-${technology?.id}`}
           title="Most popular"
           description={
             <>
@@ -196,26 +247,32 @@ export function RecentCvesPage() {
               . CISA reports which ones are used in attacks.
             </>
           }
-          fetchRefs={fetchPopularCveRefs}
-          keep={isDangerous}
+          emptyText={`No ${technology?.label ?? ''} CVE is among the most popular ones this week.`}
+          firstPage={popularCves(technology)}
         />
         <CveColumn
+          key={`all-${technology?.id}`}
           title="All"
           description={
-            <>
-              Every newly published CVE from the{' '}
-              <a
-                href="https://github.com/CVEProject/cvelistV5"
-                target="_blank"
-                rel="noreferrer"
-                className={sourceLinkClassName}
-              >
-                official CVE list
-              </a>
-              , across all products.
-            </>
+            technology ? (
+              `The newest published CVEs for ${technology.label}, found by CIRCL.`
+            ) : (
+              <>
+                Every newly published CVE from the{' '}
+                <a
+                  href="https://github.com/CVEProject/cvelistV5"
+                  target="_blank"
+                  rel="noreferrer"
+                  className={sourceLinkClassName}
+                >
+                  official CVE list
+                </a>
+                , across all products.
+              </>
+            )
           }
-          fetchRefs={fetchRecentCveRefs}
+          emptyText={`No CVE found for ${technology?.label ?? 'any product'}.`}
+          firstPage={newestCves(technology)}
         />
       </div>
     </div>

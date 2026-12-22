@@ -32,6 +32,21 @@ Feature: Recent CVEs
     When I open the Recent CVEs page
     Then I should not see the rejected CVE
 
+  Scenario: Visitor filters by technology
+    Given I am on the Recent CVEs page
+    Then I should see one row of chips with languages, frameworks, platforms, and other technologies
+    And the Everything chip should be selected
+    When I choose the Next.js chip
+    Then Most popular should show only the popular CVEs that affect Next.js
+    And All should show the newest CVEs that affect Next.js, newest first
+    When I choose the Next.js chip again
+    Then both columns should show CVEs for every technology
+
+  Scenario: No popular CVE matches the technology
+    Given I am on the Recent CVEs page
+    When I choose a technology without popular CVEs
+    Then Most popular should say that no CVE of that technology is popular this week
+
   Scenario: Visitor loads older CVEs
     Given I am on the Recent CVEs page
     When I choose Show more in a column

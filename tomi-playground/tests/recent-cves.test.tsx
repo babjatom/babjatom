@@ -17,6 +17,13 @@ function scores(n: number) {
   return n > 100 ? [8.1] : []
 }
 
+/** Numbers 101 and 201 to 212 affect Next.js. Number 213 only has the same product name. */
+function affected(n: number) {
+  if (n === 213) return { vendor: 'Someone', product: 'next.js' }
+  if (n === 101 || n > 200) return { vendor: 'vercel', product: 'next.js' }
+  return { vendor: 'Acme', product: `Widget ${n}` }
+}
+
 function record(n: number) {
   return {
     cveMetadata: {
@@ -28,7 +35,7 @@ function record(n: number) {
       cna: {
         title: `Title ${n}`,
         descriptions: [{ lang: 'en', value: `Description ${n}` }],
-        affected: [{ vendor: 'Acme', product: `Widget ${n}` }],
+        affected: [affected(n)],
         metrics: scores(n).map((baseScore) => ({ cvssV3_1: { baseScore } })),
       },
     },
@@ -84,6 +91,11 @@ function serveCves() {
     if (url.endsWith('/deltaLog.json')) return logResponse()
     if (url.includes('/cisagov/kev-data/')) return exploitedResponse()
     if (url.includes('/most_sighted?')) return sightingsResponse()
+    if (url.includes('/api/vulnerability/?')) {
+      const isNext = new URL(url).searchParams.get('product') === 'next.js'
+      const numbers = isNext ? Array.from({ length: 13 }, (_, index) => 213 - index) : []
+      return new Response(JSON.stringify(numbers.map(record)))
+    }
     const n = Number(/CVE-2026-(\d+)\.json$/.exec(url)?.[1]) - 10000
     return new Response(JSON.stringify(record(n)))
   })
@@ -196,6 +208,49 @@ describe('Recent CVEs page', () => {
     expect(popular.getAllByRole('listitem')).toHaveLength(11)
     expect(popular.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument()
     expect(all.getAllByRole('listitem')).toHaveLength(9)
+  })
+
+  it('filters both columns with one row of technology chips', async () => {
+    const user = userEvent.setup()
+    renderApp('/cves')
+    const chips = within(screen.getByRole('group', { name: 'Filter by technology' }))
+    const everything = chips.getByRole('button', { name: 'Everything' })
+    const next = chips.getByRole('button', { name: 'Next.js' })
+    for (const name of ['Go', 'Laravel', 'Docker', 'Windows']) {
+      expect(chips.getByRole('button', { name })).toBeInTheDocument()
+    }
+    expect(everything).toHaveAttribute('aria-pressed', 'true')
+
+    await user.click(next)
+    expect(next).toHaveAttribute('aria-pressed', 'true')
+    expect(everything).toHaveAttribute('aria-pressed', 'false')
+    const popular = await findColumn('Most popular')
+    expect(popular.getAllByRole('listitem')).toHaveLength(1)
+    expect(popular.getByRole('link', { name: id(101) })).toBeInTheDocument()
+
+    const all = await findColumn('All')
+    const ids = () =>
+      all.getAllByRole('listitem').map((item) => within(item).getByRole('link').textContent)
+    expect(ids()).toEqual(Array.from({ length: 10 }, (_, index) => id(201 + index)))
+    await user.click(all.getByRole('button', { name: 'Show more' }))
+    expect(await all.findByRole('link', { name: id(212) })).toBeInTheDocument()
+    expect(all.queryByRole('link', { name: id(213) })).not.toBeInTheDocument()
+
+    await user.click(next)
+    expect(everything).toHaveAttribute('aria-pressed', 'true')
+    expect(
+      await (await findColumn('All')).findByRole('link', { name: id(1) }),
+    ).toBeInTheDocument()
+  })
+
+  it('says when no CVE matches the technology', async () => {
+    const user = userEvent.setup()
+    renderApp('/cves')
+    await user.click(screen.getByRole('button', { name: 'Redis' }))
+    expect(
+      await screen.findByText('No Redis CVE is among the most popular ones this week.'),
+    ).toBeInTheDocument()
+    expect(await screen.findByText('No CVE found for Redis.')).toBeInTheDocument()
   })
 
   it('says when the CVEs did not load and lets the visitor try again', async () => {
