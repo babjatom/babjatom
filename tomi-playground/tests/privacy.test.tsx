@@ -53,8 +53,8 @@ describe('Privacy page', () => {
       screen.getByText(/does not keep the uploaded file/i),
     ).toBeInTheDocument()
     expect(
-      screen.getByText(/loads the public CVE list from GitHub/i),
-    ).toBeInTheDocument()
+      screen.getByText(/loads the public CVE lists from GitHub/i),
+    ).toHaveTextContent('vulnerability.circl.lu')
     expect(
       screen.getByText(/github-visitors-tracking\.tomibabjak\.workers\.dev/i),
     ).toBeInTheDocument()

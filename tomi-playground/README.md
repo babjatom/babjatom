@@ -17,7 +17,7 @@ The routes are:
 - `/theme-playground`: component showcase and visits table
 - `/analytics`: visits table plus area, bar, line, pie, radar, radial, and tooltip charts
 - `/dos-games`: curated shareware/freeware DOS games in-browser
-- `/cves`: newest published CVEs, loaded in the browser from the official CVE list on GitHub
+- `/cves`: dangerous CVEs with the most sightings in 7 days (CIRCL, CISA) next to all newly published CVEs
 - `/tomi-ai`: redirects to `/ask-tomi`
 - `/privacy`: short privacy note (hosting, Ask Tomi, profile pixel)
 

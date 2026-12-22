@@ -6,6 +6,13 @@ import { setMatchMediaMatches } from './setup'
 
 const id = (n: number) => `CVE-2026-${10000 + n}`
 
+/** Numbers 102 and 103 are only Medium, and most of the new CVEs have no score. */
+function scores(n: number) {
+  if (n === 1) return [9.8]
+  if (n === 102 || n === 103) return [5.3]
+  return n > 100 ? [8.1] : []
+}
+
 function record(n: number) {
   return {
     cveMetadata: {
@@ -18,10 +25,28 @@ function record(n: number) {
         title: `Title ${n}`,
         descriptions: [{ lang: 'en', value: `Description ${n}` }],
         affected: [{ vendor: 'Acme', product: `Widget ${n}` }],
-        metrics: n === 1 ? [{ cvssV3_1: { baseScore: 9.8 } }] : [],
+        metrics: scores(n).map((baseScore) => ({ cvssV3_1: { baseScore } })),
       },
     },
   }
+}
+
+/** CIRCL's ranking: a non-CVE ID, then 12 CVEs numbered from 101, most sighted first. */
+function sightingsResponse() {
+  return new Response(
+    JSON.stringify([
+      { vulnerability: 'ghsa-xxxx-yyyy-zzzz', count: 99 },
+      ...Array.from({ length: 12 }, (_, index) => ({
+        vulnerability: id(101 + index).toLowerCase(),
+        count: 50 - index,
+      })),
+    ]),
+  )
+}
+
+/** CISA's catalog: number 102 is used in attacks. */
+function exploitedResponse() {
+  return new Response(JSON.stringify({ vulnerabilities: [{ cveID: id(102) }] }))
 }
 
 /** A log with 25 new CVEs, split into small chunks to exercise the stream reader. */
@@ -49,9 +74,17 @@ const fetchMock = vi.fn<(url: string) => Promise<Response>>()
 function serveCves() {
   fetchMock.mockImplementation(async (url) => {
     if (url.endsWith('/deltaLog.json')) return logResponse()
+    if (url.includes('/cisagov/kev-data/')) return exploitedResponse()
+    if (url.includes('/most_sighted?')) return sightingsResponse()
     const n = Number(/CVE-2026-(\d+)\.json$/.exec(url)?.[1]) - 10000
     return new Response(JSON.stringify(record(n)))
   })
+}
+
+async function findColumn(name: string) {
+  const column = screen.getByRole('region', { name })
+  await within(column).findByRole('list')
+  return within(column)
 }
 
 function renderApp(path: string) {
@@ -81,10 +114,14 @@ describe('Recent CVEs page', () => {
     expect(screen.getByRole('heading', { name: 'Recent CVEs' })).toBeInTheDocument()
     expect(screen.getByText(/public ID for a known security vulnerability/)).toBeInTheDocument()
 
-    const list = await screen.findByRole('list', { name: 'Recent CVEs' })
-    const items = within(list).getAllByRole('listitem')
-    // 20 per page, and number 3 is rejected.
-    expect(items).toHaveLength(19)
+    expect(
+      screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
+    ).toEqual(['Most popular', 'All'])
+
+    const all = await findColumn('All')
+    const items = all.getAllByRole('listitem')
+    // 10 per page, and number 3 is rejected.
+    expect(items).toHaveLength(9)
 
     const first = within(items[0])
     const link = first.getByRole('link', { name: id(1) })
@@ -98,28 +135,74 @@ describe('Recent CVEs page', () => {
     expect(screen.queryByText(id(3))).not.toBeInTheDocument()
   })
 
-  it('adds older CVEs with Show more until none are left', async () => {
+  it('ranks dangerous CVEs by sightings in Most popular', async () => {
+    renderApp('/cves')
+    const popular = await findColumn('Most popular')
+    const items = popular.getAllByRole('listitem')
+    // 10 per page, and number 103 is neither High nor used in attacks.
+    expect(items).toHaveLength(9)
+    expect(popular.queryByText(id(103))).not.toBeInTheDocument()
+
+    expect(within(items[0]).getByRole('link', { name: id(101) })).toBeInTheDocument()
+    expect(within(items[0]).getByText(/Seen 50 times this week/)).toBeInTheDocument()
+    expect(within(items[0]).queryByText('Used in attacks')).not.toBeInTheDocument()
+    expect(within(items[1]).getByRole('link', { name: id(102) })).toBeInTheDocument()
+    expect(within(items[1]).getByText('Used in attacks')).toBeInTheDocument()
+    expect(popular.getByText(/CISA reports which ones/)).toBeInTheDocument()
+    expect(popular.getByRole('link', { name: 'CIRCL' })).toHaveAttribute(
+      'href',
+      'https://vulnerability.circl.lu/',
+    )
+
+    const [url] = fetchMock.mock.calls.find(([called]) => called.includes('/most_sighted?'))!
+    const from = Date.parse(new URL(url).searchParams.get('date_from')!)
+    const days = (Date.now() - from) / 86_400_000
+    expect(days).toBeGreaterThanOrEqual(7)
+    expect(days).toBeLessThan(8)
+  })
+
+  it('still ranks CVEs when the list of exploited ones is not available', async () => {
+    const serve = fetchMock.getMockImplementation()!
+    fetchMock.mockImplementation(async (url) => {
+      if (url.includes('/cisagov/')) throw new TypeError('Failed to fetch')
+      return serve(url)
+    })
+    renderApp('/cves')
+    const popular = await findColumn('Most popular')
+    expect(popular.getByRole('link', { name: id(101) })).toBeInTheDocument()
+    expect(popular.queryByText('Used in attacks')).not.toBeInTheDocument()
+  })
+
+  it('adds older CVEs to one column with Show more until none are left', async () => {
     const user = userEvent.setup()
     renderApp('/cves')
-    await user.click(await screen.findByRole('button', { name: 'Show more' }))
+    const popular = await findColumn('Most popular')
+    const all = await findColumn('All')
+    await user.click(popular.getByRole('button', { name: 'Show more' }))
 
-    await screen.findByRole('link', { name: id(25) })
-    const items = within(screen.getByRole('list', { name: 'Recent CVEs' })).getAllByRole('listitem')
-    expect(items).toHaveLength(24)
-    expect(within(items[0]).getByRole('link', { name: id(1) })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument()
+    await popular.findByRole('link', { name: id(112) })
+    expect(popular.getAllByRole('listitem')).toHaveLength(11)
+    expect(popular.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument()
+    expect(all.getAllByRole('listitem')).toHaveLength(9)
   })
 
   it('says when the CVEs did not load and lets the visitor try again', async () => {
     const user = userEvent.setup()
-    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
+    const serve = fetchMock.getMockImplementation()!
+    fetchMock.mockImplementation(async (url) => {
+      if (url.endsWith('/deltaLog.json')) throw new TypeError('Failed to fetch')
+      return serve(url)
+    })
     renderApp('/cves')
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('The CVEs did not load')
+    await findColumn('Most popular')
+    const all = within(screen.getByRole('region', { name: 'All' }))
+    expect(await all.findByRole('alert')).toHaveTextContent('The CVEs did not load')
+    expect(screen.getAllByRole('alert')).toHaveLength(1)
     serveCves()
-    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    await user.click(all.getByRole('button', { name: 'Try again' }))
 
-    expect(await screen.findByRole('link', { name: id(1) })).toBeInTheDocument()
+    expect(await all.findByRole('link', { name: id(1) })).toBeInTheDocument()
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
   })
 })

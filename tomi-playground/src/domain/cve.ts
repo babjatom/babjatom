@@ -8,7 +8,14 @@ export type Cve = {
   publishedAt: string
   score: number | null
   severity: CveSeverity | null
+  /** How often the CVE was seen in posts, reports, and scans in the last days. */
+  sightings?: number
+  /** CISA lists the CVE as used in real attacks. */
+  exploited?: boolean
 }
+
+/** A CVE to load, with what the ranked list already says about it. */
+export type CveRef = Pick<Cve, 'id' | 'sightings' | 'exploited'>
 
 type CvssMetric = { baseScore?: unknown }
 
@@ -81,6 +88,17 @@ function findProduct(container: CveContainer): string | null {
     return affected.length > 1 ? `${name} and others` : name
   }
   return null
+}
+
+/** Keeps the CVEs that are rated High or Critical, or already used in real attacks. */
+export function onlyDangerous(cves: Cve[]): Cve[] {
+  return cves.filter((cve) => cve.exploited || (cve.score ?? 0) >= 7)
+}
+
+export function newestFirst(cves: Cve[]): Cve[] {
+  return cves.toSorted(
+    (a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt),
+  )
 }
 
 /** Returns null for records that are rejected or incomplete. */

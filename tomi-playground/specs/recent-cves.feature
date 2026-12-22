@@ -1,17 +1,29 @@
 Feature: Recent CVEs
-  Visitors can see the newest published security vulnerabilities (CVEs)
-  from the official CVE list.
+  Visitors can see security vulnerabilities (CVEs) in two columns:
+  the dangerous ones that get the most attention now, and all newly published ones.
 
   Scenario: Visitor opens Recent CVEs
     Given I am on the Ask Tomi page
     When I open Recent CVEs from the pages menu
     Then I should see the Recent CVEs heading
     And I should see a short explanation of what a CVE is
-    And I should see the newest published CVEs, newest first
+    And I should see a Most popular column followed by an All column
+
+  Scenario: Most popular shows dangerous CVEs that get attention now
+    Given I am on the Recent CVEs page
+    Then Most popular should list the CVEs that were seen most often in the last 7 days, most seen first
+    And each of them should be rated High or Critical, or be used in real attacks
+    And each of them should show how often it was seen this week
+    And the ones that CISA reports as used in real attacks should be marked
+    And I should see that CIRCL and CISA are the sources
+
+  Scenario: All shows every new CVE
+    Given I am on the Recent CVEs page
+    Then All should list the newest published CVEs, newest first
 
   Scenario: Each CVE shows the main facts
     Given I am on the Recent CVEs page
-    Then each CVE should show its ID, severity, affected product, description, and publication time
+    Then each CVE should show its ID, severity, affected product, description, and date
     And a CVE without a score should show "Not scored"
     And each CVE ID should open the full record on cve.org in a new tab
 
@@ -22,11 +34,13 @@ Feature: Recent CVEs
 
   Scenario: Visitor loads older CVEs
     Given I am on the Recent CVEs page
-    When I choose Show more
-    Then I should see older CVEs below the ones already shown
+    When I choose Show more in a column
+    Then I should see older CVEs below the ones already shown in that column
+    And the other column should not change
 
-  Scenario: The CVE list cannot load
-    Given the official CVE list is not available
+  Scenario: A column cannot load
+    Given the list behind one column is not available
     When I open the Recent CVEs page
-    Then I should see that the CVEs did not load
+    Then that column should say that the CVEs did not load
     And I should be able to try again
+    And the other column should still show its CVEs
