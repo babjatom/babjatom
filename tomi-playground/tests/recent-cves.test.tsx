@@ -236,6 +236,10 @@ describe('Recent CVEs page', () => {
     expect(await all.findByRole('link', { name: id(212) })).toBeInTheDocument()
     expect(all.queryByRole('link', { name: id(213) })).not.toBeInTheDocument()
 
+    // The popular records are already loaded, so the chip does not load them again.
+    const loads = fetchMock.mock.calls.filter(([url]) => url.includes(`${id(101)}.json`))
+    expect(loads.length).toBeLessThanOrEqual(1)
+
     await user.click(next)
     expect(everything).toHaveAttribute('aria-pressed', 'true')
     expect(
