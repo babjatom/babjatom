@@ -172,6 +172,15 @@ describe('Resume home page', () => {
       'Plots app: creating an event',
       'Plots app: event page with tickets',
     ])
+    expect(
+      within(screen.getByRole('article', { name: 'PropertyGuru' }))
+        .getAllByRole('img')
+        .map((image) => image.getAttribute('alt')),
+    ).toEqual([
+      'PropertyGuru app: property listings',
+      'PropertyGuru app: search with nearby places',
+      'PropertyGuru app: tracking a home’s value',
+    ])
     const details = plots.querySelector('details')!
     expect(details).not.toHaveAttribute('open')
     await user.click(within(plots).getByText('What I did'))

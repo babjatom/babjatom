@@ -38,12 +38,17 @@ per-family license text ships alongside each font:
 - Via the `@fontsource/outfit` and `@fontsource/fraunces` packages: Outfit and
   Fraunces, also under the SIL Open Font License 1.1.
 
-### Plots app screenshots
+### App screenshots
 
-The images in `tomi-playground/src/assets/plots/` are resized screenshots from
-the public [App Store listing](https://apps.apple.com/us/app/plots-host-find-events/id1633178565)
-of Plots. © Plots Inc. They illustrate past work and are **not** licensed for
-reuse.
+These are resized screenshots from public App Store listings. They illustrate
+past work and are **not** licensed for reuse:
+
+- `tomi-playground/src/assets/plots/` —
+  [Plots](https://apps.apple.com/us/app/plots-host-find-events/id1633178565),
+  © Plots Inc.
+- `tomi-playground/src/assets/propertyguru/` —
+  [PropertyGuru Singapore](https://apps.apple.com/sg/app/propertyguru-singapore/id482524585),
+  © PropertyGuru Pte Ltd.
 
 ### UI primitives and libraries
 

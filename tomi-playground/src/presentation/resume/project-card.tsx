@@ -3,6 +3,9 @@ import { Link } from 'react-router-dom'
 import plotsCreateEvent from '@/assets/plots/create-event.webp'
 import plotsMap from '@/assets/plots/map.webp'
 import plotsTickets from '@/assets/plots/tickets.webp'
+import guruHomeValue from '@/assets/propertyguru/home-value.webp'
+import guruListings from '@/assets/propertyguru/listings.webp'
+import guruSearch from '@/assets/propertyguru/search.webp'
 import { track } from '@/infrastructure/analytics'
 import { ADSB_URL } from '@/presentation/adsb-radar/adsb-url'
 import type { ResumeProject } from './resume-content'
@@ -75,23 +78,35 @@ function LiveRadar() {
   )
 }
 
-/** Public App Store screenshots, listing id1633178565. See NOTICE.md. */
-const PLOTS_SCREENS = [
-  { src: plotsMap, alt: 'Plots app: map of events nearby' },
-  { src: plotsCreateEvent, alt: 'Plots app: creating an event' },
-  { src: plotsTickets, alt: 'Plots app: event page with tickets' },
-]
+type AppScreen = { src: string; alt: string; height: number }
 
-function PlotsScreens() {
+/**
+ * Public App Store screenshots by project id, all 600 px wide. Listings
+ * id1633178565 (Plots) and id482524585 (PropertyGuru). See NOTICE.md.
+ */
+const APP_SCREENS: Record<string, AppScreen[]> = {
+  plots: [
+    { src: plotsMap, alt: 'Plots app: map of events nearby', height: 1067 },
+    { src: plotsCreateEvent, alt: 'Plots app: creating an event', height: 1067 },
+    { src: plotsTickets, alt: 'Plots app: event page with tickets', height: 1067 },
+  ],
+  propertyguru: [
+    { src: guruListings, alt: 'PropertyGuru app: property listings', height: 1304 },
+    { src: guruSearch, alt: 'PropertyGuru app: search with nearby places', height: 1304 },
+    { src: guruHomeValue, alt: 'PropertyGuru app: tracking a home’s value', height: 1304 },
+  ],
+}
+
+function AppScreens({ screens }: { screens: AppScreen[] }) {
   return (
     <div className="grid h-full grid-cols-3 items-start gap-[2.5%] px-[4%] pt-[5%]">
-      {PLOTS_SCREENS.map((screen) => (
+      {screens.map((screen) => (
         <img
           key={screen.src}
           src={screen.src}
           alt={screen.alt}
           width={600}
-          height={1067}
+          height={screen.height}
           loading="lazy"
           className="h-auto w-full rounded-lg sm:rounded-2xl"
         />
@@ -129,6 +144,7 @@ function CompanyArt({ project }: { project: ResumeProject }) {
 }
 
 export function ProjectCard({ project }: { project: ResumeProject }) {
+  const screens = APP_SCREENS[project.id]
   return (
     <article aria-labelledby={`project-${project.id}`}>
       <div className="resume-card relative aspect-[16/9] overflow-hidden rounded-[2.5rem]">
@@ -136,8 +152,8 @@ export function ProjectCard({ project }: { project: ResumeProject }) {
         <div className="relative h-full">
           {project.id === 'adsb-radar' ? (
             <LiveRadar />
-          ) : project.id === 'plots' ? (
-            <PlotsScreens />
+          ) : screens ? (
+            <AppScreens screens={screens} />
           ) : (
             <CompanyArt project={project} />
           )}

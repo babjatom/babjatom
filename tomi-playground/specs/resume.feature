@@ -42,10 +42,12 @@ Feature: Resume
     Then I should see ADS-B radar, Plots, Elitebrains, PropertyGuru, and Rabbit Finance in that order
     And each project should show its years and what it is
 
-  Scenario: Visitor sees the Plots app
+  Scenario: Visitor sees the Plots and PropertyGuru apps
     Given I am on the home page
     When I scroll to the Plots project
     Then its picture should show three screenshots of the Plots mobile app
+    When I scroll to the PropertyGuru project
+    Then its picture should show three screenshots of the PropertyGuru mobile app
     And each screenshot should have a short description for screen readers
 
   Scenario: Visitor opens a project description
