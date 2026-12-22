@@ -38,6 +38,13 @@ per-family license text ships alongside each font:
 - Via the `@fontsource/outfit` and `@fontsource/fraunces` packages: Outfit and
   Fraunces, also under the SIL Open Font License 1.1.
 
+### Plots app screenshots
+
+The images in `tomi-playground/src/assets/plots/` are resized screenshots from
+the public [App Store listing](https://apps.apple.com/us/app/plots-host-find-events/id1633178565)
+of Plots. © Plots Inc. They illustrate past work and are **not** licensed for
+reuse.
+
 ### UI primitives and libraries
 
 Runtime dependencies are installed from npm and retain their own licenses (see

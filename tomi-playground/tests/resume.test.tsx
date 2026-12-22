@@ -163,6 +163,15 @@ describe('Resume home page', () => {
 
     const plots = screen.getByRole('article', { name: 'Plots' })
     expect(within(plots).getByText('2024–2026')).toBeInTheDocument()
+    expect(
+      within(plots)
+        .getAllByRole('img')
+        .map((image) => image.getAttribute('alt')),
+    ).toEqual([
+      'Plots app: map of events nearby',
+      'Plots app: creating an event',
+      'Plots app: event page with tickets',
+    ])
     const details = plots.querySelector('details')!
     expect(details).not.toHaveAttribute('open')
     await user.click(within(plots).getByText('What I did'))

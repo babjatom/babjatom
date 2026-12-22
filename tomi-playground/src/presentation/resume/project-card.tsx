@@ -1,5 +1,8 @@
 import { ArrowUpRight, ChevronDown } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import plotsCreateEvent from '@/assets/plots/create-event.webp'
+import plotsMap from '@/assets/plots/map.webp'
+import plotsTickets from '@/assets/plots/tickets.webp'
 import { track } from '@/infrastructure/analytics'
 import { ADSB_URL } from '@/presentation/adsb-radar/adsb-url'
 import type { ResumeProject } from './resume-content'
@@ -72,6 +75,31 @@ function LiveRadar() {
   )
 }
 
+/** Public App Store screenshots, listing id1633178565. See NOTICE.md. */
+const PLOTS_SCREENS = [
+  { src: plotsMap, alt: 'Plots app: map of events nearby' },
+  { src: plotsCreateEvent, alt: 'Plots app: creating an event' },
+  { src: plotsTickets, alt: 'Plots app: event page with tickets' },
+]
+
+function PlotsScreens() {
+  return (
+    <div className="grid h-full grid-cols-3 items-start gap-[2.5%] px-[4%] pt-[5%]">
+      {PLOTS_SCREENS.map((screen) => (
+        <img
+          key={screen.src}
+          src={screen.src}
+          alt={screen.alt}
+          width={600}
+          height={1067}
+          loading="lazy"
+          className="h-auto w-full rounded-lg sm:rounded-2xl"
+        />
+      ))}
+    </div>
+  )
+}
+
 function CompanyArt({ project }: { project: ResumeProject }) {
   const logos = TECH_LOGOS.filter((logo) => project.stack.includes(logo.name))
   return (
@@ -108,6 +136,8 @@ export function ProjectCard({ project }: { project: ResumeProject }) {
         <div className="relative h-full">
           {project.id === 'adsb-radar' ? (
             <LiveRadar />
+          ) : project.id === 'plots' ? (
+            <PlotsScreens />
           ) : (
             <CompanyArt project={project} />
           )}
