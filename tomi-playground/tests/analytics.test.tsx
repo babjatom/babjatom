@@ -26,6 +26,7 @@ describe('Analytics page', () => {
       'Theme Playground',
       'Analytics',
       'Dos games',
+      'Recent CVEs',
       'Flood monitor',
     ])
 

@@ -17,10 +17,11 @@ The routes are:
 - `/theme-playground`: component showcase and visits table
 - `/analytics`: visits table plus area, bar, line, pie, radar, radial, and tooltip charts
 - `/dos-games`: curated shareware/freeware DOS games in-browser
+- `/cves`: newest published CVEs, loaded in the browser from the official CVE list on GitHub
 - `/tomi-ai`: redirects to `/ask-tomi`
 - `/privacy`: short privacy note (hosting, Ask Tomi, profile pixel)
 
-The Pages menu lists Resume, Ask Tomi, ADS-B radar, Theme Playground, Analytics, Dos games, and Flood monitor.
+The Pages menu lists Resume, Ask Tomi, ADS-B radar, Theme Playground, Analytics, Dos games, Recent CVEs, and Flood monitor.
 Flood monitor opens https://flood.tomibabjak.dev/ in a new tab.
 That link shows an off-site icon.
 The Resume shows the menu behind a hamburger button, next to a dice that picks a random theme. Every other page shows the menu in the sidebar.
@@ -185,7 +186,7 @@ flowchart TD
     subgraph infrastructure["infrastructure/ (adapters)"]
         LS["localStorage persistence"]
         MP["Mixpanel analytics"]
-        API["chat / schedule APIs"]
+        API["chat / schedule / CVE list APIs"]
     end
 
     UI --> SVC
@@ -200,7 +201,7 @@ flowchart TD
 | --- | --- | --- |
 | `domain` | Theme/font/maze entities, presets, random generation (no React) | nothing |
 | `application` | Use-case services and persistence ports (interfaces) | `domain` |
-| `infrastructure` | Adapters: localStorage, Mixpanel, chat/schedule APIs | ports in `application` |
+| `infrastructure` | Adapters: localStorage, Mixpanel, chat/schedule/CVE list APIs | ports in `application` |
 | `presentation` | React shell, sidebar, showcase, CSS variable application | `application` |
 
 You can unit-test the `domain` layer and the `application` layer without the UI.

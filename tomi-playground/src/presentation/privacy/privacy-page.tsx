@@ -61,6 +61,18 @@ export function PrivacyPage() {
         </section>
 
         <section className="space-y-2">
+          <h2 className="font-display text-lg font-semibold">Recent CVEs</h2>
+          <p>
+            When you open Recent CVEs, your browser loads the public CVE list
+            from GitHub (
+            <code className="break-all rounded bg-muted px-1 py-0.5 text-xs">
+              raw.githubusercontent.com
+            </code>
+            ). GitHub receives normal request metadata such as your IP address.
+          </p>
+        </section>
+
+        <section className="space-y-2">
           <h2 className="font-display text-lg font-semibold">
             GitHub profile pixel
           </h2>

@@ -53,6 +53,9 @@ describe('Privacy page', () => {
       screen.getByText(/does not keep the uploaded file/i),
     ).toBeInTheDocument()
     expect(
+      screen.getByText(/loads the public CVE list from GitHub/i),
+    ).toBeInTheDocument()
+    expect(
       screen.getByText(/github-visitors-tracking\.tomibabjak\.workers\.dev/i),
     ).toBeInTheDocument()
     expect(track).toHaveBeenCalledWith('Nav Clicked', {
