@@ -86,7 +86,7 @@ export const STARTER_PROMPTS = [
 export type SendOptions = {
   source?: 'starter' | 'typed'
   starter_id?: string
-  submit_method?: 'button' | 'enter' | 'chip'
+  submit_method?: 'button' | 'enter' | 'chip' | 'resume'
 }
 
 function createId() {

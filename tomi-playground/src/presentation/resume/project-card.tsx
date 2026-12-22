@@ -73,7 +73,7 @@ function CompanyArt({ project }: { project: ResumeProject }) {
 export function ProjectCard({ project }: { project: ResumeProject }) {
   return (
     <article aria-labelledby={`project-${project.id}`}>
-      <div className="relative aspect-[16/9] overflow-hidden rounded-2xl border border-border/70 bg-card">
+      <div className="resume-card relative aspect-[16/9] overflow-hidden rounded-[2.5rem]">
         <div className="theme-mesh absolute inset-0 opacity-60" />
         <div className="relative h-full">
           {project.id === 'adsb-radar' ? (
@@ -83,7 +83,8 @@ export function ProjectCard({ project }: { project: ResumeProject }) {
           )}
         </div>
       </div>
-      <div className="mt-4 flex items-baseline justify-between gap-4">
+      <div className="mt-4 px-2 sm:px-6">
+      <div className="flex items-baseline justify-between gap-4">
         <h3
           id={`project-${project.id}`}
           className="font-display text-xl font-semibold"
@@ -130,6 +131,7 @@ export function ProjectCard({ project }: { project: ResumeProject }) {
           <ArrowUpRight className="h-4 w-4" aria-hidden />
         </Link>
       )}
+      </div>
     </article>
   )
 }

@@ -278,6 +278,27 @@ body {
   );
 }
 
+/* Resume: rounded glass cards with a faint two-color rim */
+.resume-card {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(
+        120deg,
+        hsl(var(--card)),
+        hsl(var(--secondary)) 55%,
+        hsl(var(--card))
+      )
+      padding-box,
+    linear-gradient(
+        100deg,
+        hsl(var(--primary) / 0.7),
+        hsl(var(--border)) 25%,
+        hsl(var(--border)) 70%,
+        hsl(var(--accent) / 0.7)
+      )
+      border-box;
+}
+
 /* Resume: endless logo row */
 .tech-carousel {
   overflow: hidden;

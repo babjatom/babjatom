@@ -4,9 +4,32 @@ Feature: Resume
 
   Scenario: Visitor sees the introduction
     Given I am on the home page
-    Then I should see a portrait and the title "Senior Full-stack Engineer"
-    And I should be able to book a call, open Ask Tomi, and download the CV
-    And I should see links to LinkedIn, GitHub, and email
+    Then I should see a card with a portrait, the title "Senior Full-stack Engineer", and links to LinkedIn and GitHub
+    And I should see a card with a dotted globe that downloads the complete resume
+    And I should see a short text about Tomi with links to email and book a call
+
+  Scenario: Visitor changes the theme with the dice
+    Given I am on the home page
+    When I choose the dice
+    Then the page should switch to a random theme
+
+  Scenario: Visitor opens the contact panel
+    Given I am on the home page
+    When I open "Book a call or ask me"
+    Then I should see Book a call and Email me
+    And I should see a question box below them
+    When I press Escape or tap outside
+    Then the panel should close
+
+  Scenario: Visitor asks from the contact panel
+    Given I have opened the contact panel
+    Then I should not see the Tomi AI button
+    When I type a question
+    Then I should see the Tomi AI button
+    When I choose Tomi AI
+    Then I should be on the Ask Tomi page
+    And my question should already be sent
+    And I should see the assistant answer without asking again
 
   Scenario: Visitor sees the tech carousel
     Given I am on the home page

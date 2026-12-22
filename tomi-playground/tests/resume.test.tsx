@@ -2,13 +2,18 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '@/App'
+import { askTomiChat } from '@/infrastructure/tomi-chat-api'
 import { downloadCvPdf } from '@/presentation/ask-tomi/download-cv'
 import { TECH_LOGOS } from '@/presentation/resume/tech-logos'
 import indexHtml from '../index.html?raw'
-import { setMatchMediaMatches } from './setup'
 
 vi.mock('@/presentation/ask-tomi/download-cv', () => ({
   downloadCvPdf: vi.fn(),
+}))
+
+vi.mock('@/infrastructure/tomi-chat-api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/infrastructure/tomi-chat-api')>()),
+  askTomiChat: vi.fn(),
 }))
 
 function renderApp(path = '/') {
@@ -19,10 +24,12 @@ function renderApp(path = '/') {
 describe('Resume home page', () => {
   beforeEach(() => {
     window.localStorage.clear()
+    window.sessionStorage.clear()
+    vi.mocked(askTomiChat).mockReset()
     vi.mocked(downloadCvPdf).mockClear()
   })
 
-  it('introduces Tomi with contact actions', async () => {
+  it('introduces Tomi with contact links and the resume download', async () => {
     const user = userEvent.setup()
     renderApp()
 
@@ -32,32 +39,41 @@ describe('Resume home page', () => {
     expect(screen.getByRole('img', { name: 'Tomas Babjak' })).toBeInTheDocument()
 
     const main = within(screen.getByRole('main'))
-    expect(main.getAllByRole('link', { name: 'Book a call' })[0]).toHaveAttribute(
+    expect(main.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute(
       'href',
-      'https://cal.com/tomi-ar8loz/30min',
+      'https://www.linkedin.com/in/babyak',
     )
-    expect(main.getByRole('link', { name: 'Ask Tomi' })).toHaveAttribute(
+    expect(main.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
       'href',
-      '/ask-tomi',
+      'https://github.com/babjatom',
     )
-    expect(main.getAllByRole('link', { name: 'LinkedIn' })).not.toHaveLength(0)
-    expect(main.getAllByRole('link', { name: 'GitHub' })).not.toHaveLength(0)
-    expect(main.getByRole('link', { name: 'Email' })).toHaveAttribute(
+    expect(main.getByRole('link', { name: 'email' })).toHaveAttribute(
       'href',
       'mailto:babjatom@gmail.com',
     )
+    expect(main.getByRole('link', { name: 'book a call' })).toHaveAttribute(
+      'href',
+      'https://cal.com/tomi-ar8loz/30min',
+    )
 
-    await user.click(main.getByRole('button', { name: 'Download CV' }))
+    await user.click(
+      main.getByRole('button', { name: 'Download complete resume' }),
+    )
     expect(downloadCvPdf).toHaveBeenCalledWith('fullstack')
   })
 
-  it('shows the pages in a top menu, without sidebar or ambient background', () => {
+  it('keeps the pages in a hamburger menu, without sidebar or background', async () => {
+    const user = userEvent.setup()
     renderApp()
-    const nav = screen.getByRole('navigation', { name: 'Pages' })
     expect(
-      within(nav)
-        .getAllByRole('link')
-        .map((link) => link.textContent),
+      screen.queryByRole('navigation', { name: 'Pages' }),
+    ).not.toBeInTheDocument()
+    expect(screen.queryByTestId('maze-light-background')).not.toBeInTheDocument()
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Open menu' }))
+    expect(
+      screen.getAllByRole('menuitem').map((item) => item.textContent),
     ).toEqual([
       'Resume',
       'Ask Tomi',
@@ -67,21 +83,59 @@ describe('Resume home page', () => {
       'Dos games',
       'Flood monitor',
     ])
-    expect(
-      screen.queryByRole('button', { name: 'Collapse sidebar' }),
-    ).not.toBeInTheDocument()
-    expect(screen.queryByTestId('maze-light-background')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('menuitem', { name: 'Analytics' }))
+    expect(window.location.pathname).toBe('/analytics')
   })
 
-  it('opens the pages menu on a phone', async () => {
+  it('switches to a random theme with the dice', async () => {
     const user = userEvent.setup()
-    setMatchMediaMatches(true)
     renderApp()
+    await user.click(screen.getByRole('button', { name: 'Random theme' }))
+    expect(document.documentElement.dataset.theme).toMatch(/^random-/)
+  })
+
+  it('opens and closes the contact panel', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    const pill = screen.getByRole('button', { name: 'Book a call or ask me' })
+    expect(screen.queryByRole('region', { name: 'Contact Tomi' })).toBeNull()
+
+    await user.click(pill)
+    const panel = within(screen.getByRole('region', { name: 'Contact Tomi' }))
+    expect(panel.getByRole('link', { name: 'Book a call' })).toBeInTheDocument()
+    expect(panel.getByRole('link', { name: 'Email me' })).toBeInTheDocument()
+    expect(panel.getByLabelText('Ask me anything')).toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('region', { name: 'Contact Tomi' })).toBeNull()
+
+    await user.click(pill)
+    await user.click(screen.getByRole('heading', { level: 1 }))
+    expect(screen.queryByRole('region', { name: 'Contact Tomi' })).toBeNull()
+  })
+
+  it('sends a question from the panel and shows the answer on Ask Tomi', async () => {
+    const user = userEvent.setup()
+    vi.mocked(askTomiChat).mockResolvedValue('Mostly React and Go.')
+    renderApp()
+    await user.click(screen.getByRole('button', { name: 'Book a call or ask me' }))
+    const input = screen.getByLabelText('Ask me anything')
+
+    await user.type(input, '   ')
+    expect(screen.queryByRole('button', { name: 'Tomi AI' })).toBeNull()
+    await user.type(input, 'What do you use?')
+    await user.click(screen.getByRole('button', { name: 'Tomi AI' }))
+
+    expect(window.location.pathname).toBe('/ask-tomi')
+    expect(askTomiChat).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(askTomiChat).mock.calls[0]![0]).toBe('What do you use?')
+    const conversation = screen.getByRole('region', { name: /conversation/i })
+    expect(within(conversation).getByText('What do you use?')).toBeInTheDocument()
     expect(
-      screen.queryByRole('navigation', { name: 'Pages' }),
-    ).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: /toggle sidebar/i }))
-    expect(screen.getByRole('navigation', { name: 'Pages' })).toBeInTheDocument()
+      await within(conversation).findByText('Mostly React and Go.', undefined, {
+        timeout: 4000,
+      }),
+    ).toBeInTheDocument()
   })
 
   it('names each tool once for screen readers', () => {

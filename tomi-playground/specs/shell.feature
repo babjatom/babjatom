@@ -2,12 +2,13 @@ Feature: Shell navigation
   Visitors move between playground pages from the shared babjatom shell.
   The Resume is the home page. Ask Tomi has its own page.
 
-  Scenario: Home is the Resume with the pages in a top menu
+  Scenario: Home is the Resume with the pages in a hamburger menu
     Given I am on the home page
     Then I should see the Resume
-    And the pages menu should list Resume, Ask Tomi, ADS-B radar, Theme Playground, Analytics, Dos games, and Flood monitor
     And I should not see the sidebar
     And I should not see an ambient background
+    When I open the menu
+    Then it should list Resume, Ask Tomi, ADS-B radar, Theme Playground, Analytics, Dos games, and Flood monitor
 
   Scenario: Other pages keep the sidebar
     Given I am on the Ask Tomi page
@@ -15,7 +16,7 @@ Feature: Shell navigation
     And an ambient maze light should sit behind the page content
 
   Scenario: Shell shows the TB logo
-    Given I am on the home page
+    Given I am on the Ask Tomi page
     Then the sidebar brand should show the ">TB_" logo in the active theme's primary colors
     And the browser tab should use the same logo as its favicon
 
@@ -70,26 +71,26 @@ Feature: Shell navigation
 
   Scenario: Mobile pages menu starts collapsed
     Given I am on a mobile viewport
-    And I am on the home page
+    And I am on the Ask Tomi page
     Then the pages menu should be hidden
     When I show the menu
     Then the pages menu should be visible
 
   Scenario: Visitor dismisses the mobile menu by tapping outside
     Given I am on a mobile viewport
-    And I am on the home page
+    And I am on the Ask Tomi page
     When I show the menu
     And I tap outside the menu
     Then the pages menu should be hidden
 
   Scenario: Visitor opens Theme Playground from the pages menu
-    Given I am on the home page
+    Given I am on the Ask Tomi page
     When I open Theme Playground from the pages menu
     Then I should see the component showcase
     And I should see recent visits
 
   Scenario: Flood monitor leaves this site
-    Given I am on the home page
+    Given I am on the Ask Tomi page
     Then the pages menu should list Flood monitor
     And Flood monitor should open flood.tomibabjak.dev in a new tab
     And Flood monitor should show an icon that it leaves this site

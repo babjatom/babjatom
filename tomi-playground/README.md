@@ -23,7 +23,7 @@ The routes are:
 The Pages menu lists Resume, Ask Tomi, ADS-B radar, Theme Playground, Analytics, Dos games, and Flood monitor.
 Flood monitor opens https://flood.tomibabjak.dev/ in a new tab.
 That link shows an off-site icon.
-The Resume shows the menu in a top bar. Every other page shows it in the sidebar.
+The Resume shows the menu behind a hamburger button, next to a dice that picks a random theme. Every other page shows the menu in the sidebar.
 Theme and font controls are on Theme Playground.
 Those controls include a random theme.
 A Privacy link sits under the sidebar footer.
