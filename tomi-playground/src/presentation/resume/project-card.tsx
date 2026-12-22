@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import plotsCreateEvent from '@/assets/plots/create-event.webp'
 import plotsMap from '@/assets/plots/map.webp'
 import plotsTickets from '@/assets/plots/tickets.webp'
+import elitebrainsHome from '@/assets/elitebrains/home.webp'
 import guruHomeValue from '@/assets/propertyguru/home-value.webp'
 import guruListings from '@/assets/propertyguru/listings.webp'
 import guruSearch from '@/assets/propertyguru/search.webp'
@@ -115,6 +116,20 @@ function AppScreens({ screens }: { screens: AppScreen[] }) {
   )
 }
 
+/** Public home page of elitebrains.com. See NOTICE.md. */
+function WebsiteScreen() {
+  return (
+    <img
+      src={elitebrainsHome}
+      alt="Elitebrains website: home page"
+      width={1440}
+      height={810}
+      loading="lazy"
+      className="h-full w-full object-cover object-top"
+    />
+  )
+}
+
 function CompanyArt({ project }: { project: ResumeProject }) {
   const logos = TECH_LOGOS.filter((logo) => project.stack.includes(logo.name))
   return (
@@ -145,6 +160,15 @@ function CompanyArt({ project }: { project: ResumeProject }) {
 
 export function ProjectCard({ project }: { project: ResumeProject }) {
   const screens = APP_SCREENS[project.id]
+  const { link } = project
+  const trackLink = (source: 'picture' | 'text') => {
+    if (!link) return
+    track('Resume Project Link Clicked', {
+      project_id: project.id,
+      destination: link.kind,
+      source,
+    })
+  }
   return (
     <article aria-labelledby={`project-${project.id}`}>
       <div className="resume-card relative aspect-[16/9] overflow-hidden rounded-(--resume-card-radius)">
@@ -154,10 +178,22 @@ export function ProjectCard({ project }: { project: ResumeProject }) {
             <LiveRadar />
           ) : screens ? (
             <AppScreens screens={screens} />
+          ) : project.id === 'elitebrains' ? (
+            <WebsiteScreen />
           ) : (
             <CompanyArt project={project} />
           )}
         </div>
+        {link && (
+          <a
+            href={link.href}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`Open ${project.name} ${link.kind === 'app_store' ? 'on the App Store' : 'website'} in a new tab`}
+            onClick={() => trackLink('picture')}
+            className="absolute inset-0 rounded-(--resume-card-radius) outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          />
+        )}
       </div>
       <div className="mt-4 px-2 sm:px-6">
       <div className="flex items-baseline justify-between gap-4">
@@ -206,6 +242,20 @@ export function ProjectCard({ project }: { project: ResumeProject }) {
           Open the radar
           <ArrowUpRight className="h-4 w-4" aria-hidden />
         </Link>
+      )}
+      {link && (
+        <a
+          href={link.href}
+          target="_blank"
+          rel="noreferrer"
+          title="Opens in a new tab"
+          onClick={() => trackLink('text')}
+          className="mt-3 flex w-fit items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"
+        >
+          {link.label}
+          <span className="sr-only">: {project.name}</span>
+          <ArrowUpRight className="h-4 w-4" aria-hidden />
+        </a>
       )}
       </div>
     </article>
