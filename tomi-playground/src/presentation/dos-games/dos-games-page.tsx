@@ -1,13 +1,19 @@
-import { useCallback, useRef, useState } from 'react'
-import { Button } from '@/components/ui/button'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { cn } from '@/lib/utils'
 import { Reveal } from '@/presentation/shared/reveal'
 import { track } from '@/infrastructure/analytics'
 import { dosGames } from './dos-games-catalog'
-import { DosGamePlayer } from './dos-game-player'
+import { DosGameCard } from './dos-game-card'
 
 export function DosGamesPage() {
   const [activeGameId, setActiveGameId] = useState<string | null>(null)
   const sessionStartedAt = useRef<number | null>(null)
+  const activeCardRef = useRef<HTMLLIElement>(null)
+
+  // The card can move to another row when it grows, so bring the player into view.
+  useEffect(() => {
+    if (activeGameId) activeCardRef.current?.scrollIntoView?.({ block: 'start' })
+  }, [activeGameId])
 
   const startGame = useCallback((gameId: string) => {
     sessionStartedAt.current = Date.now()
@@ -38,34 +44,30 @@ export function DosGamesPage() {
         </p>
       </header>
 
-      <Reveal as="section" className="flex flex-col gap-4" aria-label="Game catalog">
-        <ul className="flex flex-col gap-6">
-          {dosGames.map((game) => (
-            <li
-              key={game.id}
-              className="flex flex-col gap-3 border-b border-border pb-6 last:border-b-0 last:pb-0"
-            >
-              <div>
-                <h2 className="font-display text-2xl font-semibold">{game.title}</h2>
-                {game.summary ? (
-                  <p className="mt-1 text-muted-foreground">{game.summary}</p>
-                ) : null}
-                <p className="mt-2 text-sm text-muted-foreground">{game.credit}</p>
-              </div>
-              {activeGameId === game.id ? null : (
-                <div>
-                  <Button type="button" onClick={() => startGame(game.id)}>
-                    Play {game.title}
-                  </Button>
-                </div>
-              )}
-              {activeGameId === game.id ? (
-                <DosGamePlayer game={game} onBack={exitGame} />
-              ) : null}
-            </li>
-          ))}
+      <section aria-label="Game catalog">
+        {/* Two rows of two on desktop. The game being played takes a full row. */}
+        <ul className="grid grid-flow-dense gap-x-8 gap-y-14 lg:grid-cols-2">
+          {dosGames.map((game) => {
+            const playing = activeGameId === game.id
+            return (
+              <li
+                key={game.id}
+                ref={playing ? activeCardRef : undefined}
+                className={cn('min-w-0 scroll-mt-4', playing && 'lg:col-span-2')}
+              >
+                <Reveal>
+                  <DosGameCard
+                    game={game}
+                    playing={playing}
+                    onPlay={() => startGame(game.id)}
+                    onBack={exitGame}
+                  />
+                </Reveal>
+              </li>
+            )
+          })}
         </ul>
-      </Reveal>
+      </section>
     </div>
   )
 }

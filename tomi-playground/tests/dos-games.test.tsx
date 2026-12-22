@@ -80,6 +80,31 @@ describe('Dos games page', () => {
     ).toBeInTheDocument()
   })
 
+  it('shows a picture and the year on every game card', () => {
+    renderApp('/dos-games')
+    for (const [title, picture, year] of [
+      ['Wolfenstein 3D', 'Wolfenstein 3D title screen', '1992'],
+      ['Doom', 'Doom title screen', '1993'],
+      ['Bio Menace', 'Bio Menace: the first level', '1993'],
+      ['Lure of the Temptress', 'Lure of the Temptress title screen', '1992'],
+    ] as const) {
+      const card = screen.getByRole('article', { name: title })
+      expect(within(card).getByRole('img', { name: picture })).toBeInTheDocument()
+      expect(within(card).getByText(year)).toBeInTheDocument()
+    }
+  })
+
+  it('starts a game from its picture', async () => {
+    const user = userEvent.setup()
+    renderApp('/dos-games')
+    await user.click(screen.getByRole('button', { name: 'Start Doom' }))
+
+    const card = screen.getByRole('article', { name: 'Doom' })
+    expect(within(card).getByTestId('dos-game-player')).toBeInTheDocument()
+    expect(within(card).queryByRole('img')).not.toBeInTheDocument()
+    expect(card.closest('li')).toHaveClass('lg:col-span-2')
+  })
+
   it('starts Wolfenstein 3D in the DOS player and can return to the catalog', async () => {
     const user = userEvent.setup()
     renderApp('/ask-tomi')
