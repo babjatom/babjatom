@@ -2,7 +2,7 @@ Feature: Privacy
   Visitors can read how this site is hosted, what Ask Tomi sends, and how product analytics work.
 
   Scenario: Privacy is reachable from the shell
-    Given I am on the home page
+    Given I am on the Ask Tomi page
     When I open Privacy from the sidebar
     Then I should see the Privacy heading
     And I should see that the site does not use advertising cookies

@@ -15,7 +15,7 @@ describe('Analytics page', () => {
 
   it('is listed after Ask Tomi and Theme Playground and shows table plus charts', async () => {
     const user = userEvent.setup()
-    renderApp('/')
+    renderApp('/ask-tomi')
 
     const pagesNav = screen.getByRole('navigation', { name: /pages/i })
     const links = within(pagesNav).getAllByRole('link')
