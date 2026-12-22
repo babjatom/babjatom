@@ -60,6 +60,13 @@ illustrate past work and are **not** licensed for reuse:
   [photo 11216260](https://www.pexels.com/photo/11216260/) by Keifer Costa,
   [Pexels License](https://www.pexels.com/license/).
 
+### Game screenshots
+
+`tomi-playground/src/assets/dos-games/` holds one screenshot of each hosted DOS
+game, taken from the bundles listed in this file. They are **not** licensed for
+reuse: Wolfenstein 3D and Doom © id Software, Bio Menace © Apogee Software, Lure
+of the Temptress © Revolution Software Ltd.
+
 ### UI primitives and libraries
 
 Runtime dependencies are installed from npm and retain their own licenses (see

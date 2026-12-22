@@ -18,6 +18,19 @@ Feature: Dos games
     And I should see Lure of the Temptress in the catalog
     And I should see a short freeware credit for Lure of the Temptress
 
+  Scenario: Games look like the projects on the Resume
+    Given I am on the Dos games page
+    Then each game should show a card with a picture from that game
+    And each game should show its title and year under the picture
+    And on desktop the games should be in two rows of two
+    And on a phone the games should be in one column
+
+  Scenario: Visitor starts a game from its picture
+    Given I am on the Dos games page
+    When I click the picture of Doom
+    Then I should see the DOS player
+    And the player should use the full width of the catalog
+
   Scenario: Visitor starts Wolfenstein 3D
     Given I am on the Dos games page
     When I play Wolfenstein 3D
