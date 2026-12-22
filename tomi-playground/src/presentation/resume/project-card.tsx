@@ -4,6 +4,7 @@ import plotsCreateEvent from '@/assets/plots/create-event.webp'
 import plotsMap from '@/assets/plots/map.webp'
 import plotsTickets from '@/assets/plots/tickets.webp'
 import elitebrainsHome from '@/assets/elitebrains/home.webp'
+import rabbitHome from '@/assets/rabbit/home.webp'
 import guruHomeValue from '@/assets/propertyguru/home-value.webp'
 import guruListings from '@/assets/propertyguru/listings.webp'
 import guruSearch from '@/assets/propertyguru/search.webp'
@@ -116,12 +117,20 @@ function AppScreens({ screens }: { screens: AppScreen[] }) {
   )
 }
 
-/** Public home page of elitebrains.com. See NOTICE.md. */
-function WebsiteScreen() {
+/** Public home pages by project id, all 1440x810. See NOTICE.md. */
+const WEBSITE_SCREENS: Record<string, { src: string; alt: string }> = {
+  elitebrains: { src: elitebrainsHome, alt: 'Elitebrains website: home page' },
+  rabbit: {
+    src: rabbitHome,
+    alt: 'Rabbit Care website: home page',
+  },
+}
+
+function WebsiteScreen({ src, alt }: { src: string; alt: string }) {
   return (
     <img
-      src={elitebrainsHome}
-      alt="Elitebrains website: home page"
+      src={src}
+      alt={alt}
       width={1440}
       height={810}
       loading="lazy"
@@ -160,6 +169,7 @@ function CompanyArt({ project }: { project: ResumeProject }) {
 
 export function ProjectCard({ project }: { project: ResumeProject }) {
   const screens = APP_SCREENS[project.id]
+  const website = WEBSITE_SCREENS[project.id]
   const { link } = project
   const trackLink = (source: 'picture' | 'text') => {
     if (!link) return
@@ -178,8 +188,8 @@ export function ProjectCard({ project }: { project: ResumeProject }) {
             <LiveRadar />
           ) : screens ? (
             <AppScreens screens={screens} />
-          ) : project.id === 'elitebrains' ? (
-            <WebsiteScreen />
+          ) : website ? (
+            <WebsiteScreen {...website} />
           ) : (
             <CompanyArt project={project} />
           )}

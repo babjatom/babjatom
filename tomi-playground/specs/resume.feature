@@ -42,7 +42,7 @@ Feature: Resume
 
   Scenario: Visitor sees the projects
     Given I am on the home page
-    Then I should see ADS-B radar, Plots, Elitebrains, PropertyGuru, and Rabbit Finance in that order
+    Then I should see ADS-B radar, Plots, Elitebrains, PropertyGuru, and Rabbit Care in that order
     And each project should show its years and what it is
 
   Scenario: Visitor sees the Plots and PropertyGuru apps
@@ -53,11 +53,13 @@ Feature: Resume
     Then its picture should show three screenshots of the PropertyGuru mobile app
     And each screenshot should have a short description for screen readers
 
-  Scenario: Visitor sees the Elitebrains website
+  Scenario: Visitor sees the Elitebrains and Rabbit Care websites
     Given I am on the home page
     When I scroll to the Elitebrains project
     Then its picture should show the Elitebrains home page
-    And it should have a short description for screen readers
+    When I scroll to the Rabbit Care project
+    Then its picture should show the Rabbit Care home page
+    And each picture should have a short description for screen readers
 
   Scenario: Visitor opens a product from its project
     Given I am on the home page
@@ -65,8 +67,9 @@ Feature: Resume
     Then its App Store page should open in a new tab
     When I click the picture of Elitebrains
     Then elitebrains.com should open in a new tab
+    When I click the picture of Rabbit Care
+    Then rabbitcare.com should open in a new tab
     And each of these projects should also show a text link to the same page
-    And Rabbit Finance should not link anywhere
 
   Scenario: Visitor opens a project description
     Given I am on the home page

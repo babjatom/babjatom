@@ -89,7 +89,7 @@ export const RESUME_PROJECTS: ResumeProject[] = [
   },
   {
     id: 'rabbit',
-    name: 'Rabbit Finance',
+    name: 'Rabbit Care',
     years: '2014–2017',
     kind: 'Insurance and credit-card comparison',
     stack: ['Node.js', 'TypeScript', 'PHP', 'Laravel', 'MongoDB', 'PostgreSQL'],
@@ -98,5 +98,11 @@ export const RESUME_PROJECTS: ResumeProject[] = [
       'Led a small team on the comparison site and the call-center CRM.',
       'Built the web and CRM products for a Bangkok Skytrain rewards program.',
     ],
+    // Named Rabbit Finance until its rebrand; rabbitfinance.com redirects here.
+    link: {
+      href: 'https://rabbitcare.com/en',
+      label: 'Visit the website',
+      kind: 'website',
+    },
   },
 ]

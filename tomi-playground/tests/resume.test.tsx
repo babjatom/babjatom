@@ -168,7 +168,7 @@ describe('Resume home page', () => {
       'Plots',
       'Elitebrains',
       'PropertyGuru',
-      'Rabbit Finance',
+      'Rabbit Care',
     ])
 
     const plots = screen.getByRole('article', { name: 'Plots' })
@@ -204,17 +204,21 @@ describe('Resume home page', () => {
     expect(radar).toHaveClass('pointer-events-none')
   })
 
-  it('shows the Elitebrains home page on its project', () => {
+  it.each([
+    ['Elitebrains', 'Elitebrains website: home page'],
+    [
+      'Rabbit Care',
+      'Rabbit Care website: home page',
+    ],
+  ])('shows the website home page on %s', (name, alt) => {
     renderApp()
-    const project = within(screen.getByRole('article', { name: 'Elitebrains' }))
-    expect(project.getByRole('img')).toHaveAttribute(
-      'alt',
-      'Elitebrains website: home page',
-    )
+    const project = within(screen.getByRole('article', { name }))
+    expect(project.getByRole('img')).toHaveAttribute('alt', alt)
   })
 
   it.each([
     [
+      'plots',
       'Plots',
       'Open Plots on the App Store in a new tab',
       'View on the App Store: Plots',
@@ -222,6 +226,7 @@ describe('Resume home page', () => {
       'app_store',
     ],
     [
+      'elitebrains',
       'Elitebrains',
       'Open Elitebrains website in a new tab',
       'Visit the website: Elitebrains',
@@ -229,13 +234,22 @@ describe('Resume home page', () => {
       'website',
     ],
     [
+      'rabbit',
+      'Rabbit Care',
+      'Open Rabbit Care website in a new tab',
+      'Visit the website: Rabbit Care',
+      'https://rabbitcare.com/en',
+      'website',
+    ],
+    [
+      'propertyguru',
       'PropertyGuru',
       'Open PropertyGuru on the App Store in a new tab',
       'View on the App Store: PropertyGuru',
       'https://apps.apple.com/sg/app/propertyguru-singapore/id482524585',
       'app_store',
     ],
-  ])('links %s to its public page', async (name, picture, text, href, destination) => {
+  ])('links %s to its public page', async (id, name, picture, text, href, destination) => {
     const user = userEvent.setup()
     renderApp()
     const project = within(screen.getByRole('article', { name }))
@@ -249,17 +263,11 @@ describe('Resume home page', () => {
       expect(link).toHaveAttribute('rel', 'noreferrer')
       await user.click(link)
       expect(track).toHaveBeenCalledWith('Resume Project Link Clicked', {
-        project_id: name.toLowerCase(),
+        project_id: id,
         destination,
         source,
       })
     }
-  })
-
-  it('does not link Rabbit Finance', () => {
-    renderApp()
-    const project = within(screen.getByRole('article', { name: 'Rabbit Finance' }))
-    expect(project.queryByRole('link')).not.toBeInTheDocument()
   })
 
   it('opens the radar page', async () => {
