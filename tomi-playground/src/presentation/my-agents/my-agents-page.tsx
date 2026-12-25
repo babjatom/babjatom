@@ -4,7 +4,7 @@ import { Reveal } from '@/presentation/shared/reveal'
 import { AgentPortrait } from './agent-portrait'
 import { type Agent, agents, MODELS_CHECKED } from './agents'
 
-/** The lead gets a full row with the portrait on the side. */
+/** Full-row cards have the portrait on the side. On wide screens only the lead has a full row. */
 function AgentCard({ agent, lead }: { agent: Agent; lead: boolean }) {
   const headingId = `agent-${agent.id}`
   return (
@@ -12,16 +12,18 @@ function AgentCard({ agent, lead }: { agent: Agent; lead: boolean }) {
       aria-labelledby={headingId}
       className={cn(
         'resume-card flex h-full flex-col overflow-hidden rounded-(--resume-card-radius)',
-        lead && 'md:flex-row',
+        'md:flex-row',
+        !lead && 'xl:flex-col',
       )}
     >
       <div
         className={cn(
           'flex shrink-0 items-end justify-center bg-primary/10 pt-6',
-          lead && 'md:w-72',
+          'md:w-72',
+          !lead && 'xl:w-auto',
         )}
       >
-        <div className={cn('h-40 w-40', lead && 'md:h-56 md:w-56')}>
+        <div className={cn('h-40 w-40 md:h-56 md:w-56', !lead && 'xl:h-40 xl:w-40')}>
           <AgentPortrait id={agent.id} />
         </div>
       </div>
