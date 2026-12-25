@@ -3,7 +3,7 @@ Feature: Analytics
 
   Scenario: Analytics sits after Ask Tomi and Theme Playground
     Given I am on the Ask Tomi page
-    Then the pages menu should list Ask Tomi, ADS-B radar, Theme Playground, Analytics, Dos games, Recent CVEs, and Flood monitor in that order
+    Then the pages menu should list Ask Tomi, ADS-B radar, Theme Playground, Analytics, Dos games, Recent CVEs, My agents, and Flood monitor in that order
 
   Scenario: Visitor opens Analytics
     Given I am on the Ask Tomi page

@@ -18,10 +18,11 @@ The routes are:
 - `/analytics`: visits table plus area, bar, line, pie, radar, radial, and tooltip charts
 - `/dos-games`: curated shareware/freeware DOS games in-browser
 - `/cves`: dangerous CVEs with the most sightings in a year (CIRCL, CISA) next to all newly published CVEs, with technology chips
+- `/my-agents`: one card per role with the AI model that fits it best
 - `/tomi-ai`: redirects to `/ask-tomi`
 - `/privacy`: short privacy note (hosting, Ask Tomi, profile pixel)
 
-The Pages menu lists Resume, Ask Tomi, ADS-B radar, Theme Playground, Analytics, Dos games, Recent CVEs, and Flood monitor.
+The Pages menu lists Resume, Ask Tomi, ADS-B radar, Theme Playground, Analytics, Dos games, Recent CVEs, My agents, and Flood monitor.
 Flood monitor opens https://flood.tomibabjak.dev/ in a new tab.
 That link shows an off-site icon.
 The Resume shows the menu behind a hamburger button, next to a dice that picks a random theme. Every other page shows the menu in the sidebar.

@@ -34,4 +34,5 @@ These files are not run by Cucumber. They are for humans and agents. Do not add 
 | `dos-games.feature` | `tests/dos-games.test.tsx`, `tests/app.test.tsx` |
 | `adsb-radar.feature` | `tests/adsb-radar.test.tsx`, `tests/app.test.tsx` |
 | `recent-cves.feature` | `tests/recent-cves.test.tsx`, `tests/cve.test.ts` |
+| `my-agents.feature` | `tests/my-agents.test.tsx` |
 | `privacy.feature` | `tests/privacy.test.tsx` |
