@@ -15,7 +15,7 @@ The routes are:
 - `/ask-tomi`: Ask Tomi chat
 - `/adsb-radar`: live ADS-B radar with a fullscreen link to adsb.tomibabjak.dev
 - `/theme-playground`: component showcase and visits table
-- `/analytics`: visits table plus area, bar, line, pie, radar, radial, and tooltip charts
+- `/analytics`: daily, weekly, and monthly charts of the planes that the pi-adsb receiver saw, with filters. The data comes from `https://pi-adsb.tomibabjak.dev/stats/`. That host must allow the site origin (CORS). In development, Vite forwards `/plane-stats` to it.
 - `/dos-games`: curated shareware/freeware DOS games in-browser
 - `/cves`: dangerous CVEs with the most sightings in a year (CIRCL, CISA) next to all newly published CVEs, with technology chips
 - `/my-agents`: one card per role with the AI model that fits it best

@@ -51,6 +51,16 @@ export default defineConfig({
       '@': path.resolve(rootDir, './src'),
     },
   },
+  server: {
+    proxy: {
+      // The stats host only allows the live site, so local pages go through Vite.
+      '/plane-stats': {
+        target: 'https://pi-adsb.tomibabjak.dev',
+        changeOrigin: true,
+        rewrite: (url) => url.replace('/plane-stats', '/stats'),
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['./tests/setup.ts'],

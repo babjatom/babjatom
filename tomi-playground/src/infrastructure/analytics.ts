@@ -78,6 +78,11 @@ export type AnalyticsEventMap = {
   'Visits Table Interacted': {
     action: 'sort' | 'select' | 'reorder' | 'row_action'
   }
+  'Plane Stats Filtered': {
+    filter: 'count' | 'size' | 'airline' | 'days'
+    value: string
+  }
+  'Plane Stats Period Picked': { section: 'daily' | 'weekly' | 'monthly' }
   'Showcase Control Used': {
     control: 'button' | 'select' | 'switch' | 'dialog' | 'input'
     value?: string
