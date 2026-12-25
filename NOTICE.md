@@ -60,6 +60,15 @@ illustrate past work and are **not** licensed for reuse:
   [photo 11216260](https://www.pexels.com/photo/11216260/) by Keifer Costa,
   [Pexels License](https://www.pexels.com/license/).
 
+### Logos on the My agents page
+
+`tomi-playground/src/presentation/my-agents/agent-logos.ts` holds the Claude,
+OpenAI, DeepSeek and OpenCode marks, with paths from
+[Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT, © LobeHub). They only
+name the models and tools on the page. The marks are trademarks of their owners,
+who do not endorse this site, and they are **not** covered by this repository's
+license.
+
 ### Game screenshots
 
 `tomi-playground/src/assets/dos-games/` holds one screenshot of each hosted DOS

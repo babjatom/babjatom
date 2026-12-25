@@ -27,6 +27,7 @@ describe('Analytics page', () => {
       'Analytics',
       'Dos games',
       'Recent CVEs',
+      'My agents',
       'Flood monitor',
     ])
 

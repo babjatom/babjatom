@@ -61,6 +61,7 @@ describe('babjatom shell navigation', () => {
       'Analytics',
       'Dos games',
       'Recent CVEs',
+      'My agents',
       'Flood monitor',
     ])
     const adsbLink = within(pagesNav).getByRole('link', { name: 'ADS-B radar' })
