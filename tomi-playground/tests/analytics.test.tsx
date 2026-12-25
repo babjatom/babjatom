@@ -1,7 +1,16 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '@/App'
+import { dayFile } from './flight-stats-fixture'
+
+const VISITS: Record<string, number> = {
+  '2026-12-24': 500,
+  '2026-12-23': 400,
+  '2026-12-22': 300,
+  '2026-12-21': 200,
+  '2026-12-18': 100,
+}
 
 function renderApp(path = '/') {
   window.history.pushState({}, '', path)
@@ -11,9 +20,18 @@ function renderApp(path = '/') {
 describe('Analytics page', () => {
   beforeEach(() => {
     window.localStorage.clear()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        const name = url.split('/').pop()!.replace('.json', '')
+        return Response.json(
+          name === 'index' ? { days: Object.keys(VISITS) } : dayFile(name, VISITS[name]!),
+        )
+      }),
+    )
   })
 
-  it('is listed after Ask Tomi and Theme Playground and shows table plus charts', async () => {
+  it('is listed after Ask Tomi and Theme Playground', async () => {
     const user = userEvent.setup()
     renderApp('/ask-tomi')
 
@@ -34,13 +52,70 @@ describe('Analytics page', () => {
     await user.click(within(pagesNav).getByRole('link', { name: 'Analytics' }))
 
     expect(screen.getByRole('heading', { name: 'Analytics' })).toBeInTheDocument()
-    expect(screen.getByText('203.0.113.42')).toBeInTheDocument()
-    expect(screen.getByText('Area')).toBeInTheDocument()
-    expect(screen.getByText('Bar')).toBeInTheDocument()
-    expect(screen.getByText('Line')).toBeInTheDocument()
-    expect(screen.getByText('Pie')).toBeInTheDocument()
-    expect(screen.getByText('Radar')).toBeInTheDocument()
-    expect(screen.getByText('Radial')).toBeInTheDocument()
-    expect(screen.getByText('Tooltip')).toBeInTheDocument()
+  })
+
+  it('shows the daily, weekly, and monthly sections with the newest period', async () => {
+    renderApp('/analytics')
+
+    const daily = await screen.findByRole('region', { name: 'Daily' })
+    const weekly = screen.getByRole('region', { name: 'Weekly' })
+    const monthly = screen.getByRole('region', { name: 'Monthly' })
+    expect(
+      screen
+        .getAllByRole('heading', { level: 2 })
+        .map((heading) => heading.textContent),
+    ).toEqual(['Daily', 'Weekly', 'Monthly'])
+
+    expect(await within(daily).findByText('+100 from the day before')).toBeInTheDocument()
+    expect(within(daily).getByRole('combobox', { name: 'Pick a day' })).toHaveTextContent(
+      '24 Dec 2026',
+    )
+    expect(within(daily).getByText('Aircraft types')).toBeInTheDocument()
+    expect(within(daily).getByText(/Probably a broken signal/)).toBeInTheDocument()
+    expect(within(weekly).getByText('4 of 7')).toBeInTheDocument()
+    expect(within(weekly).getByText('Against the week before')).toBeInTheDocument()
+    expect(within(monthly).getByText('Average of 5 days')).toBeInTheDocument()
+    expect(within(monthly).getByText('389 km')).toBeInTheDocument()
+  })
+
+  it('changes only the daily section when the visitor goes to the day before', async () => {
+    const user = userEvent.setup()
+    renderApp('/analytics')
+    const daily = await screen.findByRole('region', { name: 'Daily' })
+    await within(daily).findByText('+100 from the day before')
+
+    await user.click(within(daily).getByRole('button', { name: 'Previous day' }))
+
+    expect(within(daily).getByRole('combobox', { name: 'Pick a day' })).toHaveTextContent(
+      '23 Dec 2026',
+    )
+    expect(within(daily).getAllByText('400').length).toBeGreaterThan(0)
+    expect(
+      within(screen.getByRole('region', { name: 'Weekly' })).getByText('4 of 7'),
+    ).toBeInTheDocument()
+  })
+
+  it('shows the numbers of a chart as a table', async () => {
+    renderApp('/analytics')
+    const daily = await screen.findByRole('region', { name: 'Daily' })
+    await within(daily).findByText('+100 from the day before')
+
+    const table = within(daily).getByRole('table', { name: 'Aircraft types', hidden: true })
+    expect(
+      within(table)
+        .getAllByRole('row', { hidden: true })
+        .map((row) => row.textContent),
+    ).toEqual(['TypeVisits', 'A320470', 'B77W20', 'Unknown10'])
+  })
+
+  it('says when the stats do not load and tries again', async () => {
+    const user = userEvent.setup()
+    vi.mocked(fetch).mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    renderApp('/analytics')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('did not load')
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByRole('region', { name: 'Daily' })).toBeInTheDocument()
   })
 })
