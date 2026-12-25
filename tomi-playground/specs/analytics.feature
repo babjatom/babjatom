@@ -34,13 +34,6 @@ Feature: Analytics
     Then the Daily section should show the numbers of that day
     And the Weekly and Monthly sections should not change
 
-  Scenario: Visitor filters the charts
-    Given I am on the Analytics page
-    Then I can count visits or planes
-    And I can pick a plane size for the aircraft type charts
-    And I can pick an airline for the airline charts
-    And I can keep only weekdays or only weekends in the Weekly and Monthly sections
-
   Scenario: Visitor reads a chart as a table
     Given I am on the Analytics page
     When I open the numbers of a chart

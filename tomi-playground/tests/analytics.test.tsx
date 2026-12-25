@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '@/App'
 import { dayFile } from './flight-stats-fixture'
 
@@ -29,10 +29,6 @@ describe('Analytics page', () => {
         )
       }),
     )
-  })
-
-  afterEach(() => {
-    vi.unstubAllGlobals()
   })
 
   it('is listed after Ask Tomi and Theme Playground', async () => {
@@ -99,34 +95,17 @@ describe('Analytics page', () => {
     ).toBeInTheDocument()
   })
 
-  it('filters the charts by plane size, airline, count, and days', async () => {
-    // jsdom has no pointer capture or scrolling, and the select menu calls both.
-    Element.prototype.hasPointerCapture = () => false
-    Element.prototype.scrollIntoView = () => {}
-    const user = userEvent.setup()
+  it('shows the numbers of a chart as a table', async () => {
     renderApp('/analytics')
     const daily = await screen.findByRole('region', { name: 'Daily' })
     await within(daily).findByText('+100 from the day before')
-    const pick = async (filter: RegExp, option: string) => {
-      await user.click(screen.getByRole('combobox', { name: filter }))
-      await user.click(await screen.findByRole('option', { name: option }))
-    }
-    const rows = (region: HTMLElement, chart: string) =>
-      within(within(region).getByRole('table', { name: chart, hidden: true }))
-        .getAllByRole('row', { hidden: true })
-        .slice(1)
-        .map((row) => row.textContent)
-    const monthly = screen.getByRole('region', { name: 'Monthly' })
 
-    expect(rows(daily, 'Aircraft types')).toEqual(['A320470', 'B77W20', 'Unknown10'])
-    await pick(/Plane size/, 'Heavy')
-    expect(rows(daily, 'Aircraft types')).toEqual(['B77W20'])
-    await pick(/Count/, 'Planes')
-    expect(rows(daily, 'Aircraft types')).toEqual(['B77W5'])
-    await pick(/Airline/, 'AIQ')
-    expect(rows(monthly, 'Airlines over the month')[0]).toBe('18 Dec4')
-    await pick(/Days/, 'Weekends')
-    expect(within(monthly).getByText(/no stats for these days/)).toBeInTheDocument()
+    const table = within(daily).getByRole('table', { name: 'Aircraft types', hidden: true })
+    expect(
+      within(table)
+        .getAllByRole('row', { hidden: true })
+        .map((row) => row.textContent),
+    ).toEqual(['TypeVisits', 'A320470', 'B77W20', 'Unknown10'])
   })
 
   it('says when the stats do not load and tries again', async () => {

@@ -2,7 +2,6 @@ import { useState } from 'react'
 import {
   addDays,
   weekdayIndex,
-  type CountKey,
   type DayStats,
 } from '@/domain/flight-stats'
 import { cn } from '@/lib/utils'
@@ -12,7 +11,7 @@ const HOURS = Array.from({ length: 24 }, (_, hour) => hour)
 
 type Cell = { key: string; label: string; value: number }
 
-function useReadout(cells: Cell[], unit: string) {
+function useReadout(cells: Cell[]) {
   const [active, setActive] = useState<string | null>(null)
   const top = cells.reduce<Cell | undefined>(
     (best, cell) => (!best || cell.value > best.value ? cell : best),
@@ -24,7 +23,7 @@ function useReadout(cells: Cell[], unit: string) {
     max: top?.value ?? 0,
     setActive,
     text: shown
-      ? `${picked ? '' : 'Busiest: '}${shown.label}, ${number(shown.value)} ${unit}`
+      ? `${picked ? '' : 'Busiest: '}${shown.label}, ${number(shown.value)} visits`
       : '',
   }
 }
@@ -33,20 +32,18 @@ function useReadout(cells: Cell[], unit: string) {
 export function HourHeatmap({
   days,
   stats,
-  count,
 }: {
   days: string[]
   stats: ReadonlyMap<string, DayStats>
-  count: CountKey
 }) {
   const cells = days.flatMap((day) =>
     (stats.get(day)?.hours ?? []).map((row) => ({
       key: `${day}-${row.hour}`,
       label: `${weekdayName(day)} ${hourLabel(row.hour)}`,
-      value: row[count],
+      value: row.visits,
     })),
   )
-  const { max, setActive, text } = useReadout(cells, count)
+  const { max, setActive, text } = useReadout(cells)
   const byKey = new Map(cells.map((cell) => [cell.key, cell]))
 
   return (
@@ -90,17 +87,15 @@ export function HourHeatmap({
 export function CalendarHeatmap({
   days,
   stats,
-  count,
 }: {
   days: string[]
   stats: ReadonlyMap<string, DayStats>
-  count: CountKey
 }) {
   const cells = days.flatMap((day) => {
-    const value = stats.get(day)?.totals[count]
+    const value = stats.get(day)?.totals.visits
     return value === undefined ? [] : [{ key: day, label: longDay(day), value }]
   })
-  const { max, setActive, text } = useReadout(cells, count)
+  const { max, setActive, text } = useReadout(cells)
   const byKey = new Map(cells.map((cell) => [cell.key, cell]))
   const firstDay = days[0]!
   const monday = addDays(firstDay, -weekdayIndex(firstDay))

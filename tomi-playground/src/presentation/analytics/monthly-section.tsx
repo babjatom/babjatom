@@ -19,7 +19,6 @@ import {
   addDays,
   airlineCounts,
   foldTypes,
-  matchesDayFilter,
   sizeCounts,
   total,
   typeCounts,
@@ -31,14 +30,12 @@ import { useTheme } from '@/presentation/theme/theme-provider'
 import { ChartCard, Legend, StatTiles } from './chart-card'
 import { CalendarHeatmap } from './heatmaps'
 import {
-  COUNT_LABELS,
   LINE_COLORS,
   MAIN_COLOR,
   QUIET_COLOR,
   SIZE_COLORS,
   number,
   shortDay,
-  type StatsFilters,
 } from './stats-format'
 
 const sizeLabel = (id: PlaneSize) => PLANE_SIZES.find((size) => size.id === id)!.label
@@ -108,64 +105,48 @@ function FlowNodeShape(props: {
 export function MonthlyCharts({
   days,
   stats,
-  filters,
 }: {
   /** Every day of the month. */
   days: string[]
   stats: ReadonlyMap<string, DayStats>
-  filters: StatsFilters
 }) {
   const { theme } = useTheme()
-  const { count, size, airline } = filters
-  const unit = COUNT_LABELS[count]
   const isDark = Number(theme.tokens.card.split(' ')[2]?.replace('%', '')) < 50
   const lineColors = LINE_COLORS[isDark ? 'dark' : 'light']
 
-  const shown = new Map(
-    [...stats].filter(([day]) => matchesDayFilter(day, filters.days)),
-  )
-  const month = days.flatMap((day) => shown.get(day) ?? [])
+  const month = days.flatMap((day) => stats.get(day) ?? [])
 
   if (!month.length) {
     return (
       <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
-        This month has no stats for these days yet.
+        This month has no stats yet.
       </p>
     )
   }
 
   const trend = month.map(({ day, totals }) => {
     const lastWeek = Array.from({ length: 7 }, (_, index) => addDays(day, -index)).flatMap(
-      (other) => shown.get(other)?.totals[count] ?? [],
+      (other) => stats.get(other)?.totals.visits ?? [],
     )
     return {
       label: shortDay(day),
-      count: totals[count],
+      count: totals.visits,
       average: Math.round(lastWeek.reduce((sum, value) => sum + value, 0) / lastWeek.length),
     }
   })
 
-  // The month decides the colors, so the airline filter never repaints a line.
-  const topAirlines = airlineCounts(month, count).slice(0, lineColors.length)
-  const lines =
-    airline === 'all'
-      ? topAirlines.map(({ code }, index) => ({ code, color: lineColors[index]! }))
-      : [
-          {
-            code: airline,
-            color:
-              lineColors[topAirlines.findIndex(({ code }) => code === airline)] ?? MAIN_COLOR,
-          },
-        ]
+  const lines = airlineCounts(month)
+    .slice(0, lineColors.length)
+    .map(({ code }, index) => ({ code, color: lineColors[index]! }))
   const airlineRows = month.map(({ day, airlines }) => ({
     label: shortDay(day),
     ...Object.fromEntries(
-      lines.map(({ code }) => [code, airlines.find((row) => row.code === code)?.[count]]),
+      lines.map(({ code }) => [code, airlines.find((row) => row.code === code)?.visits]),
     ),
   })) as ({ label: string } & Record<string, number | string | undefined>)[]
 
   const shareRows = month.map((day) => {
-    const sizes = sizeCounts([day], count)
+    const sizes = sizeCounts([day], 'visits')
     const sum = Object.values(sizes).reduce((all, value) => all + value, 0) || 1
     return {
       label: shortDay(day.day),
@@ -174,7 +155,6 @@ export function MonthlyCharts({
       ),
     } as { label: string } & Record<PlaneSize, number>
   })
-  const sizes = PLANE_SIZES.filter(({ id }) => size === 'all' || size === id)
 
   const dots = month.map(({ day, totals }) => ({
     label: shortDay(day),
@@ -186,11 +166,11 @@ export function MonthlyCharts({
     label: shortDay(day),
     farthest: records.farthest?.value ?? undefined,
   }))
-  const types = typeCounts(month, count, size)
+  const types = typeCounts(month)
   const flow = sizeFlow(types)
   const farthest = Math.max(...reach.map((row) => row.farthest ?? 0))
   const busiest = month.reduce((best, day) =>
-    day.totals[count] > best.totals[count] ? day : best,
+    day.totals.visits > best.totals.visits ? day : best,
   )
 
   return (
@@ -198,14 +178,14 @@ export function MonthlyCharts({
       <StatTiles
         tiles={[
           {
-            label: `${unit} a day`,
-            value: number(Math.round(total(month, count) / month.length)),
+            label: 'Visits a day',
+            value: number(Math.round(total(month, 'visits') / month.length)),
             note: `Average of ${month.length} days`,
           },
           {
             label: 'Busiest day',
             value: shortDay(busiest.day),
-            note: `${number(busiest.totals[count])} ${count}`,
+            note: `${number(busiest.totals.visits)} visits`,
           },
           {
             label: 'New planes',
@@ -222,16 +202,16 @@ export function MonthlyCharts({
       <div className="grid min-w-0 gap-6 md:grid-cols-2">
         <ChartCard
           title="Calendar"
-          description={`${unit} on each day. A dashed box has no stats.`}
+          description="Visits on each day. A dashed box has no stats."
         >
-          <CalendarHeatmap days={days} stats={shown} count={count} />
+          <CalendarHeatmap days={days} stats={stats} />
         </ChartCard>
 
         <ChartCard
           title="Trend"
-          description={`${unit} for each day, with the average of the last 7 days as a line.`}
+          description="Visits for each day, with the average of the last 7 days as a line."
           table={{
-            head: ['Day', unit, '7-day average'],
+            head: ['Day', 'Visits', '7-day average'],
             rows: trend.map((row) => [row.label, row.count, row.average]),
           }}
         >
@@ -243,7 +223,7 @@ export function MonthlyCharts({
               <ChartTooltip content={<ChartTooltipContent />} />
               <Bar
                 dataKey="count"
-                name={unit}
+                name="Visits"
                 fill={MAIN_COLOR}
                 fillOpacity={0.45}
                 radius={[4, 4, 0, 0]}
@@ -265,7 +245,7 @@ export function MonthlyCharts({
 
         <ChartCard
           title="Airlines over the month"
-          description={`${unit} for each day. A gap means that the airline was not in the top ten that day.`}
+          description="Visits for each day. A gap means that the airline was not in the top ten that day."
           wide
           table={{
             head: ['Day', ...lines.map(({ code }) => code)],
@@ -299,13 +279,11 @@ export function MonthlyCharts({
 
         <ChartCard
           title="From size to type"
-          description={`How the ${count} of the month split into sizes and aircraft types.${
-            count === 'planes' ? ' A plane counts once for each day.' : ''
-          }`}
+          description="How the visits of the month split into sizes and aircraft types."
           wide
-          empty={!flow.links.length && 'No planes of this size in this month.'}
+          empty={!flow.links.length && 'No aircraft types in this month.'}
           table={{
-            head: ['Type', unit],
+            head: ['Type', 'Visits'],
             rows: types.map((row) => [row.type, row.count]),
           }}
         >
@@ -325,10 +303,10 @@ export function MonthlyCharts({
 
         <ChartCard
           title="Share of plane sizes"
-          description={`Percent of the ${count} of each day.`}
+          description="Percent of the visits of each day."
           table={{
-            head: ['Day', ...sizes.map(({ label }) => `${label} %`)],
-            rows: shareRows.map((row) => [row.label, ...sizes.map(({ id }) => row[id])]),
+            head: ['Day', ...PLANE_SIZES.map(({ label }) => `${label} %`)],
+            rows: shareRows.map((row) => [row.label, ...PLANE_SIZES.map(({ id }) => row[id])]),
           }}
         >
           <ChartContainer config={{}} className="aspect-auto h-64 w-full min-w-0">
@@ -341,10 +319,10 @@ export function MonthlyCharts({
                 width={40}
                 unit="%"
                 allowDataOverflow
-                domain={size === 'all' ? [0, 100] : [0, 'auto']}
+                domain={[0, 100]}
               />
               <ChartTooltip content={<ChartTooltipContent />} />
-              {sizes.map(({ id, label }) => (
+              {PLANE_SIZES.map(({ id, label }) => (
                 <Area
                   key={id}
                   dataKey={id}
@@ -359,7 +337,7 @@ export function MonthlyCharts({
             </AreaChart>
           </ChartContainer>
           <Legend
-            items={sizes.map(({ id, label }) => ({ label, color: SIZE_COLORS[id] }))}
+            items={PLANE_SIZES.map(({ id, label }) => ({ label, color: SIZE_COLORS[id] }))}
           />
         </ChartCard>
 

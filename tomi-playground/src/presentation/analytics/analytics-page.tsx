@@ -2,7 +2,6 @@ import { useId, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   addDays,
-  airlineCounts,
   daysOfMonth,
   daysOfWeek,
   monthOf,
@@ -11,8 +10,8 @@ import {
 import { cn } from '@/lib/utils'
 import { DailyCharts } from './daily-section'
 import { MonthlyCharts } from './monthly-section'
-import { PeriodHeading, StatsFilterBar } from './stats-controls'
-import { longDay, monthLabel, shortDay, type StatsFilters } from './stats-format'
+import { PeriodHeading } from './stats-controls'
+import { longDay, monthLabel, shortDay } from './stats-format'
 import { useDayStats, useStatDays } from './use-flight-stats'
 import { WeeklyCharts } from './weekly-section'
 
@@ -70,12 +69,6 @@ function PlaneStats({ days }: { days: string[] }) {
   const [day, setDay] = useState(newest)
   const [week, setWeek] = useState(weekOf(newest))
   const [month, setMonth] = useState(monthOf(newest))
-  const [filters, setFilters] = useState<StatsFilters>({
-    count: 'visits',
-    size: 'all',
-    airline: 'all',
-    days: 'all',
-  })
 
   const weekDays = daysOfWeek(week)
   const monthDays = daysOfMonth(month)
@@ -95,11 +88,9 @@ function PlaneStats({ days }: { days: string[] }) {
     )
 
   const dayStats = stats.get(day)
-  const airlines = airlineCounts([...stats.values()], 'visits').map(({ code }) => code)
 
   return (
     <>
-      <StatsFilterBar filters={filters} airlines={airlines} onChange={setFilters} />
       {failed.length ? <LoadError onRetry={retry} /> : null}
 
       <StatsSection
@@ -119,11 +110,7 @@ function PlaneStats({ days }: { days: string[] }) {
         }
       >
         {dayStats ? (
-          <DailyCharts
-            stats={dayStats}
-            before={stats.get(addDays(day, -1))}
-            filters={filters}
-          />
+          <DailyCharts stats={dayStats} before={stats.get(addDays(day, -1))} />
         ) : (
           <div className="h-96 rounded-xl border bg-card" />
         )}
@@ -145,7 +132,7 @@ function PlaneStats({ days }: { days: string[] }) {
           />
         }
       >
-        <WeeklyCharts days={weekDays} stats={stats} filters={filters} />
+        <WeeklyCharts days={weekDays} stats={stats} />
       </StatsSection>
 
       <StatsSection
@@ -164,7 +151,7 @@ function PlaneStats({ days }: { days: string[] }) {
           />
         }
       >
-        <MonthlyCharts days={monthDays} stats={stats} filters={filters} />
+        <MonthlyCharts days={monthDays} stats={stats} />
       </StatsSection>
     </>
   )

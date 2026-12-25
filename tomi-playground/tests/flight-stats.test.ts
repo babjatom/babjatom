@@ -5,7 +5,6 @@ import {
   daysOfWeek,
   foldTypes,
   isBadSignal,
-  matchesDayFilter,
   parseDayList,
   parseDayStats,
   sizeCounts,
@@ -23,12 +22,6 @@ describe('flight stats', () => {
     expect(daysOfMonth('2028-02')).toHaveLength(29)
   })
 
-  it('splits weekdays and weekends', () => {
-    expect(matchesDayFilter('2026-12-25', 'weekdays')).toBe(true)
-    expect(matchesDayFilter('2026-12-26', 'weekdays')).toBe(false)
-    expect(matchesDayFilter('2026-12-26', 'weekends')).toBe(true)
-  })
-
   it('adds up sizes and types over days', () => {
     expect(sizeCounts(days, 'visits')).toEqual({
       light: 0,
@@ -36,10 +29,10 @@ describe('flight stats', () => {
       heavy: 40,
       unknown: 20,
     })
-    expect(typeCounts(days, 'visits', 'heavy')).toEqual([
+    expect(typeCounts(days)[1]).toEqual(
       { type: 'B77W', size: 'heavy', count: 40 },
-    ])
-    expect(foldTypes(typeCounts(days, 'visits'), 1).slice(1)).toEqual([
+    )
+    expect(foldTypes(typeCounts(days), 1).slice(1)).toEqual([
       { type: 'Other', size: 'heavy', count: 40 },
       { type: 'Other', size: 'unknown', count: 20 },
     ])
@@ -47,7 +40,7 @@ describe('flight stats', () => {
 
   it('compares the daily average of airlines, not the sum', () => {
     expect(
-      airlineChanges(days, [dayFile('2026-12-17', 100)], 'visits', 5),
+      airlineChanges(days, [dayFile('2026-12-17', 100)], 5),
     ).toEqual([
       { code: 'THA', change: 50 },
       { code: 'AIQ', change: 0 },

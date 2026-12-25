@@ -68,8 +68,6 @@ export function isBadSignal(key: RecordKey, value: number): boolean {
   return value > (HIGHEST_POSSIBLE[key] ?? Infinity)
 }
 
-export type DayFilter = 'all' | 'weekdays' | 'weekends'
-
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 const DAY_MS = 86_400_000
 
@@ -126,11 +124,6 @@ export function daysOfMonth(month: string): string[] {
   return Array.from({ length }, (_, index) => addDays(`${month}-01`, index))
 }
 
-export function matchesDayFilter(day: string, filter: DayFilter): boolean {
-  if (filter === 'all') return true
-  return weekdayIndex(day) >= 5 === (filter === 'weekends')
-}
-
 export function sizeOf(wakeClass: string | null): PlaneSize {
   return SIZE_BY_WAKE_CLASS[wakeClass ?? ''] ?? 'unknown'
 }
@@ -148,20 +141,18 @@ export function sizeCounts(
 
 export type TypeCount = { type: string; size: PlaneSize; count: number }
 
-/** Aircraft types with the most visits (or planes) first. */
-export function typeCounts(
-  days: DayStats[],
-  key: CountKey,
-  size: PlaneSize | 'all' = 'all',
-): TypeCount[] {
+/** Aircraft types with the most visits first. */
+export function typeCounts(days: DayStats[]): TypeCount[] {
   const byType = new Map<string, TypeCount>()
   for (const { types } of days) {
     for (const row of types) {
-      const rowSize = sizeOf(row.wtc)
-      if (size !== 'all' && rowSize !== size) continue
       const type = row.type ?? 'Unknown'
-      const entry = byType.get(type) ?? { type, size: rowSize, count: 0 }
-      entry.count += row[key]
+      const entry = byType.get(type) ?? {
+        type,
+        size: sizeOf(row.wtc),
+        count: 0,
+      }
+      entry.count += row.visits
       byType.set(type, entry)
     }
   }
@@ -179,15 +170,14 @@ export function foldTypes(rows: TypeCount[], keep: number): TypeCount[] {
   return [...rows.slice(0, keep), ...other.values()]
 }
 
-/** Airlines with the most visits (or planes) first. */
+/** Airlines with the most visits first. */
 export function airlineCounts(
   days: DayStats[],
-  key: CountKey,
 ): { code: string; count: number }[] {
   const byCode = new Map<string, number>()
   for (const { airlines } of days) {
     for (const row of airlines) {
-      byCode.set(row.code, (byCode.get(row.code) ?? 0) + row[key])
+      byCode.set(row.code, (byCode.get(row.code) ?? 0) + row.visits)
     }
   }
   return [...byCode]
@@ -199,12 +189,11 @@ export function airlineCounts(
 export function airlineChanges(
   current: DayStats[],
   before: DayStats[],
-  key: CountKey,
   keep: number,
 ): { code: string; change: number }[] {
   if (!current.length || !before.length) return []
-  const now = new Map(airlineCounts(current, key).map((r) => [r.code, r.count]))
-  const then = new Map(airlineCounts(before, key).map((r) => [r.code, r.count]))
+  const now = new Map(airlineCounts(current).map((r) => [r.code, r.count]))
+  const then = new Map(airlineCounts(before).map((r) => [r.code, r.count]))
   return [...new Set([...now.keys(), ...then.keys()])]
     .map((code) => ({
       code,

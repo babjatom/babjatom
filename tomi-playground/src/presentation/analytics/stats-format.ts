@@ -1,12 +1,4 @@
-import type { CountKey, DayFilter, PlaneSize } from '@/domain/flight-stats'
-
-export type StatsFilters = {
-  count: CountKey
-  size: PlaneSize | 'all'
-  /** Airline code, or "all". */
-  airline: string
-  days: DayFilter
-}
+import type { PlaneSize } from '@/domain/flight-stats'
 
 const dayFormat = (options: Intl.DateTimeFormatOptions) => {
   const format = new Intl.DateTimeFormat('en-GB', { ...options, timeZone: 'UTC' })
@@ -35,11 +27,6 @@ const timeFormat = new Intl.DateTimeFormat('en-GB', {
 })
 export const bangkokTime = (seconds: number | null) =>
   seconds === null ? '' : timeFormat.format(new Date(seconds * 1000))
-
-export const COUNT_LABELS: Record<CountKey, string> = {
-  visits: 'Visits',
-  planes: 'Planes',
-}
 
 /** One hue from pale to strong, because plane sizes have an order. */
 export const SIZE_COLORS: Record<PlaneSize, string> = {

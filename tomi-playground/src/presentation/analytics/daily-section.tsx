@@ -35,14 +35,11 @@ import {
 } from '@/domain/flight-stats'
 import { ChartCard, Legend, StatTiles } from './chart-card'
 import {
-  COUNT_LABELS,
   MAIN_COLOR,
-  QUIET_COLOR,
   SIZE_COLORS,
   bangkokTime,
   hourLabel,
   number,
-  type StatsFilters,
 } from './stats-format'
 
 const RECORDS: { key: RecordKey; label: string }[] = [
@@ -174,31 +171,27 @@ function RecordList({ stats }: { stats: DayStats }) {
 export function DailyCharts({
   stats,
   before,
-  filters,
 }: {
   stats: DayStats
   before: DayStats | undefined
-  filters: StatsFilters
 }) {
-  const { count, size, airline } = filters
-  const unit = COUNT_LABELS[count]
   const { totals } = stats
 
   const hours = stats.hours.map((row) => ({
     label: hourLabel(row.hour),
-    count: row[count],
-    before: before?.hours.find((other) => other.hour === row.hour)?.[count],
+    count: row.visits,
+    before: before?.hours.find((other) => other.hour === row.hour)?.visits,
   }))
-  const types = typeCounts([stats], count, size)
+  const types = typeCounts([stats])
   const tiles = foldTypes(types, 18)
-  const sizes = sizeCounts([stats], count)
+  const sizes = sizeCounts([stats], 'visits')
   const sizeRows = PLANE_SIZES.map(({ id, label }) => ({
     id,
     label,
     count: sizes[id],
     fill: SIZE_COLORS[id],
   })).filter((row) => row.count > 0)
-  const airlines = airlineCounts([stats], count)
+  const airlines = airlineCounts([stats])
   const planesBySize = sizeCounts([stats], 'planes')
   const shares = [
     {
@@ -247,10 +240,10 @@ export function DailyCharts({
       <div className="grid min-w-0 gap-6 md:grid-cols-2">
         <ChartCard
           title="Hour by hour"
-          description={`${unit} in each hour, Bangkok time.${before ? ' The dashed line is the day before.' : ''}`}
+          description={`Visits in each hour, Bangkok time.${before ? ' The dashed line is the day before.' : ''}`}
           wide
           table={{
-            head: ['Hour', unit, 'Day before'],
+            head: ['Hour', 'Visits', 'Day before'],
             rows: hours.map((row) => [row.label, row.count, row.before ?? null]),
           }}
         >
@@ -262,7 +255,7 @@ export function DailyCharts({
               <ChartTooltip content={<ChartTooltipContent />} />
               <Area
                 dataKey="count"
-                name={unit}
+                name="Visits"
                 type="monotone"
                 stroke={MAIN_COLOR}
                 strokeWidth={2}
@@ -288,7 +281,7 @@ export function DailyCharts({
 
         <ChartCard
           title="Around the clock"
-          description={`${unit} on a 24-hour dial, with midnight at the top.`}
+          description="Visits on a 24-hour dial, with midnight at the top."
         >
           <ChartContainer config={{}} className="mx-auto aspect-square max-h-72 w-full min-w-0">
             <RadarChart data={hours} outerRadius="78%">
@@ -303,7 +296,7 @@ export function DailyCharts({
               <PolarRadiusAxis tick={false} axisLine={false} domain={[0, 'dataMax']} />
               <Radar
                 dataKey="count"
-                name={unit}
+                name="Visits"
                 stroke={MAIN_COLOR}
                 strokeWidth={2}
                 fill={MAIN_COLOR}
@@ -316,9 +309,9 @@ export function DailyCharts({
 
         <ChartCard
           title="Plane sizes"
-          description={`${unit} by weight class.`}
+          description="Visits by weight class."
           table={{
-            head: ['Size', unit],
+            head: ['Size', 'Visits'],
             rows: sizeRows.map((row) => [row.label, row.count]),
           }}
         >
@@ -336,11 +329,7 @@ export function DailyCharts({
                 isAnimationActive={false}
               >
                 {sizeRows.map((row) => (
-                  <Cell
-                    key={row.id}
-                    fill={row.fill}
-                    fillOpacity={size === 'all' || size === row.id ? 1 : 0.25}
-                  />
+                  <Cell key={row.id} fill={row.fill} />
                 ))}
               </Pie>
             </PieChart>
@@ -355,11 +344,11 @@ export function DailyCharts({
 
         <ChartCard
           title="Aircraft types"
-          description={`A bigger box means more ${unit.toLowerCase()}. The color is the plane size.`}
+          description="A bigger box means more visits. The color is the plane size."
           wide
-          empty={!tiles.length && 'No planes of this size on this day.'}
+          empty={!tiles.length && 'No aircraft types on this day.'}
           table={{
-            head: ['Type', unit],
+            head: ['Type', 'Visits'],
             rows: types.map((row) => [row.type, row.count]),
           }}
         >
@@ -383,10 +372,10 @@ export function DailyCharts({
 
         <ChartCard
           title="Top airlines"
-          description={`${unit} by airline code. The receiver keeps the ten busiest airlines of each day.`}
+          description="Visits by airline code. The receiver keeps the ten busiest airlines of each day."
           empty={!airlines.length && 'No airlines on this day.'}
           table={{
-            head: ['Airline', unit],
+            head: ['Airline', 'Visits'],
             rows: airlines.map((row) => [row.code, row.count]),
           }}
         >
@@ -402,13 +391,13 @@ export function DailyCharts({
                 interval={0}
               />
               <ChartTooltip content={<ChartTooltipContent />} />
-              <Bar dataKey="count" name={unit} radius={[0, 4, 4, 0]} isAnimationActive={false}>
-                {airlines.map((row) => (
-                  <Cell
-                    key={row.code}
-                    fill={airline === 'all' || airline === row.code ? MAIN_COLOR : QUIET_COLOR}
-                  />
-                ))}
+              <Bar
+                dataKey="count"
+                name="Visits"
+                fill={MAIN_COLOR}
+                radius={[0, 4, 4, 0]}
+                isAnimationActive={false}
+              >
                 <LabelList dataKey="count" position="right" className="fill-foreground" />
               </Bar>
             </BarChart>

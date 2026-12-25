@@ -1,4 +1,3 @@
-import { useId } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -8,107 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { PLANE_SIZES } from '@/domain/flight-stats'
 import { track } from '@/infrastructure/analytics'
-import type { StatsFilters } from './stats-format'
-
-type Option = { value: string; label: string }
-
-function FilterSelect({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string
-  value: string
-  options: Option[]
-  onChange: (value: string) => void
-}) {
-  const id = useId()
-  return (
-    <div className="flex min-w-0 flex-col gap-1">
-      <span id={id} className="text-xs text-muted-foreground">
-        {label}
-      </span>
-      <Select value={value} onValueChange={onChange}>
-        <SelectTrigger aria-labelledby={id}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {options.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
-              {option.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
-  )
-}
-
-export function StatsFilterBar({
-  filters,
-  airlines,
-  onChange,
-}: {
-  filters: StatsFilters
-  airlines: string[]
-  onChange: (filters: StatsFilters) => void
-}) {
-  const set = (filter: keyof StatsFilters) => (value: string) => {
-    track('Plane Stats Filtered', { filter, value })
-    onChange({ ...filters, [filter]: value })
-  }
-
-  return (
-    <div
-      role="group"
-      aria-label="Filters"
-      className="z-20 rounded-xl border bg-card p-4 shadow-sm lg:sticky lg:top-3"
-    >
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <FilterSelect
-          label="Count"
-          value={filters.count}
-          onChange={set('count')}
-          options={[
-            { value: 'visits', label: 'Visits' },
-            { value: 'planes', label: 'Planes' },
-          ]}
-        />
-        <FilterSelect
-          label="Days (weekly and monthly)"
-          value={filters.days}
-          onChange={set('days')}
-          options={[
-            { value: 'all', label: 'Every day' },
-            { value: 'weekdays', label: 'Weekdays' },
-            { value: 'weekends', label: 'Weekends' },
-          ]}
-        />
-        <FilterSelect
-          label="Plane size (type charts)"
-          value={filters.size}
-          onChange={set('size')}
-          options={[
-            { value: 'all', label: 'All sizes' },
-            ...PLANE_SIZES.map(({ id, label }) => ({ value: id, label })),
-          ]}
-        />
-        <FilterSelect
-          label="Airline (airline charts)"
-          value={filters.airline}
-          onChange={set('airline')}
-          options={[
-            { value: 'all', label: 'All airlines' },
-            ...airlines.map((code) => ({ value: code, label: code })),
-          ]}
-        />
-      </div>
-    </div>
-  )
-}
 
 /** Section heading with a period select and buttons for the period before and after. */
 export function PeriodHeading({

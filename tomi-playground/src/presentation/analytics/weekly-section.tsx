@@ -14,7 +14,6 @@ import {
   PLANE_SIZES,
   addDays,
   airlineChanges,
-  matchesDayFilter,
   sizeCounts,
   total,
   type DayStats,
@@ -22,70 +21,62 @@ import {
 import { ChartCard, Legend, StatTiles } from './chart-card'
 import { HourHeatmap } from './heatmaps'
 import {
-  COUNT_LABELS,
   MAIN_COLOR,
   QUIET_COLOR,
   SIZE_COLORS,
   number,
   weekdayName,
-  type StatsFilters,
 } from './stats-format'
 
 export function WeeklyCharts({
   days,
   stats,
-  filters,
 }: {
   /** Monday to Sunday. */
   days: string[]
   stats: ReadonlyMap<string, DayStats>
-  filters: StatsFilters
 }) {
-  const { count, size, airline } = filters
-  const unit = COUNT_LABELS[count]
-  const shownDays = days.filter((day) => matchesDayFilter(day, filters.days))
   const pickStats = (wanted: string[]) =>
     wanted.flatMap((day) => stats.get(day) ?? [])
-  const week = pickStats(shownDays)
-  const weekBefore = pickStats(shownDays.map((day) => addDays(day, -7)))
+  const week = pickStats(days)
+  const weekBefore = pickStats(days.map((day) => addDays(day, -7)))
 
   if (!week.length) {
     return (
       <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
-        This week has no stats for these days yet.
+        This week has no stats yet.
       </p>
     )
   }
 
-  const average = Math.round(total(week, count) / week.length)
+  const average = Math.round(total(week, 'visits') / week.length)
   const averageBefore = weekBefore.length
-    ? Math.round(total(weekBefore, count) / weekBefore.length)
+    ? Math.round(total(weekBefore, 'visits') / weekBefore.length)
     : undefined
   const busiest = week.reduce((best, day) =>
-    day.totals[count] > best.totals[count] ? day : best,
+    day.totals.visits > best.totals.visits ? day : best,
   )
 
-  const sizes = PLANE_SIZES.filter(({ id }) => size === 'all' || size === id)
-  const sizeRows = shownDays.map((day) => {
+  const sizeRows = days.map((day) => {
     const dayStats = stats.get(day)
     return {
       label: weekdayName(day),
-      ...(dayStats ? sizeCounts([dayStats], count) : {}),
+      ...(dayStats ? sizeCounts([dayStats], 'visits') : {}),
     } as { label: string } & Partial<ReturnType<typeof sizeCounts>>
   })
-  const compareRows = shownDays.map((day) => ({
+  const compareRows = days.map((day) => ({
     label: weekdayName(day),
-    now: stats.get(day)?.totals[count],
-    before: stats.get(addDays(day, -7))?.totals[count],
+    now: stats.get(day)?.totals.visits,
+    before: stats.get(addDays(day, -7))?.totals.visits,
   }))
-  const changes = airlineChanges(week, weekBefore, count, 12)
+  const changes = airlineChanges(week, weekBefore, 12)
 
   return (
     <>
       <StatTiles
         tiles={[
           {
-            label: `${unit} a day`,
+            label: 'Visits a day',
             value: number(average),
             note:
               averageBefore === undefined
@@ -95,7 +86,7 @@ export function WeeklyCharts({
           {
             label: 'Busiest day',
             value: weekdayName(busiest.day),
-            note: `${number(busiest.totals[count])} ${count}`,
+            note: `${number(busiest.totals.visits)} visits`,
           },
           {
             label: 'New planes',
@@ -104,34 +95,34 @@ export function WeeklyCharts({
           },
           {
             label: 'Days with stats',
-            value: `${week.length} of ${shownDays.length}`,
+            value: `${week.length} of ${days.length}`,
           },
         ]}
       />
       <div className="grid min-w-0 gap-6 md:grid-cols-2">
         <ChartCard
           title="When it is busy"
-          description={`${unit} for each day and hour. A stronger color means more traffic.`}
+          description="Visits for each day and hour. A stronger color means more traffic."
           wide
           table={{
-            head: ['Day and hour', unit],
+            head: ['Day and hour', 'Visits'],
             rows: week.flatMap((day) =>
               day.hours.map((row) => [
                 `${weekdayName(day.day)} ${String(row.hour).padStart(2, '0')}:00`,
-                row[count],
+                row.visits,
               ]),
             ),
           }}
         >
-          <HourHeatmap days={shownDays} stats={stats} count={count} />
+          <HourHeatmap days={days} stats={stats} />
         </ChartCard>
 
         <ChartCard
           title="Plane sizes by day"
-          description={`${unit} by weight class, stacked for each day.`}
+          description="Visits by weight class, stacked for each day."
           table={{
-            head: ['Day', ...sizes.map(({ label }) => label)],
-            rows: sizeRows.map((row) => [row.label, ...sizes.map(({ id }) => row[id] ?? null)]),
+            head: ['Day', ...PLANE_SIZES.map(({ label }) => label)],
+            rows: sizeRows.map((row) => [row.label, ...PLANE_SIZES.map(({ id }) => row[id] ?? null)]),
           }}
         >
           <ChartContainer config={{}} className="aspect-auto h-64 w-full min-w-0">
@@ -140,7 +131,7 @@ export function WeeklyCharts({
               <XAxis dataKey="label" tickLine={false} axisLine={false} />
               <YAxis tickLine={false} axisLine={false} width={40} />
               <ChartTooltip content={<ChartTooltipContent />} />
-              {sizes.map(({ id, label }) => (
+              {PLANE_SIZES.map(({ id, label }) => (
                 <Bar
                   key={id}
                   dataKey={id}
@@ -156,13 +147,13 @@ export function WeeklyCharts({
             </BarChart>
           </ChartContainer>
           <Legend
-            items={sizes.map(({ id, label }) => ({ label, color: SIZE_COLORS[id] }))}
+            items={PLANE_SIZES.map(({ id, label }) => ({ label, color: SIZE_COLORS[id] }))}
           />
         </ChartCard>
 
         <ChartCard
           title="Against the week before"
-          description={`${unit} on each day of the week.`}
+          description="Visits on each day of the week."
           table={{
             head: ['Day', 'This week', 'Week before'],
             rows: compareRows.map((row) => [row.label, row.now ?? null, row.before ?? null]),
@@ -208,11 +199,11 @@ export function WeeklyCharts({
 
         <ChartCard
           title="Airlines up and down"
-          description={`Change in ${count} a day from the week before. The numbers only use the ten busiest airlines of each day.`}
+          description="Change in visits a day from the week before. The numbers only use the ten busiest airlines of each day."
           wide
           empty={!changes.length && 'There is no week before to compare with.'}
           table={{
-            head: ['Airline', `Change in ${count} a day`],
+            head: ['Airline', 'Change in visits a day'],
             rows: changes.map((row) => [row.code, row.change]),
           }}
         >
@@ -233,7 +224,7 @@ export function WeeklyCharts({
               <ReferenceLine y={0} stroke="hsl(var(--muted-foreground))" />
               <Bar
                 dataKey="change"
-                name={`Change in ${count} a day`}
+                name="Change in visits a day"
                 maxBarSize={36}
                 isAnimationActive={false}
               >
@@ -241,7 +232,6 @@ export function WeeklyCharts({
                   <Cell
                     key={row.code}
                     fill={row.change >= 0 ? MAIN_COLOR : QUIET_COLOR}
-                    fillOpacity={airline === 'all' || airline === row.code ? 1 : 0.3}
                   />
                 ))}
               </Bar>
