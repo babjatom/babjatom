@@ -1,8 +1,10 @@
-import androids from '@/assets/mascots/androids.webp'
-import dockerWhale from '@/assets/mascots/docker-whale.webp'
-import firefox from '@/assets/mascots/firefox.webp'
-import tux from '@/assets/mascots/tux.webp'
-import wilber from '@/assets/mascots/wilber.webp'
+import {
+  type AgentLogo,
+  claudeLogo,
+  deepseekLogo,
+  openaiLogo,
+  opencodeLogo,
+} from './agent-logos'
 
 export type AgentId = 'cto' | 'designer' | 'swe' | 'qa' | 'juniors'
 
@@ -11,8 +13,8 @@ export type Agent = {
   role: string
   /** Takes a whole row on wide screens. */
   fullRow?: boolean
-  /** A mascot from the tech world. Credits: NOTICE.md. */
-  mascot: { src: string; alt: string }
+  /** The model first, then the tool it runs in, if the card names one. */
+  logos: AgentLogo[]
   model: string
   maker: string
   tasks: string[]
@@ -28,7 +30,7 @@ export const agents: Agent[] = [
     id: 'cto',
     role: 'CTO',
     fullRow: true,
-    mascot: { src: tux, alt: 'Tux, the Linux penguin' },
+    logos: [claudeLogo],
     model: 'Claude Fable 5.2',
     maker: 'Anthropic',
     tasks: ['Architecture', 'Technical plans', 'Hard decisions'],
@@ -42,7 +44,7 @@ export const agents: Agent[] = [
   {
     id: 'designer',
     role: 'Graphic designer',
-    mascot: { src: wilber, alt: 'Wilber, the GIMP mascot, with a paintbrush' },
+    logos: [openaiLogo],
     model: 'GPT Image 2.6 Sunburst',
     maker: 'OpenAI',
     tasks: ['Illustrations', 'Logos and icons', 'Image edits'],
@@ -56,7 +58,7 @@ export const agents: Agent[] = [
   {
     id: 'swe',
     role: 'Software engineer',
-    mascot: { src: dockerWhale, alt: 'The Docker whale with containers on its back' },
+    logos: [claudeLogo],
     model: 'Claude Opus 5.6',
     maker: 'Anthropic',
     tasks: ['Features', 'Bug fixes', 'Refactoring'],
@@ -70,7 +72,7 @@ export const agents: Agent[] = [
   {
     id: 'qa',
     role: 'QA engineer',
-    mascot: { src: firefox, alt: 'The Firefox fox around a globe' },
+    logos: [openaiLogo],
     model: 'GPT-6.3 Astra',
     maker: 'OpenAI',
     tasks: ['Code review', 'Test plans', 'Clicking through the app'],
@@ -85,7 +87,7 @@ export const agents: Agent[] = [
     id: 'juniors',
     role: 'Junior developers',
     fullRow: true,
-    mascot: { src: androids, alt: 'Three green Android robots' },
+    logos: [deepseekLogo, opencodeLogo],
     model: 'DeepSeek V4.1 Flash',
     maker: 'DeepSeek, running in OpenCode',
     tasks: ['Small tickets', 'Tests', 'Docs'],

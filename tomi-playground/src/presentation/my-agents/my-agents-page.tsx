@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils'
 import { Reveal } from '@/presentation/shared/reveal'
 import { type Agent, agents, MODELS_CHECKED } from './agents'
 
-/** Full-row cards have the mascot on the side. On wide screens the others stand three in a row. */
+/** Full-row cards have the logo on the side. On wide screens the others stand three in a row. */
 function AgentCard({ agent }: { agent: Agent }) {
   const headingId = `agent-${agent.id}`
   return (
@@ -17,19 +17,27 @@ function AgentCard({ agent }: { agent: Agent }) {
     >
       <div
         className={cn(
-          'flex shrink-0 items-center justify-center bg-primary/10 p-6',
+          'flex shrink-0 items-center justify-center gap-8 bg-primary/10 px-6 py-10',
           'md:w-72',
           !agent.fullRow && 'xl:w-auto',
         )}
       >
-        <img
-          src={agent.mascot.src}
-          alt={agent.mascot.alt}
-          className={cn(
-            'h-40 w-48 object-contain md:h-48 md:w-56',
-            !agent.fullRow && 'xl:h-40 xl:w-48',
-          )}
-        />
+        {agent.logos.map((logo) => (
+          <svg
+            key={logo.name}
+            role="img"
+            aria-label={`${logo.name} logo`}
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            fillRule="evenodd"
+            style={{ color: logo.color }}
+            className={agent.logos.length > 1 ? 'h-20 w-20' : 'h-28 w-28'}
+          >
+            {logo.paths.map((path) => (
+              <path key={path} d={path} />
+            ))}
+          </svg>
+        ))}
       </div>
       <div className="flex flex-1 flex-col p-6">
         <h2 id={headingId} className="font-display text-2xl font-semibold">
@@ -87,22 +95,6 @@ export function MyAgentsPage() {
           </li>
         ))}
       </ul>
-
-      {/* Google asks for this line wherever the robot is shown. */}
-      <p className="text-xs text-foreground/80">
-        The Android robot is reproduced or modified from work created and shared
-        by Google and used according to terms described in the{' '}
-        <a
-          href="https://creativecommons.org/licenses/by/3.0/"
-          target="_blank"
-          rel="noreferrer"
-          title="Opens in a new tab"
-          className="underline underline-offset-4"
-        >
-          Creative Commons
-        </a>{' '}
-        3.0 Attribution License.
-      </p>
     </div>
   )
 }

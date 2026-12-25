@@ -12,7 +12,7 @@ Feature: My agents
   Scenario: Each card introduces one agent
     Given I am on the My agents page
     Then each card should show the role, the AI model, and the company that makes it
-    And the CTO should be the Linux penguin, the graphic designer the GIMP mascot, the software engineer the Docker whale, the QA engineer the Firefox fox, and the junior developers Android robots
+    And each card should show the logo of the AI model or its company
     And each card should say what the agent does and why the model fits
-    And the junior developers card should name the coding tool that the model runs in
+    And the junior developers card should name the coding tool that the model runs in and show its logo
     And each card should link to the source of the reason in a new tab

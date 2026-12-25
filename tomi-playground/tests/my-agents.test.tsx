@@ -31,15 +31,17 @@ describe('My agents page', () => {
   })
 
   it.each([
-    ['CTO', 'Claude Fable 5.2', 'by Anthropic', /linux penguin/i],
-    ['Graphic designer', 'GPT Image 2.6 Sunburst', 'by OpenAI', /gimp/i],
-    ['Software engineer', 'Claude Opus 5.6', 'by Anthropic', /docker whale/i],
-    ['QA engineer', 'GPT-6.3 Astra', 'by OpenAI', /firefox/i],
-    ['Junior developers', 'DeepSeek V4.1 Flash', 'by DeepSeek, running in OpenCode', /android robots/i],
-  ])('introduces the %s', (role, model, maker, mascot) => {
+    ['CTO', 'Claude Fable 5.2', 'by Anthropic', ['Claude logo']],
+    ['Graphic designer', 'GPT Image 2.6 Sunburst', 'by OpenAI', ['OpenAI logo']],
+    ['Software engineer', 'Claude Opus 5.6', 'by Anthropic', ['Claude logo']],
+    ['QA engineer', 'GPT-6.3 Astra', 'by OpenAI', ['OpenAI logo']],
+    ['Junior developers', 'DeepSeek V4.1 Flash', 'by DeepSeek, running in OpenCode', ['DeepSeek logo', 'OpenCode logo']],
+  ])('introduces the %s', (role, model, maker, logos) => {
     renderApp('/my-agents')
     const card = screen.getByRole('article', { name: role })
-    expect(within(card).getByRole('img', { name: mascot })).toBeInTheDocument()
+    expect(
+      within(card).getAllByRole('img').map((logo) => logo.getAttribute('aria-label')),
+    ).toEqual(logos)
     expect(within(card).getByText(model)).toBeInTheDocument()
     expect(within(card).getByText(maker)).toBeInTheDocument()
     expect(
