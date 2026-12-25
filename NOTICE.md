@@ -60,6 +60,24 @@ illustrate past work and are **not** licensed for reuse:
   [photo 11216260](https://www.pexels.com/photo/11216260/) by Keifer Costa,
   [Pexels License](https://www.pexels.com/license/).
 
+### Mascots
+
+`tomi-playground/src/assets/mascots/` holds one picture per card on the My agents
+page, exported from the [Devicon](https://github.com/devicons/devicon) drawings
+(MIT, © 2015 konpa). The characters and marks belong to their owners, who do not
+endorse this site, and they are **not** covered by this repository's license:
+
+- `tux.webp` — Tux, the Linux penguin, by Larry Ewing (lewing@isc.tamu.edu) and
+  The GIMP.
+- `wilber.webp` — Wilber, the mascot of [GIMP](https://www.gimp.org/), created
+  by Tuomas Kuosmanen.
+- `docker-whale.webp` — trademark of Docker, Inc.
+- `firefox.webp` — trademark of the Mozilla Foundation.
+- `androids.webp` — the Android robot is reproduced or modified from work created
+  and shared by Google and used according to terms described in the
+  [Creative Commons](https://creativecommons.org/licenses/by/3.0/) 3.0
+  Attribution License.
+
 ### Game screenshots
 
 `tomi-playground/src/assets/dos-games/` holds one screenshot of each hosted DOS

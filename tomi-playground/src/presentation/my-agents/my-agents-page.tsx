@@ -1,11 +1,10 @@
 import { ExternalLink } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Reveal } from '@/presentation/shared/reveal'
-import { AgentPortrait } from './agent-portrait'
 import { type Agent, agents, MODELS_CHECKED } from './agents'
 
-/** Full-row cards have the portrait on the side. On wide screens only the lead has a full row. */
-function AgentCard({ agent, lead }: { agent: Agent; lead: boolean }) {
+/** Full-row cards have the mascot on the side. On wide screens the others stand three in a row. */
+function AgentCard({ agent }: { agent: Agent }) {
   const headingId = `agent-${agent.id}`
   return (
     <article
@@ -13,19 +12,24 @@ function AgentCard({ agent, lead }: { agent: Agent; lead: boolean }) {
       className={cn(
         'resume-card flex h-full flex-col overflow-hidden rounded-(--resume-card-radius)',
         'md:flex-row',
-        !lead && 'xl:flex-col',
+        !agent.fullRow && 'xl:flex-col',
       )}
     >
       <div
         className={cn(
-          'flex shrink-0 items-end justify-center bg-primary/10 pt-6',
+          'flex shrink-0 items-center justify-center bg-primary/10 p-6',
           'md:w-72',
-          !lead && 'xl:w-auto',
+          !agent.fullRow && 'xl:w-auto',
         )}
       >
-        <div className={cn('h-40 w-40 md:h-56 md:w-56', !lead && 'xl:h-40 xl:w-40')}>
-          <AgentPortrait id={agent.id} />
-        </div>
+        <img
+          src={agent.mascot.src}
+          alt={agent.mascot.alt}
+          className={cn(
+            'h-40 w-48 object-contain md:h-48 md:w-56',
+            !agent.fullRow && 'xl:h-40 xl:w-48',
+          )}
+        />
       </div>
       <div className="flex flex-1 flex-col p-6">
         <h2 id={headingId} className="font-display text-2xl font-semibold">
@@ -75,14 +79,30 @@ export function MyAgentsPage() {
       </header>
 
       <ul aria-label="Agents" className="grid gap-6 xl:grid-cols-3">
-        {agents.map((agent, index) => (
-          <li key={agent.id} className={cn('min-w-0', index === 0 && 'xl:col-span-3')}>
+        {agents.map((agent) => (
+          <li key={agent.id} className={cn('min-w-0', agent.fullRow && 'xl:col-span-3')}>
             <Reveal className="h-full">
-              <AgentCard agent={agent} lead={index === 0} />
+              <AgentCard agent={agent} />
             </Reveal>
           </li>
         ))}
       </ul>
+
+      {/* Google asks for this line wherever the robot is shown. */}
+      <p className="text-xs text-foreground/80">
+        The Android robot is reproduced or modified from work created and shared
+        by Google and used according to terms described in the{' '}
+        <a
+          href="https://creativecommons.org/licenses/by/3.0/"
+          target="_blank"
+          rel="noreferrer"
+          title="Opens in a new tab"
+          className="underline underline-offset-4"
+        >
+          Creative Commons
+        </a>{' '}
+        3.0 Attribution License.
+      </p>
     </div>
   )
 }

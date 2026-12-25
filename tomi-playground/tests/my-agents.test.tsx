@@ -26,19 +26,20 @@ describe('My agents page', () => {
     ).toBeInTheDocument()
     expect(
       screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent),
-    ).toEqual(['CTO', 'Graphic designer', 'Software engineer', 'QA engineer'])
+    ).toEqual(['CTO', 'Graphic designer', 'Software engineer', 'QA engineer', 'Junior developers'])
     expect(screen.getByText(/last checked in \w+ \d{4}/i)).toBeInTheDocument()
   })
 
   it.each([
-    ['CTO', 'Claude Fable 5.2', 'by Anthropic'],
-    ['Graphic designer', 'GPT Image 2.6 Sunburst', 'by OpenAI'],
-    ['Software engineer', 'Claude Opus 5.6', 'by Anthropic'],
-    ['QA engineer', 'GPT-6.3 Astra', 'by OpenAI'],
-  ])('introduces the %s', (role, model, maker) => {
+    ['CTO', 'Claude Fable 5.2', 'by Anthropic', /linux penguin/i],
+    ['Graphic designer', 'GPT Image 2.6 Sunburst', 'by OpenAI', /gimp/i],
+    ['Software engineer', 'Claude Opus 5.6', 'by Anthropic', /docker whale/i],
+    ['QA engineer', 'GPT-6.3 Astra', 'by OpenAI', /firefox/i],
+    ['Junior developers', 'DeepSeek V4.1 Flash', 'by DeepSeek, running in OpenCode', /android robots/i],
+  ])('introduces the %s', (role, model, maker, mascot) => {
     renderApp('/my-agents')
     const card = screen.getByRole('article', { name: role })
-    expect(card.querySelector('svg')).toBeInTheDocument()
+    expect(within(card).getByRole('img', { name: mascot })).toBeInTheDocument()
     expect(within(card).getByText(model)).toBeInTheDocument()
     expect(within(card).getByText(maker)).toBeInTheDocument()
     expect(

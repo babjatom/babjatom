@@ -1,8 +1,18 @@
-export type AgentId = 'cto' | 'designer' | 'swe' | 'qa'
+import androids from '@/assets/mascots/androids.webp'
+import dockerWhale from '@/assets/mascots/docker-whale.webp'
+import firefox from '@/assets/mascots/firefox.webp'
+import tux from '@/assets/mascots/tux.webp'
+import wilber from '@/assets/mascots/wilber.webp'
+
+export type AgentId = 'cto' | 'designer' | 'swe' | 'qa' | 'juniors'
 
 export type Agent = {
   id: AgentId
   role: string
+  /** Takes a whole row on wide screens. */
+  fullRow?: boolean
+  /** A mascot from the tech world. Credits: NOTICE.md. */
+  mascot: { src: string; alt: string }
   model: string
   maker: string
   tasks: string[]
@@ -17,6 +27,8 @@ export const agents: Agent[] = [
   {
     id: 'cto',
     role: 'CTO',
+    fullRow: true,
+    mascot: { src: tux, alt: 'Tux, the Linux penguin' },
     model: 'Claude Fable 5.2',
     maker: 'Anthropic',
     tasks: ['Architecture', 'Technical plans', 'Hard decisions'],
@@ -30,6 +42,7 @@ export const agents: Agent[] = [
   {
     id: 'designer',
     role: 'Graphic designer',
+    mascot: { src: wilber, alt: 'Wilber, the GIMP mascot, with a paintbrush' },
     model: 'GPT Image 2.6 Sunburst',
     maker: 'OpenAI',
     tasks: ['Illustrations', 'Logos and icons', 'Image edits'],
@@ -43,6 +56,7 @@ export const agents: Agent[] = [
   {
     id: 'swe',
     role: 'Software engineer',
+    mascot: { src: dockerWhale, alt: 'The Docker whale with containers on its back' },
     model: 'Claude Opus 5.6',
     maker: 'Anthropic',
     tasks: ['Features', 'Bug fixes', 'Refactoring'],
@@ -56,6 +70,7 @@ export const agents: Agent[] = [
   {
     id: 'qa',
     role: 'QA engineer',
+    mascot: { src: firefox, alt: 'The Firefox fox around a globe' },
     model: 'GPT-6.3 Astra',
     maker: 'OpenAI',
     tasks: ['Code review', 'Test plans', 'Clicking through the app'],
@@ -64,6 +79,21 @@ export const agents: Agent[] = [
     source: {
       label: 'Macroscope',
       href: 'https://macroscope.com/content/ai-code-review-benchmark-best-models',
+    },
+  },
+  {
+    id: 'juniors',
+    role: 'Junior developers',
+    fullRow: true,
+    mascot: { src: androids, alt: 'Three green Android robots' },
+    model: 'DeepSeek V4.1 Flash',
+    maker: 'DeepSeek, running in OpenCode',
+    tasks: ['Small tickets', 'Tests', 'Docs'],
+    reason:
+      'Juniors get many small tasks, so price matters most. It scores a bit lower than Kimi K3.1 Pro on Terminal-Bench 4.1 (61.1% against 68.2%, reported by DeepSeek), but its output costs about 8 times less. OpenCode can ask before it runs a command, which is good for juniors.',
+    source: {
+      label: 'Apiyi',
+      href: 'https://help.apiyi.com/en/deepseek-v4-1-flash-1214-vs-kimi-k3-1-pro-en.html',
     },
   },
 ]
