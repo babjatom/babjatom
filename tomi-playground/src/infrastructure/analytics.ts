@@ -20,6 +20,10 @@ export type AnalyticsEventMap = {
     theme_id: string
     source: 'preset' | 'random'
   }
+  'Design Style Selected': {
+    style_id: string
+    source: 'playground' | 'resume_menu'
+  }
   'Font Selected': {
     font_id: string
   }

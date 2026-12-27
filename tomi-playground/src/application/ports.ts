@@ -11,6 +11,11 @@ export type FontPersistence = {
   saveFontId: (id: string) => void
 }
 
+export type DesignStylePersistence = {
+  loadDesignStyleId: () => string | null
+  saveDesignStyleId: (id: string) => void
+}
+
 export type MazePersistence = {
   loadBackground: () => string | null
   saveBackground: (id: string) => void

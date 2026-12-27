@@ -104,6 +104,23 @@ describe('Resume home page', () => {
     expect(document.documentElement.dataset.theme).toMatch(/^random-/)
   })
 
+  it('switches the design style from the header and keeps it with the dice', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    expect(document.documentElement.dataset.style).toBe('original')
+
+    await user.click(screen.getByRole('button', { name: 'Design style' }))
+    expect(
+      screen.getAllByRole('menuitemradio').map((item) => item.textContent),
+    ).toEqual(['Original', 'Glass', 'Material', 'Neobrutalism', 'Soft UI'])
+    await user.click(screen.getByRole('menuitemradio', { name: 'Glass' }))
+    expect(document.documentElement.dataset.style).toBe('glass')
+
+    await user.click(screen.getByRole('button', { name: 'Random theme' }))
+    expect(document.documentElement.dataset.theme).toMatch(/^random-/)
+    expect(document.documentElement.dataset.style).toBe('glass')
+  })
+
   it('opens and closes the contact panel', async () => {
     const user = userEvent.setup()
     renderApp()

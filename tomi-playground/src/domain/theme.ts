@@ -47,6 +47,11 @@ export const THEME_TOKEN_KEYS = [
   'radius',
 ] as const satisfies ReadonlyArray<keyof ThemeTokens>
 
+/** True when the theme has a dark background. Tokens are `H S% L%`. */
+export function isDarkTheme(tokens: ThemeTokens): boolean {
+  return Number.parseFloat(tokens.background.split(' ')[2] ?? '0') < 50
+}
+
 export function createTheme(
   id: string,
   name: string,

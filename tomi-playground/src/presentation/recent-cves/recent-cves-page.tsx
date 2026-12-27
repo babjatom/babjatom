@@ -184,6 +184,7 @@ function TechnologyChips({
         key={label}
         type="button"
         aria-pressed={isSelected}
+        data-surface="chip"
         className={cn(
           'shrink-0 cursor-pointer rounded-full border px-3 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           isSelected

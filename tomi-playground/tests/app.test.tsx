@@ -310,6 +310,28 @@ describe('babjatom shell navigation', () => {
     expect(screen.getByLabelText('Question')).toBeInTheDocument()
   })
 
+  it('switches design styles from Theme Playground and remembers them', async () => {
+    const user = userEvent.setup()
+    const { unmount } = renderApp('/theme-playground')
+    const themeId = document.documentElement.dataset.theme
+
+    const styles = within(screen.getByRole('group', { name: 'Design styles' }))
+    const material = styles.getByRole('button', { name: /material/i })
+    await user.click(material)
+    expect(material).toHaveAttribute('aria-pressed', 'true')
+    expect(document.documentElement.dataset.style).toBe('material')
+    expect(document.documentElement.dataset.theme).toBe(themeId)
+    expect(track).toHaveBeenCalledWith('Design Style Selected', {
+      style_id: 'material',
+      source: 'playground',
+    })
+
+    unmount()
+    delete document.documentElement.dataset.style
+    renderApp('/theme-playground')
+    expect(document.documentElement.dataset.style).toBe('material')
+  })
+
   it('switches themes from Theme Playground', async () => {
     const user = userEvent.setup()
     renderApp('/ask-tomi')

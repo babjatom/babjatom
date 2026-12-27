@@ -56,6 +56,7 @@ export function ContactPill() {
       <button
         ref={triggerRef}
         type="button"
+        data-surface="pill"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((current) => !current)}
@@ -68,6 +69,7 @@ export function ContactPill() {
       <div
         id={panelId}
         role="region"
+        data-surface="panel"
         aria-label="Contact Tomi"
         hidden={!open}
         className={cn(
@@ -99,6 +101,7 @@ export function ContactPill() {
         </div>
         <form
           onSubmit={handleSubmit}
+          data-surface="field"
           className="mt-2 flex h-12 items-center rounded-(--resume-control-radius) border border-input bg-background pl-4 pr-1.5 focus-within:ring-2 focus-within:ring-ring"
         >
           <input

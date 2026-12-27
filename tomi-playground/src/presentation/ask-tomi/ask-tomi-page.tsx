@@ -317,6 +317,7 @@ export function AskTomiPage() {
         }}
       />
       <header
+        data-surface="card"
         className={cn(
           'animate-rise relative shrink-0 rounded-2xl border border-border/70',
           hasMessages && 'border-border/40',
@@ -680,6 +681,7 @@ export function AskTomiPage() {
         </section>
 
         <form
+          data-surface="card"
           className={cn(
             'animate-rise-delay mx-auto w-full max-w-3xl shrink-0',
             hasMessages
@@ -750,6 +752,7 @@ function LabelledComposer({
         Question
       </label>
       <textarea
+        data-surface="field"
         ref={inputRef}
         id="ask-tomi-question"
         name="question"

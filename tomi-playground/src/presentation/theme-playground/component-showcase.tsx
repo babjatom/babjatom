@@ -30,6 +30,7 @@ import { track } from '@/infrastructure/analytics'
 import { useFont } from '@/presentation/font/font-provider'
 import { Reveal } from '@/presentation/shared/reveal'
 import { VisitsDataTable } from '@/presentation/shared/visits-data-table'
+import { DesignStyleControls } from '@/presentation/theme-playground/design-style-controls'
 import { ThemeFontControls } from '@/presentation/theme-playground/theme-font-controls'
 import { useTheme } from '@/presentation/theme/theme-provider'
 
@@ -40,7 +41,7 @@ export function ComponentShowcase() {
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8">
-      <header className="animate-rise relative overflow-hidden rounded-2xl border border-border/70">
+      <header data-surface="card" className="animate-rise relative overflow-hidden rounded-2xl border border-border/70">
         <div className="theme-mesh absolute inset-0 opacity-80" />
         <div className="relative px-6 py-10 sm:px-10">
           <p className="text-sm font-medium uppercase tracking-[0.18em] text-foreground/70">
@@ -56,6 +57,8 @@ export function ComponentShowcase() {
           </p>
         </div>
       </header>
+
+      <DesignStyleControls />
 
       <ThemeFontControls />
 
@@ -258,6 +261,7 @@ export function ComponentShowcase() {
 
       <Reveal
         as="section"
+        data-surface="card"
         className="rounded-2xl border border-dashed border-border/80 bg-card/50 p-6"
         delayMs={60}
       >
