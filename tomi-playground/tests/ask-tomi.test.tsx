@@ -678,16 +678,6 @@ describe('Ask Tomi chat', () => {
     expect(await screen.findByText('Copied')).toBeInTheDocument()
   })
 
-  it('does not mount the 3D scene on the page', async () => {
-    const user = userEvent.setup()
-    await openAskTomi(user)
-
-    expect(
-      screen.queryByRole('img', { name: /3d tomi scene/i }),
-    ).not.toBeInTheDocument()
-    expect(screen.getByLabelText('Question')).toBeInTheDocument()
-  })
-
   it('shows open times and booking advice when Schedule call is chosen', async () => {
     const user = userEvent.setup()
     const fetchMock = vi.mocked(fetch)

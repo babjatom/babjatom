@@ -73,8 +73,8 @@ Run these commands:
 ```bash
 pnpm install
 pnpm dev
-pnpm test
-pnpm build
+pnpm check   # lint, test and build
+pnpm cv      # print cv/cv.html to public/tomi-babjak-cv.pdf
 ```
 
 Run tests in watch mode:
