@@ -1,5 +1,5 @@
 Feature: Design styles
-  Visitors can change what the site is made of: Original, Glass, Material, Neobrutalism, or Soft UI.
+  Visitors can change what the site is made of: Original, Glass, Material, or Soft UI.
   A design style works with every color theme and font. The choice is remembered in this browser.
 
   Scenario: Original style when nothing is remembered
@@ -10,7 +10,7 @@ Feature: Design styles
   Scenario: Visitor changes the design style on the home page
     Given I am on the home page
     When I open "Design style" in the header
-    Then I should see Original, Glass, Material, Neobrutalism, and Soft UI
+    Then I should see Original, Glass, Material, and Soft UI
     When I choose Glass
     Then the page should use the Glass style
 

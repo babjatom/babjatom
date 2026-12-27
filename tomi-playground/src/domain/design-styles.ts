@@ -28,11 +28,6 @@ export const designStyles: DesignStyle[] = [
     description: 'Tinted surfaces, pill buttons, soft elevation',
   },
   {
-    id: 'neobrutalism',
-    name: 'Neobrutalism',
-    description: 'Thick outlines and hard offset shadows',
-  },
-  {
     id: 'soft',
     name: 'Soft UI',
     description: 'Shapes pressed out of the page itself',

@@ -28,7 +28,7 @@ That link shows an off-site icon.
 The Resume shows the menu behind a hamburger button, next to a dice that picks a random theme. Every other page shows the menu in the sidebar.
 Theme and font controls are on Theme Playground.
 Those controls include a random theme.
-Design styles (Original, Glass, Material, Neobrutalism, Soft UI) are on Theme Playground and in the Resume header.
+Design styles (Original, Glass, Material, Soft UI) are on Theme Playground and in the Resume header.
 A Privacy link sits under the sidebar footer.
 
 ## Features

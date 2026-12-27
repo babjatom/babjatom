@@ -112,7 +112,7 @@ describe('Resume home page', () => {
     await user.click(screen.getByRole('button', { name: 'Design style' }))
     expect(
       screen.getAllByRole('menuitemradio').map((item) => item.textContent),
-    ).toEqual(['Original', 'Glass', 'Material', 'Neobrutalism', 'Soft UI'])
+    ).toEqual(['Original', 'Glass', 'Material', 'Soft UI'])
     await user.click(screen.getByRole('menuitemradio', { name: 'Glass' }))
     expect(document.documentElement.dataset.style).toBe('glass')
 
