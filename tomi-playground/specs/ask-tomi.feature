@@ -18,7 +18,6 @@ Feature: Ask Tomi
     And I should see a distinctive Schedule call chip with a calendar icon
     And the Ask button should be disabled
     And I should not see a coming-soon placeholder
-    And I should not see the 3D scene
 
   Scenario: Empty chat shows only Download CV and Schedule call on a phone
     Given I am on a mobile viewport

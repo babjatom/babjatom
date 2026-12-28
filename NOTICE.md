@@ -19,7 +19,6 @@ reuse, redistribution, or modification. They are published here only so the site
 can serve them:
 
 - `tomi-playground/public/tomi-babjak-cv.pdf` — curriculum vitae.
-- `tomi-playground/public/models/tomi.glb` — a 3D likeness model of the owner.
 - Profile prose — the root [`README.md`](README.md) and the biographical / "Ask
   Tomi" copy shown in the app.
 
@@ -85,7 +84,6 @@ corresponding `node_modules/*/LICENSE` files). Notable ones:
 - shadcn/ui component patterns, Radix UI, Recharts, React, React Router,
   `class-variance-authority`, `tailwind-merge`, `clsx` — MIT.
 - `lucide-react` — ISC.
-- `three` / `@react-three/*` — MIT.
 
 ### js-dos (DOS emulator)
 
