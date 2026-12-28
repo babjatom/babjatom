@@ -6,7 +6,7 @@ Feature: Privacy
     When I open Privacy from the sidebar
     Then I should see the Privacy heading
     And I should see that the site does not use advertising cookies
-    And I should see that Mixpanel tracks anonymous product interactions
+    And I should see that Mixpanel tracks anonymous product interactions, and which ones
     And I should see that the playground is hosted on GitHub Pages
     And I should see that theme, font, and background preferences stay in the browser
     And I should see the Ask Tomi worker host
@@ -22,3 +22,12 @@ Feature: Privacy
     When I open Privacy from the composer disclosure
     Then I should see the Privacy heading
     And that visit should be recorded as coming from the Ask Tomi composer
+
+  Scenario: Visitor turns off analytics
+    Given I am on the Privacy page
+    Then "Record my visits" should be on
+    When I turn off "Record my visits"
+    Then this browser should send no analytics events
+    And "Record my visits" should still be off when I come back
+    When I turn it on again
+    Then this browser should send analytics events again

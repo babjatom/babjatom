@@ -20,6 +20,7 @@ describe('analytics', () => {
     vi.resetModules()
     initMock.mockClear()
     trackMock.mockClear()
+    window.localStorage.clear()
     vi.stubEnv('VITE_MIXPANEL_TOKEN', '')
   })
 
@@ -51,6 +52,36 @@ describe('analytics', () => {
     })
     expect(trackMock).toHaveBeenCalledWith('Page Viewed', {
       path: '/ask-tomi',
+    })
+  })
+
+  it('sends nothing while the visitor has analytics off', async () => {
+    vi.stubEnv('VITE_MIXPANEL_TOKEN', 'test-token')
+    const { initMixpanel, isTrackingOff, setTrackingOff, track } = await import(
+      '@/infrastructure/analytics'
+    )
+    initMixpanel()
+    expect(isTrackingOff()).toBe(false)
+
+    setTrackingOff(true)
+    expect(isTrackingOff()).toBe(true)
+    track('Page Viewed', { path: '/' })
+    expect(trackMock).not.toHaveBeenCalled()
+
+    setTrackingOff(false)
+    track('Page Viewed', { path: '/' })
+    expect(trackMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('sends at once when the visitor leaves the page', async () => {
+    vi.stubEnv('VITE_MIXPANEL_TOKEN', 'test-token')
+    const { initMixpanel, track } = await import('@/infrastructure/analytics')
+    initMixpanel()
+    const exit = { game_id: 'doom', session_ms: 5 }
+    track('Dos Game Exited', exit, { leavingPage: true })
+    expect(trackMock).toHaveBeenCalledWith('Dos Game Exited', exit, {
+      transport: 'sendBeacon',
+      send_immediately: true,
     })
   })
 })

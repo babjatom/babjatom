@@ -167,12 +167,36 @@ describe('Dos games page', () => {
         game_id: 'wolf3d',
         session_ms: expect.any(Number),
       }),
+      { leavingPage: false },
     )
     expect(screen.queryByTestId('dos-game-player')).not.toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: 'Play Wolfenstein 3D' }),
     ).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Dos games' })).toBeInTheDocument()
+  })
+
+  it.each([
+    ['opens another page', false],
+    ['closes the tab', true],
+  ])('records the end of a game once when the visitor %s', async (_, leavingPage) => {
+    const user = userEvent.setup()
+    const { unmount } = renderApp('/dos-games')
+    await user.click(screen.getByRole('button', { name: 'Play Doom' }))
+
+    if (leavingPage) window.dispatchEvent(new Event('pagehide'))
+    else await user.click(screen.getByRole('link', { name: 'My agents' }))
+    unmount()
+
+    expect(
+      vi.mocked(track).mock.calls.filter(([event]) => event === 'Dos Game Exited'),
+    ).toEqual([
+      [
+        'Dos Game Exited',
+        { game_id: 'doom', session_ms: expect.any(Number) },
+        { leavingPage },
+      ],
+    ])
   })
 
   it('starts Doom in the DOS player and can return to the catalog', async () => {

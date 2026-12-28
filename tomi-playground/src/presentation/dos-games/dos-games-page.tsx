@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Reveal } from '@/presentation/shared/reveal'
 import { track } from '@/infrastructure/analytics'
@@ -7,7 +7,6 @@ import { DosGameCard } from './dos-game-card'
 
 export function DosGamesPage() {
   const [activeGameId, setActiveGameId] = useState<string | null>(null)
-  const sessionStartedAt = useRef<number | null>(null)
   const activeCardRef = useRef<HTMLLIElement>(null)
 
   // The card can move to another row when it grows, so bring the player into view.
@@ -15,23 +14,33 @@ export function DosGamesPage() {
     if (activeGameId) activeCardRef.current?.scrollIntoView?.({ block: 'start' })
   }, [activeGameId])
 
-  const startGame = useCallback((gameId: string) => {
-    sessionStartedAt.current = Date.now()
+  // Runs for every way out: Back to catalog, another game, another page, or a closed tab.
+  useEffect(() => {
+    if (!activeGameId) return
+    const startedAt = Date.now()
+    let recorded = false
+    const recordExit = (leavingPage: boolean) => {
+      if (recorded) return
+      recorded = true
+      track(
+        'Dos Game Exited',
+        { game_id: activeGameId, session_ms: Date.now() - startedAt },
+        { leavingPage },
+      )
+    }
+    const onPageHide = () => recordExit(true)
+    window.addEventListener('pagehide', onPageHide)
+    return () => {
+      window.removeEventListener('pagehide', onPageHide)
+      recordExit(false)
+    }
+  }, [activeGameId])
+
+  const startGame = (gameId: string) => {
     track('Dos Game Started', { game_id: gameId })
     setActiveGameId(gameId)
-  }, [])
+  }
 
-  const exitGame = useCallback(() => {
-    if (activeGameId) {
-      const started = sessionStartedAt.current ?? Date.now()
-      track('Dos Game Exited', {
-        game_id: activeGameId,
-        session_ms: Math.max(0, Date.now() - started),
-      })
-    }
-    sessionStartedAt.current = null
-    setActiveGameId(null)
-  }, [activeGameId])
   return (
     <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-8">
       <header className="animate-rise">
@@ -60,7 +69,7 @@ export function DosGamesPage() {
                     game={game}
                     playing={playing}
                     onPlay={() => startGame(game.id)}
-                    onBack={exitGame}
+                    onBack={() => setActiveGameId(null)}
                   />
                 </Reveal>
               </li>
