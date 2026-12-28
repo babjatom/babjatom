@@ -24,7 +24,7 @@ for (let hour = 0; hour < 60 * 24; hour += 1) {
   for (let visit = 0; visit < visits; visit += 1) {
     const at = now - hour * 3600 - Math.floor(Math.random() * 3500)
     const visitor = `sample-${Math.floor(Math.random() * 400)}`
-    const country = pick([['TH', 40], ['CZ', 22], ['US', 14], ['SK', 9], ['DE', 6], ['SG', 5], ['ES', 4], ['RO', 2]])
+    const country = pick([['TH', 40], ['CZ', 22], ['US', 14], ['SK', 9], ['DE', 6], ['SG', 5], ['ES', 4], ['RO', 2], ['PL', 2], ['VN', 2], ['GB', 2], ['FR', 1], ['JP', 1], ['IN', 1]])
     const phone = Math.random() < 0.42
     const browser = phone
       ? pick([['Chrome', 5], ['Safari', 5], ['In-app browser', 3], ['Samsung Internet', 1]])

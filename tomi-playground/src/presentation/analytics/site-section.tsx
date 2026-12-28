@@ -11,7 +11,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { X } from 'lucide-react'
+import { ChevronDown, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
@@ -51,7 +51,6 @@ const RANGE_TEXT: Record<SiteRange, string> = {
 
 const regionNames = new Intl.DisplayNames('en', { type: 'region' })
 function countryName(code: string) {
-  if (code === 'Other') return code
   // XX is "no country" and T1 is the Tor network.
   if (!/^[A-Z]{2}$/.test(code) || code === 'XX') return 'Unknown'
   return regionNames.of(code) ?? code
@@ -146,10 +145,11 @@ function SmallCard({ title, note, children }: { title: string; note: string; chi
   )
 }
 
+const TOP_COUNTRIES = 5
+
 type Slice = NamedCount & { fill: string }
 
-function ColorList({ slices }: { slices: Slice[] }) {
-  const total = sum(slices)
+function ColorList({ slices, total = sum(slices) }: { slices: Slice[]; total?: number }) {
   return (
     <ul className="flex flex-col gap-1 text-sm">
       {slices.map(({ name, count, fill }) => (
@@ -162,6 +162,35 @@ function ColorList({ slices }: { slices: Slice[] }) {
         </li>
       ))}
     </ul>
+  )
+}
+
+/** The largest countries, and a button that opens the rest. */
+function CountryList({ slices }: { slices: Slice[] }) {
+  const [open, setOpen] = useState(false)
+  const hidden = slices.length - TOP_COUNTRIES
+  return (
+    <div className="flex flex-col gap-1">
+      <ColorList
+        slices={open ? slices : slices.slice(0, TOP_COUNTRIES)}
+        total={sum(slices)}
+      />
+      {hidden > 0 ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="-mx-2 justify-start px-2 text-muted-foreground"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          <ChevronDown
+            className={cn('h-4 w-4 transition-transform', open && 'rotate-180')}
+            aria-hidden
+          />
+          {open ? 'Show less' : `${hidden} more`}
+        </Button>
+      ) : null}
+    </div>
   )
 }
 
@@ -252,9 +281,11 @@ function SiteCharts({
       fill: entry.name === 'Other' ? QUIET_COLOR : colors[index % colors.length]!,
     }))
 
-  const countries = paint(topWithOther(stats.countries, 5)).map((slice) => ({
-    ...slice,
-    name: countryName(slice.name),
+  // Every country keeps its own slice. Only the largest ones have their own color.
+  const countries = stats.countries.map(({ name, count }, index) => ({
+    name: countryName(name),
+    count,
+    fill: index < TOP_COUNTRIES ? colors[index]! : QUIET_COLOR,
   }))
   const browsers = paint(topWithOther(stats.browsers, 4))
   const pages = topWithOther(
@@ -287,7 +318,7 @@ function SiteCharts({
               />
             </PieChart>
           </ChartContainer>
-          <ColorList slices={countries} />
+          <CountryList slices={countries} />
         </SmallCard>
 
         <SmallCard title="Browsers" note="Visitors">

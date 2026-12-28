@@ -18,6 +18,12 @@ Feature: Analytics
     And it should show the page views for each hour
     And it should show the countries, the browsers, phone or desktop, the top pages, and where visitors come from
 
+  Scenario: Visitor opens the full list of countries
+    Given the site has visitors from more than five countries
+    When I open the rest of the countries
+    Then I should see every country with its number of visitors
+    And I can close the list again
+
   Scenario: Someone opens a site link in the CV
     Given I read the CV as a PDF
     When I open the link to this site

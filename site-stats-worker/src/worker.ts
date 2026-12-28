@@ -140,7 +140,7 @@ export async function readStats(env: Env, range: string, source: string | null =
       const [column, count] = TOP[name]
       const wanted = name === 'sources' ? period : visits
       return inPeriod(
-        `SELECT ${column} AS name, ${count} AS count FROM views WHERE ${wanted} AND ${column} IS NOT NULL GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 30`,
+        `SELECT ${column} AS name, ${count} AS count FROM views WHERE ${wanted} AND ${column} IS NOT NULL GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 300`,
       )
     }),
   ])

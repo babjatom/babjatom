@@ -65,6 +65,24 @@ describe('Analytics page', () => {
     expect(card('Came from')).toHaveTextContent('Direct15GitHub10')
   })
 
+  // Scenario: Visitor opens the full list of countries
+  it('opens and closes the rest of the countries', async () => {
+    const user = userEvent.setup()
+    const countries = ['TH', 'CZ', 'US', 'SK', 'DE', 'PL', 'JP'].map((name, index) => ({
+      name,
+      count: 7 - index,
+    }))
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({ ...siteStats('7d'), countries }))
+    renderApp('/analytics')
+    const card = await screen.findByRole('group', { name: 'Countries' })
+    expect(card).not.toHaveTextContent(/Other|Japan/)
+
+    await user.click(within(card).getByRole('button', { name: '2 more' }))
+    expect(card).toHaveTextContent('Poland2 (7%)Japan1 (4%)')
+    await user.click(within(card).getByRole('button', { name: 'Show less' }))
+    expect(card).not.toHaveTextContent('Japan')
+  })
+
   // Scenario: Visitor picks another period for the site numbers
   it('changes the site numbers to 30 days', async () => {
     const user = userEvent.setup()
