@@ -179,7 +179,7 @@ export function matchedCvHtml(
         ·
         <a href="https://github.com/babjatom">github.com/babjatom</a>
         ·
-        <a href="https://tomibabjak.dev">tomibabjak.dev</a>
+        <a href="https://tomibabjak.dev/?utm_source=cv">tomibabjak.dev</a>
       </p>
     </header>
     <p class="summary">${escapeHtml(cv.summary)}</p>

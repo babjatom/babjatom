@@ -4,6 +4,8 @@ import { beforeEach, vi } from 'vitest'
 vi.mock('@/infrastructure/analytics', () => ({
   initMixpanel: vi.fn(),
   track: vi.fn(),
+  isTrackingOff: vi.fn(() => false),
+  setTrackingOff: vi.fn(),
   __resetAnalyticsForTests: vi.fn(),
 }))
 

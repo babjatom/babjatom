@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '@/App'
-import { track } from '@/infrastructure/analytics'
+import { isTrackingOff, setTrackingOff, track } from '@/infrastructure/analytics'
 import { setMatchMediaMatches } from './setup'
 
 function renderApp(path = '/') {
@@ -31,7 +31,10 @@ describe('Privacy page', () => {
     ).toBeInTheDocument()
     expect(
       screen.getByText(/Mixpanel product analytics/i),
-    ).toBeInTheDocument()
+    ).toHaveTextContent(/parts of the Resume that you see.*opened CVEs.*Dos games play sessions/)
+    expect(screen.getByText(/small visit counter/i)).toHaveTextContent(
+      /homepage-stats.*does not save your IP address/,
+    )
     expect(
       screen.getByText(/the playground is hosted on GitHub Pages/i),
     ).toBeInTheDocument()
@@ -80,5 +83,25 @@ describe('Privacy page', () => {
       to: '/privacy',
       source: 'ask_tomi_composer',
     })
+  })
+
+  // Scenario: Visitor turns off analytics
+  it('turns analytics off and on for this browser', async () => {
+    const user = userEvent.setup()
+    const { unmount } = renderApp('/privacy')
+    const toggle = () => screen.getByRole('switch', { name: 'Record my visits' })
+    expect(toggle()).toBeChecked()
+
+    await user.click(toggle())
+    expect(setTrackingOff).toHaveBeenLastCalledWith(true)
+    expect(toggle()).not.toBeChecked()
+
+    unmount()
+    vi.mocked(isTrackingOff).mockReturnValueOnce(true)
+    renderApp('/privacy')
+    expect(toggle()).not.toBeChecked()
+    await user.click(toggle())
+    expect(setTrackingOff).toHaveBeenLastCalledWith(false)
+    expect(toggle()).toBeChecked()
   })
 })
