@@ -20,13 +20,17 @@ updates:
         update-types:
           - "minor"
           - "patch"
+    # Take major versions on purpose, not weekly. Security updates still come.
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
 
   # GitHub Actions used by the workflows in .github/workflows/.
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
     labels:
       - "dependencies"
       - "github-actions"
@@ -36,6 +40,5 @@ updates:
     groups:
       actions:
         applies-to: version-updates
-        update-types:
-          - "minor"
-          - "patch"
+        patterns:
+          - "*"

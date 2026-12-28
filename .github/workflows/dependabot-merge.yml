@@ -1,0 +1,63 @@
+name: Dependabot weekly merge
+
+# Merges the grouped minor and patch npm update when its checks pass, then
+# deploys. Everything else from Dependabot waits for a person.
+#
+# Needs "Require branches to be up to date before merging" to be off in the
+# "Protect main" ruleset. The deploy runs the tests again on the merged code.
+
+on:
+  schedule:
+    # Tuesday, the day after Dependabot refreshes its PR.
+    - cron: "17 6 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+  actions: write
+
+concurrency:
+  group: dependabot-merge
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge the passing update and deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          pr=$(gh pr list --app dependabot --base main --state open \
+            --json number,headRefName,isCrossRepository \
+            --jq '[.[] | select((.isCrossRepository | not) and (.headRefName | startswith("dependabot/npm_and_yarn/tomi-playground/minor-and-patch-")))][0].number // empty')
+          if [ -z "$pr" ]; then
+            echo "No minor and patch update is open."
+            exit 0
+          fi
+
+          # Skip the PR if anyone but Dependabot has pushed to it.
+          others=$(gh api "repos/$GH_REPO/pulls/$pr/commits?per_page=100" \
+            --jq '[.[] | select(.author.login != "dependabot[bot]" or (.commit.verification.verified | not))] | length')
+          if [ "$others" != 0 ]; then
+            echo "::warning::PR $pr has commits that are not from Dependabot. Merge it by hand."
+            exit 0
+          fi
+
+          sha=$(gh pr view "$pr" --json headRefOid --jq .headRefOid)
+          passed=$(gh api "repos/$GH_REPO/commits/$sha/check-runs?per_page=100" \
+            --jq '[.check_runs[] | select(.app.slug == "github-actions")]
+              | (any(.[]; .name == "CI")) and (all(.[]; .conclusion == "success" or .conclusion == "skipped"))')
+          if [ "$passed" != true ]; then
+            echo "::error::PR $pr has checks that did not pass."
+            exit 1
+          fi
+
+          gh pr merge "$pr" --squash --match-head-commit "$sha"
+
+          # A merge made with GITHUB_TOKEN does not start push workflows.
+          gh workflow run deploy.yml --ref main
