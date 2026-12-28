@@ -14,6 +14,7 @@ import { ADSB_URL } from '@/presentation/adsb-radar/adsb-url'
 import { RadarOverlay } from './radar-overlay'
 import type { ResumeProject } from './resume-content'
 import { TECH_LOGOS } from './tech-logos'
+import { useSectionView } from './use-section-view'
 
 /** Drawn radar that shows until the live one has loaded. */
 function RadarArt() {
@@ -172,6 +173,7 @@ export function ProjectCard({ project }: { project: ResumeProject }) {
   const screens = APP_SCREENS[project.id]
   const website = WEBSITE_SCREENS[project.id]
   const { link } = project
+  const titleRef = useSectionView<HTMLHeadingElement>(project.id)
   const isRadar = project.id === 'adsb-radar'
   const location = useLocation()
   const navigate = useNavigate()
@@ -220,6 +222,7 @@ export function ProjectCard({ project }: { project: ResumeProject }) {
       <div className="mt-4 px-2 sm:px-6">
       <div className="flex items-baseline justify-between gap-4">
         <h3
+          ref={titleRef}
           id={`project-${project.id}`}
           className="font-display text-xl font-semibold"
         >

@@ -59,7 +59,10 @@ export function ContactPill() {
         data-surface="pill"
         aria-expanded={open}
         aria-controls={panelId}
-        onClick={() => setOpen((current) => !current)}
+        onClick={() => {
+          if (!open) track('Contact Panel Opened', {})
+          setOpen(!open)
+        }}
         className="flex h-10 cursor-pointer items-center gap-2 whitespace-nowrap rounded-(--resume-control-radius) border border-border bg-secondary px-4 text-sm text-secondary-foreground shadow-lg outline-none transition-colors hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring sm:shadow-none"
       >
         Book a call or ask me
@@ -83,7 +86,12 @@ export function ContactPill() {
               href={RESUME_LINKS.bookCall}
               target="_blank"
               rel="noreferrer"
-              onClick={() => track('Resume Link Clicked', { link: 'book_call' })}
+              onClick={() =>
+                track('Resume Link Clicked', {
+                  link: 'book_call',
+                  source: 'contact_panel',
+                })
+              }
             >
               <Calendar className="h-4 w-4" aria-hidden />
               Book a call
@@ -92,7 +100,12 @@ export function ContactPill() {
           <Button asChild variant="outline" className="rounded-(--resume-control-radius)">
             <a
               href={RESUME_LINKS.email}
-              onClick={() => track('Resume Link Clicked', { link: 'email' })}
+              onClick={() =>
+                track('Resume Link Clicked', {
+                  link: 'email',
+                  source: 'contact_panel',
+                })
+              }
             >
               <Mail className="h-4 w-4" aria-hidden />
               Email me

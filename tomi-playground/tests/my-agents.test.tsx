@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import App from '@/App'
+import { track } from '@/infrastructure/analytics'
 import { setMatchMediaMatches } from './setup'
 
 function renderApp(path: string) {
@@ -50,5 +51,13 @@ describe('My agents page', () => {
     const source = within(card).getByRole('link', { name: /^Source:/ })
     expect(source).toHaveAttribute('href', expect.stringMatching(/^https:/))
     expect(source).toHaveAttribute('target', '_blank')
+  })
+
+  it('records which source the visitor opens', async () => {
+    const user = userEvent.setup()
+    renderApp('/my-agents')
+    const card = screen.getByRole('article', { name: 'CTO' })
+    await user.click(within(card).getByRole('link', { name: /^Source:/ }))
+    expect(track).toHaveBeenLastCalledWith('Agent Source Clicked', { agent_id: 'cto' })
   })
 })
