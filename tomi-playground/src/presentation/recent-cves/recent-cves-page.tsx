@@ -1,9 +1,10 @@
-import { type ReactNode, useId, useState } from 'react'
+import { type ReactNode, useEffect, useId, useState } from 'react'
 import { ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { cveUrl, type Cve, type CveSeverity } from '@/domain/cve'
 import { technologies, type Technology } from '@/domain/technologies'
+import { type CveColumnId, track } from '@/infrastructure/analytics'
 import {
   newestCves,
   popularCves,
@@ -44,7 +45,7 @@ function SeverityBadge({ cve }: { cve: Cve }) {
   )
 }
 
-function CveCard({ cve }: { cve: Cve }) {
+function CveCard({ cve, onOpen }: { cve: Cve; onOpen: () => void }) {
   return (
     <Card className="flex min-w-0 flex-col gap-2 p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -59,6 +60,7 @@ function CveCard({ cve }: { cve: Cve }) {
           target="_blank"
           rel="noreferrer"
           title="Opens in a new tab"
+          onClick={onOpen}
           className="inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline"
         >
           {cve.id}
@@ -101,11 +103,16 @@ function LoadingCards() {
 }
 
 function CveColumn({
+  column,
+  technology,
   title,
   description,
   emptyText,
   firstPage,
 }: {
+  column: CveColumnId
+  /** Technology id, or `everything`. */
+  technology: string
   title: string
   description: ReactNode
   emptyText: string
@@ -114,6 +121,10 @@ function CveColumn({
   const headingId = useId()
   const { cves, status, hasMore, loadMore } = useCveList(firstPage)
   const isLoading = status === 'loading'
+
+  useEffect(() => {
+    if (status === 'error') track('Cve List Failed', { column, technology })
+  }, [status, column, technology])
 
   return (
     <section aria-labelledby={headingId} className="flex min-w-0 flex-col gap-4">
@@ -134,7 +145,12 @@ function CveColumn({
         <ul className="flex flex-col gap-3">
           {cves.map((cve) => (
             <li key={cve.id}>
-              <CveCard cve={cve} />
+              <CveCard
+                cve={cve}
+                onOpen={() =>
+                  track('Cve Opened', { cve_id: cve.id, column, technology })
+                }
+              />
             </li>
           ))}
         </ul>
@@ -161,7 +177,10 @@ function CveColumn({
           variant="outline"
           className="self-center"
           disabled={isLoading}
-          onClick={() => void loadMore()}
+          onClick={() => {
+            track('Cve Show More Clicked', { column, technology })
+            void loadMore()
+          }}
         >
           {isLoading ? 'Loading…' : 'Show more'}
         </Button>
@@ -214,6 +233,13 @@ const sourceLinkClassName = 'underline underline-offset-4 hover:text-foreground'
 
 export function RecentCvesPage() {
   const [technology, setTechnology] = useState<Technology>()
+  const technologyId = technology?.id ?? 'everything'
+
+  const selectTechnology = (next?: Technology) => {
+    if (next?.id === technology?.id) return
+    track('Cve Technology Selected', { technology: next?.id ?? 'everything' })
+    setTechnology(next)
+  }
 
   return (
     <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-8">
@@ -226,11 +252,13 @@ export function RecentCvesPage() {
         </p>
       </header>
 
-      <TechnologyChips selected={technology} onSelect={setTechnology} />
+      <TechnologyChips selected={technology} onSelect={selectTechnology} />
 
       <div className="grid items-start gap-x-6 gap-y-10 lg:grid-cols-2">
         <CveColumn
           key={`popular-${technology?.id}`}
+          column="popular"
+          technology={technologyId}
           title="Most popular"
           description={
             <>
@@ -252,6 +280,8 @@ export function RecentCvesPage() {
         />
         <CveColumn
           key={`all-${technology?.id}`}
+          column="all"
+          technology={technologyId}
           title="All"
           description={
             technology ? (

@@ -1,5 +1,7 @@
 import mixpanel from 'mixpanel-browser'
 
+export type CveColumnId = 'popular' | 'all'
+
 export type AnalyticsEventMap = {
   'Page Viewed': { path: string }
   'Nav Clicked': {
@@ -8,7 +10,11 @@ export type AnalyticsEventMap = {
   }
   'Resume Link Clicked': {
     link: 'book_call' | 'download_cv' | 'email' | 'linkedin' | 'github'
+    source: 'intro' | 'about' | 'contact_panel'
   }
+  'Contact Panel Opened': Record<string, never>
+  /** `section` is `about` or a project id. */
+  'Resume Section Viewed': { section: string }
   'Resume Project Opened': { project_id: string }
   'Resume Radar Opened': { source: 'picture' | 'text' }
   'Resume Project Link Clicked': {
@@ -70,6 +76,12 @@ export type AnalyticsEventMap = {
       | 'schedule_cancel'
       | 'cv_match'
   }
+  /** `technology` is a technology id or `everything`. */
+  'Cve Technology Selected': { technology: string }
+  'Cve Opened': { cve_id: string; column: CveColumnId; technology: string }
+  'Cve Show More Clicked': { column: CveColumnId; technology: string }
+  'Cve List Failed': { column: CveColumnId; technology: string }
+  'Agent Source Clicked': { agent_id: string }
   'Dos Game Started': { game_id: string }
   'Dos Game Ready': { game_id: string }
   'Dos Game Failed': { game_id: string }
@@ -78,6 +90,8 @@ export type AnalyticsEventMap = {
   'Visits Table Interacted': {
     action: 'sort' | 'select' | 'reorder' | 'row_action'
   }
+  'Site Stats Range Picked': { range: '24h' | '7d' | '30d' }
+  'Site Stats Source Picked': { source: string }
   'Showcase Control Used': {
     control: 'button' | 'select' | 'switch' | 'dialog' | 'input'
     value?: string
@@ -86,7 +100,19 @@ export type AnalyticsEventMap = {
 
 export type AnalyticsEvent = keyof AnalyticsEventMap
 
+const TRACKING_OFF_KEY = 'tomi-playground:analytics-off'
+
 let enabled = false
+
+/** The visitor's choice on the Privacy page. It applies to this browser only. */
+export function isTrackingOff(): boolean {
+  return window.localStorage.getItem(TRACKING_OFF_KEY) === '1'
+}
+
+export function setTrackingOff(off: boolean): void {
+  if (off) window.localStorage.setItem(TRACKING_OFF_KEY, '1')
+  else window.localStorage.removeItem(TRACKING_OFF_KEY)
+}
 
 export function initMixpanel(): void {
   const token = import.meta.env.VITE_MIXPANEL_TOKEN?.trim()
@@ -107,8 +133,17 @@ export function initMixpanel(): void {
 export function track<E extends AnalyticsEvent>(
   event: E,
   properties: AnalyticsEventMap[E],
+  options: { leavingPage?: boolean } = {},
 ): void {
-  if (!enabled) return
+  if (!enabled || isTrackingOff()) return
+  if (options.leavingPage) {
+    // The normal queue is asynchronous, so the browser can drop it with the page.
+    mixpanel.track(event, properties, {
+      transport: 'sendBeacon',
+      send_immediately: true,
+    })
+    return
+  }
   mixpanel.track(event, properties)
 }
 

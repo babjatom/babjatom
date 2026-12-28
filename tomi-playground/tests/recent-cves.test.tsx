@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '@/App'
+import { track } from '@/infrastructure/analytics'
 import { setMatchMediaMatches } from './setup'
 
 const id = (n: number) => `CVE-2026-${10000 + n}`
@@ -119,6 +120,7 @@ describe('Recent CVEs page', () => {
     setMatchMediaMatches(false)
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-22T15:00:00Z') })
     fetchMock.mockReset()
+    vi.mocked(track).mockClear()
     vi.stubGlobal('fetch', fetchMock)
     serveCves()
   })
@@ -207,6 +209,10 @@ describe('Recent CVEs page', () => {
     const popular = await findColumn('Most popular')
     const all = await findColumn('All')
     await user.click(popular.getByRole('button', { name: 'Show more' }))
+    expect(track).toHaveBeenLastCalledWith('Cve Show More Clicked', {
+      column: 'popular',
+      technology: 'everything',
+    })
 
     await popular.findByRole('link', { name: id(112) })
     expect(popular.getAllByRole('listitem')).toHaveLength(10)
@@ -225,12 +231,23 @@ describe('Recent CVEs page', () => {
     }
     expect(everything).toHaveAttribute('aria-pressed', 'true')
 
+    await user.click(everything)
+    expect(track).not.toHaveBeenCalledWith('Cve Technology Selected', expect.anything())
+
     await user.click(next)
+    expect(track).toHaveBeenCalledWith('Cve Technology Selected', { technology: 'nextjs' })
     expect(next).toHaveAttribute('aria-pressed', 'true')
     expect(everything).toHaveAttribute('aria-pressed', 'false')
     const popular = await findColumn('Most popular')
     expect(popular.getAllByRole('listitem')).toHaveLength(1)
     expect(popular.getByRole('link', { name: id(101) })).toBeInTheDocument()
+
+    await user.click(popular.getByRole('link', { name: id(101) }))
+    expect(track).toHaveBeenCalledWith('Cve Opened', {
+      cve_id: id(101),
+      column: 'popular',
+      technology: 'nextjs',
+    })
 
     const all = await findColumn('All')
     const ids = () =>
@@ -288,6 +305,10 @@ describe('Recent CVEs page', () => {
     const all = within(screen.getByRole('region', { name: 'All' }))
     expect(await all.findByRole('alert')).toHaveTextContent('The CVEs did not load')
     expect(screen.getAllByRole('alert')).toHaveLength(1)
+    expect(track).toHaveBeenCalledWith('Cve List Failed', {
+      column: 'all',
+      technology: 'everything',
+    })
     serveCves()
     await user.click(all.getByRole('button', { name: 'Try again' }))
 
