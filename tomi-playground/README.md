@@ -224,7 +224,7 @@ You can reuse those layers without the UI.
 ## Analytics
 
 Mixpanel tracks anonymous product interactions when `VITE_MIXPANEL_TOKEN` has a value.
-Those interactions are page views, navigation, use of the Resume, theme choices, font choices, Ask Tomi send and result events, use of Recent CVEs and My agents, and Dos games sessions.
+Those interactions are page views, navigation, use of the Resume, theme choices, design style choices, font choices, Ask Tomi send and result events, use of Recent CVEs and My agents, and Dos games sessions.
 `src/infrastructure/analytics.ts` lists every event and its properties.
 A visitor can turn analytics off for one browser on the Privacy page.
 When you develop on your machine, copy `.env.example` to `.env`.

@@ -42,7 +42,7 @@ export function PrivacyPage() {
         <p>
           This site does not use advertising cookies. Anonymous Mixpanel product
           analytics record interactions such as page views, the parts of the
-          Resume that you see, contact and project links, theme and font
+          Resume that you see, contact and project links, theme, design style, and font
           choices, background and maze settings, Ask Tomi chips, composer, and
           send/result events, Recent CVEs filters and opened CVEs, My agents
           source links, and Dos games play sessions. Events go to Mixpanel’s EU
