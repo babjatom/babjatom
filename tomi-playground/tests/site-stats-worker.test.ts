@@ -65,13 +65,31 @@ describe('homepage-stats Worker', () => {
     add(now - 7 * 86400 + 60)
     add(now - 20 * 86400)
 
-    const stats = await readStats(env, '7d', now * 1000)
+    const stats = await readStats(env, '7d', null, now * 1000)
     expect(stats).toMatchObject({
       now: { views: 1 },
       before: { views: 1 },
       since: now - 20 * 86400,
       hours: [{ at: now - 1800, views: 1 }],
     })
+  })
+
+  it('keeps all pages of the visitors from one source, and the full list of sources', async () => {
+    const { db, env } = localDb()
+    const now = Date.UTC(2026, 11, 28, 10, 30) / 1000
+    const add = db.prepare("INSERT INTO views VALUES (?, ?, ?, ?, 'Chrome', 'phone', ?)")
+    add.run(now - 60, '/', 'a', 'DE', 'My CV')
+    add.run(now - 30, '/cves', 'a', 'DE', null)
+    add.run(now - 60, '/', 'b', 'TH', 'Direct')
+
+    expect(await readStats(env, '7d', 'My CV', now * 1000)).toMatchObject({
+      now: { views: 2, visitors: 1 },
+      countries: [{ name: 'DE', count: 1 }],
+      pages: [{ name: '/' }, { name: '/cves' }],
+      sources: [{ name: 'Direct' }, { name: 'My CV' }],
+    })
+    const wrong = new Request('https://stats.test/stats?range=7d&source=nobody')
+    expect((await worker.fetch(wrong, env)).status).toBe(400)
   })
 
   it('names browsers and sources, and never repeats an unknown host', () => {

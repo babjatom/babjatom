@@ -4,7 +4,7 @@ This Cloudflare Worker counts the page views of `tomibabjak.dev`.
 The Analytics page reads the totals from it.
 
 - `POST /view` saves one page view. It accepts only the live site and ignores bots.
-- `GET /stats?range=24h|7d|30d` answers with totals. It never sends single visits.
+- `GET /stats?range=24h|7d|30d` answers with totals. Add `&source=GitHub`, for example, for only the visitors who came from GitHub. It never sends single visits.
 
 The Worker saves the time, the page, the country, the browser name, phone or desktop, the site the visitor came from, and a random visitor id.
 It does not save the IP address. It deletes a row after about one year.

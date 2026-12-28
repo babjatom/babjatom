@@ -13,6 +13,8 @@ export type Totals = { views: number; visitors: number }
 
 export type SiteStats = {
   range: SiteRange
+  /** The totals cover only visitors from this source, or all when null. */
+  source: string | null
   /** Start of the first and of the last hour, Unix time in seconds. */
   from: number
   to: number

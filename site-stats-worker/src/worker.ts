@@ -50,6 +50,8 @@ const SOURCES: [RegExp, string][] = [
   [/(^|\.)(t\.co|x\.com|twitter\.com)$/, 'X'],
 ]
 
+const SOURCE_NAMES = new Set([...SOURCES.map(([, name]) => name), 'My CV', 'Direct', 'Other sites'])
+
 export function sourceOf(host: unknown): string | null {
   if (typeof host !== 'string') return null
   if (!host) return 'Direct'
@@ -108,35 +110,45 @@ const TOP = {
   pages: ['path', 'COUNT(*)'],
 } as const
 
-export async function readStats(env: Env, range: string, nowMs = Date.now()) {
+/** With a source, all totals except the list of sources cover only visitors who came from it. */
+export async function readStats(env: Env, range: string, source: string | null = null, nowMs = Date.now()) {
   const hours = RANGE_HOURS[range]!
   const thisHour = Math.floor(nowMs / 1000 / HOUR) * HOUR
   const from = thisHour - (hours - 1) * HOUR
+  // ?1 and ?2 are the start and the end of the period, ?3 is the source.
+  const period = 'at >= ?1 AND at < ?2'
+  const visits = source
+    ? `${period} AND visitor IN (SELECT visitor FROM views WHERE ${period} AND source = ?3)`
+    : period
+  const end = Math.floor(nowMs / 1000) + 1
+  const inPeriod = (sql: string, start = from, stop = end) =>
+    source && sql.includes('?3')
+      ? env.DB.prepare(sql).bind(start, stop, source)
+      : env.DB.prepare(sql).bind(start, stop)
   const totals = 'SELECT COUNT(*) AS views, COUNT(DISTINCT visitor) AS visitors FROM views'
   const names = Object.keys(TOP) as (keyof typeof TOP)[]
 
   // The period before ends at the same point in time, so a part hour compares with a part hour.
   const results = await env.DB.batch([
-    env.DB.prepare(`${totals} WHERE at >= ?`).bind(from),
-    env.DB.prepare(`${totals} WHERE at >= ? AND at < ?`).bind(
-      from - hours * HOUR,
-      Math.floor(nowMs / 1000) - hours * HOUR,
-    ),
+    inPeriod(`${totals} WHERE ${visits}`),
+    inPeriod(`${totals} WHERE ${visits}`, from - hours * HOUR, end - hours * HOUR),
     env.DB.prepare('SELECT MIN(at) AS since FROM views'),
-    env.DB.prepare(
-      `SELECT at / ${HOUR} * ${HOUR} AS at, COUNT(*) AS views FROM views WHERE at >= ? GROUP BY 1 ORDER BY 1`,
-    ).bind(from),
+    inPeriod(
+      `SELECT at / ${HOUR} * ${HOUR} AS at, COUNT(*) AS views FROM views WHERE ${visits} GROUP BY 1 ORDER BY 1`,
+    ),
     ...names.map((name) => {
       const [column, count] = TOP[name]
-      return env.DB.prepare(
-        `SELECT ${column} AS name, ${count} AS count FROM views WHERE at >= ? AND ${column} IS NOT NULL GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 30`,
-      ).bind(from)
+      const wanted = name === 'sources' ? period : visits
+      return inPeriod(
+        `SELECT ${column} AS name, ${count} AS count FROM views WHERE ${wanted} AND ${column} IS NOT NULL GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 30`,
+      )
     }),
   ])
 
   const rows = results.map(({ results: found }) => found)
   return {
     range,
+    source,
     from,
     to: thisHour,
     since: (rows[2]![0] as { since: number | null }).since,
@@ -147,19 +159,24 @@ export async function readStats(env: Env, range: string, nowMs = Date.now()) {
   }
 }
 
-/** One answer per range for a minute, so many visitors cost few database reads. */
+/** One answer per range and source for a minute, so many visitors cost few database reads. */
 const cache = new Map<string, { until: number; body: string }>()
 
 async function sendStats(url: URL, env: Env): Promise<Response> {
   const range = url.searchParams.get('range') ?? '7d'
   if (!Object.hasOwn(RANGE_HOURS, range)) return new Response('Unknown range', { status: 400 })
-  let answer = cache.get(range)
+  const source = url.searchParams.get('source')
+  if (source !== null && !SOURCE_NAMES.has(source)) {
+    return new Response('Unknown source', { status: 400 })
+  }
+  const key = `${range} ${source}`
+  let answer = cache.get(key)
   if (!answer || answer.until < Date.now()) {
     answer = {
       until: Date.now() + CACHE_MS,
-      body: JSON.stringify(await readStats(env, range)),
+      body: JSON.stringify(await readStats(env, range, source)),
     }
-    cache.set(range, answer)
+    cache.set(key, answer)
   }
   return new Response(answer.body, {
     headers: {

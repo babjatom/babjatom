@@ -7,8 +7,12 @@ const STATS_URL = import.meta.env.DEV ? '/site-stats' : `${WORKER_URL}/stats`
 
 export const VISITOR_KEY = 'tomi-playground:visitor'
 
-export async function fetchSiteStats(range: SiteRange): Promise<SiteStats> {
-  const response = await fetch(`${STATS_URL}?range=${range}`)
+export async function fetchSiteStats(
+  range: SiteRange,
+  source: string | null,
+): Promise<SiteStats> {
+  const query = new URLSearchParams(source ? { range, source } : { range })
+  const response = await fetch(`${STATS_URL}?${query}`)
   if (!response.ok) throw new Error(`Site stats answered ${response.status}`)
   return parseSiteStats(await response.json())
 }

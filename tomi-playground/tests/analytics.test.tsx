@@ -14,7 +14,10 @@ describe('Analytics page', () => {
     window.localStorage.clear()
     vi.stubGlobal(
       'fetch',
-      vi.fn(async (url: string) => Response.json(siteStats(url.split('=')[1]))),
+      vi.fn(async (url: string) => {
+        const query = new URLSearchParams(url.split('?')[1])
+        return Response.json(siteStats(query.get('range')!, query.get('source')))
+      }),
     )
   })
 
@@ -74,6 +77,24 @@ describe('Analytics page', () => {
         name: 'Page views for each day in the last 30 days',
       }),
     ).toBeInTheDocument()
+  })
+
+  // Scenario: Visitor looks at one source
+  it('shows only the visitors from the picked source, and then all again', async () => {
+    const user = userEvent.setup()
+    renderApp('/analytics')
+    const visitors = screen.getByRole('region', { name: 'Visitors' })
+    await user.click(await within(visitors).findByRole('button', { name: /GitHub/ }))
+
+    expect(await within(visitors).findByText('33')).toBeInTheDocument()
+    expect(within(visitors).getByRole('button', { name: /^GitHub/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await user.click(
+      within(visitors).getByRole('button', { name: 'From GitHub. Show all sources' }),
+    )
+    expect(await within(visitors).findByText('90')).toBeInTheDocument()
   })
 
   // Scenario: The site has no visits in the period

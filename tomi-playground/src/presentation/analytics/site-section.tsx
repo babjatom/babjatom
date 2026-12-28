@@ -11,6 +11,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
+import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
@@ -164,22 +165,56 @@ function ColorList({ slices }: { slices: Slice[] }) {
   )
 }
 
-/** A ranked list with a bar behind each name. */
-function BarList({ entries }: { entries: NamedCount[] }) {
+/** A ranked list with a bar behind each name. With `onPick`, each name is a toggle. */
+function BarList({
+  entries,
+  picked,
+  onPick,
+}: {
+  entries: NamedCount[]
+  picked?: string | null
+  onPick?: (name: string) => void
+}) {
   const largest = Math.max(...entries.map(({ count }) => count))
   return (
     <ol className="flex flex-col gap-1.5 text-sm">
-      {entries.map(({ name, count }) => (
-        <li key={name} className="relative flex justify-between gap-2 overflow-hidden rounded-md px-2 py-1">
-          <span
-            aria-hidden
-            className="absolute inset-y-0 left-0 rounded-md bg-primary/20"
-            style={{ width: `${(count / largest) * 100}%` }}
-          />
-          <span className="relative min-w-0 truncate">{name}</span>
-          <span className="relative tabular-nums">{number(count)}</span>
-        </li>
-      ))}
+      {entries.map(({ name, count }) => {
+        const row = (
+          <>
+            <span
+              aria-hidden
+              className={cn(
+                'absolute inset-y-0 left-0 rounded-md bg-primary/20',
+                name === picked && 'bg-primary/50',
+              )}
+              style={{ width: `${(count / largest) * 100}%` }}
+            />
+            <span className="relative min-w-0 truncate">{name}</span>
+            <span className="relative tabular-nums">{number(count)}</span>
+          </>
+        )
+        const rowClassName =
+          'relative flex w-full justify-between gap-2 overflow-hidden rounded-md px-2 py-1 text-left'
+        return (
+          <li key={name}>
+            {onPick ? (
+              <button
+                type="button"
+                aria-pressed={name === picked}
+                onClick={() => onPick(name)}
+                className={cn(
+                  rowClassName,
+                  'cursor-pointer hover:bg-primary/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+                )}
+              >
+                {row}
+              </button>
+            ) : (
+              <div className={rowClassName}>{row}</div>
+            )}
+          </li>
+        )
+      })}
     </ol>
   )
 }
@@ -201,7 +236,13 @@ function DeviceSplit({ devices }: { devices: NamedCount[] }) {
   )
 }
 
-function SiteCharts({ stats }: { stats: SiteStats }) {
+function SiteCharts({
+  stats,
+  onPickSource,
+}: {
+  stats: SiteStats
+  onPickSource: (source: string) => void
+}) {
   const { theme } = useTheme()
   const isDark = Number(theme.tokens.card.split(' ')[2]?.replace('%', '')) < 50
   const colors = LINE_COLORS[isDark ? 'dark' : 'light']
@@ -275,7 +316,12 @@ function SiteCharts({ stats }: { stats: SiteStats }) {
 
         <SmallCard title="Came from" note="Visitors">
           {stats.sources.length ? (
-            <BarList entries={stats.sources.slice(0, 8)} />
+            <>
+              <BarList entries={stats.sources} picked={stats.source} onPick={onPickSource} />
+              <p className="mt-auto text-xs text-muted-foreground">
+                Pick a source to see only its visitors.
+              </p>
+            </>
           ) : (
             <p className="text-sm text-muted-foreground">Nothing recorded yet.</p>
           )}
@@ -288,7 +334,13 @@ function SiteCharts({ stats }: { stats: SiteStats }) {
 export function SiteStatsSection() {
   const headingId = useId()
   const [range, setRange] = useState<SiteRange>('7d')
-  const { stats, failed, loading, retry } = useSiteStats(range)
+  const [source, setSource] = useState<string | null>(null)
+  const { stats, failed, loading, retry } = useSiteStats(range, source)
+  const pickSource = (next: string) => {
+    if (next === source) return setSource(null)
+    track('Site Stats Source Picked', { source: next })
+    setSource(next)
+  }
 
   return (
     <section aria-labelledby={headingId} aria-busy={loading} className="flex min-w-0 flex-col gap-4">
@@ -296,6 +348,18 @@ export function SiteStatsSection() {
         <h2 id={headingId} className="font-display text-2xl font-semibold">
           Visitors
         </h2>
+        {source ? (
+          <Button
+            size="sm"
+            variant="secondary"
+            className="sm:mr-auto"
+            aria-label={`From ${source}. Show all sources`}
+            onClick={() => setSource(null)}
+          >
+            From {source}
+            <X className="h-4 w-4" aria-hidden />
+          </Button>
+        ) : null}
         <div role="group" aria-label="Period" className="flex gap-1">
           {SITE_RANGES.map(({ id, label }) => (
             <Button
@@ -328,10 +392,10 @@ export function SiteStatsSection() {
       ) : stats ? (
         <div className={cn('flex min-w-0 flex-col gap-4 transition-opacity', loading && 'opacity-50')}>
           {stats.now.views ? (
-            <SiteCharts stats={stats} />
+            <SiteCharts stats={stats} onPickSource={pickSource} />
           ) : (
             <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
-              No visits in {RANGE_TEXT[stats.range]}.
+              No visits{stats.source ? ` from ${stats.source}` : ''} in {RANGE_TEXT[stats.range]}.
             </p>
           )}
         </div>

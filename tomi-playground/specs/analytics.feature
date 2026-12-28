@@ -30,6 +30,14 @@ Feature: Analytics
     Then the Visitors section should show the numbers of the last 30 days
     And it should show the page views for each day
 
+  Scenario: Visitor looks at one source
+    Given I am on the Analytics page
+    When I pick GitHub in the list of sources
+    Then the numbers, hours, countries, browsers, and pages should cover only visitors from GitHub
+    And the list should still show all sources
+    When I go back to all sources
+    Then the Visitors section should cover all visitors again
+
   Scenario: The site has no visits in the period
     Given nobody visited the site in the last 7 days
     When I open the Analytics page
