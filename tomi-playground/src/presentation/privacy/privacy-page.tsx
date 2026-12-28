@@ -75,7 +75,7 @@ export function PrivacyPage() {
         <section className="space-y-2">
           <h2 className="font-display text-lg font-semibold">Local storage</h2>
           <p>
-            Theme, font, and background preferences are stored only in your
+            Theme, design style, font, and background preferences are stored only in your
             browser (
             <code className="rounded bg-muted px-1 py-0.5 text-xs">
               localStorage
