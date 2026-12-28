@@ -20,6 +20,7 @@ Feature: Analytics
 
   Scenario: Visitor opens the full list of countries
     Given the site has visitors from more than five countries
+    Then the pie should show the five largest countries and one slice for all others
     When I open the rest of the countries
     Then I should see every country with its number of visitors
     And I can close the list again

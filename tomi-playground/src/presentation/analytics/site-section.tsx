@@ -281,12 +281,17 @@ function SiteCharts({
       fill: entry.name === 'Other' ? QUIET_COLOR : colors[index % colors.length]!,
     }))
 
-  // Every country keeps its own slice. Only the largest ones have their own color.
   const countries = stats.countries.map(({ name, count }, index) => ({
     name: countryName(name),
     count,
     fill: index < TOP_COUNTRIES ? colors[index]! : QUIET_COLOR,
   }))
+  // The pie joins the small countries. The list below it names all of them.
+  const smallCountries = sum(countries.slice(TOP_COUNTRIES))
+  const countrySlices = countries.slice(0, TOP_COUNTRIES)
+  if (smallCountries) {
+    countrySlices.push({ name: 'Others', count: smallCountries, fill: QUIET_COLOR })
+  }
   const browsers = paint(topWithOther(stats.browsers, 4))
   const pages = topWithOther(
     stats.pages.map(({ name, count }) => ({ name: PAGE_NAMES[name] ?? 'Other', count })),
@@ -309,7 +314,7 @@ function SiteCharts({
             <PieChart>
               <ChartTooltip content={<ChartTooltipContent hideLabel nameKey="name" />} />
               <Pie
-                data={countries}
+                data={countrySlices}
                 dataKey="count"
                 nameKey="name"
                 stroke="hsl(var(--card))"
