@@ -133,7 +133,8 @@ describe('Dos games page', () => {
     expect(screen.getByTestId('dos-game-player')).toBeInTheDocument()
     const surface = screen.getByTestId('dos-player-surface')
     expect(surface).toBeInTheDocument()
-    expect(surface).toHaveStyle({ height: '70dvh' })
+    // Read the inline value: jsdom 31 resolves dvh to px in computed styles.
+    expect(surface.style.height).toBe('70dvh')
     expect(surface).toHaveClass('dos-player-host')
     expect(screen.getByText(/progress auto-saves/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Fullscreen' })).toBeInTheDocument()
