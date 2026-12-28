@@ -1,3 +1,31 @@
+import { useState } from 'react'
+import { Label } from '@/components/ui/label'
+import { Switch } from '@/components/ui/switch'
+import { isTrackingOff, setTrackingOff } from '@/infrastructure/analytics'
+
+function TrackingSwitch() {
+  const [recording, setRecording] = useState(() => !isTrackingOff())
+  return (
+    <div className="flex items-center justify-between gap-4 rounded-xl border bg-card p-4 text-card-foreground">
+      <div className="space-y-1.5">
+        <Label htmlFor="record-visits">Record my visits</Label>
+        <p id="record-visits-hint" className="text-muted-foreground">
+          Turn this off, and this browser sends no analytics events.
+        </p>
+      </div>
+      <Switch
+        id="record-visits"
+        aria-describedby="record-visits-hint"
+        checked={recording}
+        onCheckedChange={(next) => {
+          setTrackingOff(!next)
+          setRecording(next)
+        }}
+      />
+    </div>
+  )
+}
+
 export function PrivacyPage() {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 animate-rise">
@@ -13,12 +41,15 @@ export function PrivacyPage() {
       <div className="space-y-5 text-sm leading-relaxed text-foreground/90">
         <p>
           This site does not use advertising cookies. Anonymous Mixpanel product
-          analytics record interactions such as page views, theme and font
+          analytics record interactions such as page views, the parts of the
+          Resume that you see, contact and project links, theme and font
           choices, background and maze settings, Ask Tomi chips, composer, and
-          send/result events, and Dos games play sessions. Events go to
-          Mixpanel’s EU endpoint. Without a configured token, tracking stays
-          off.
+          send/result events, Recent CVEs filters and opened CVEs, My agents
+          source links, and Dos games play sessions. Events go to Mixpanel’s EU
+          endpoint. Without a configured token, tracking stays off.
         </p>
+
+        <TrackingSwitch />
 
         <section className="space-y-2">
           <h2 className="font-display text-lg font-semibold">Hosting</h2>
