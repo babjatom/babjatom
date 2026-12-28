@@ -1,7 +1,8 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '@/App'
+import { siteStats } from './site-stats-fixture'
 
 function renderApp(path = '/') {
   window.history.pushState({}, '', path)
@@ -11,9 +12,13 @@ function renderApp(path = '/') {
 describe('Analytics page', () => {
   beforeEach(() => {
     window.localStorage.clear()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => Response.json(siteStats(url.split('=')[1]))),
+    )
   })
 
-  it('is listed after Ask Tomi and Theme Playground and shows table plus charts', async () => {
+  it('is listed after Ask Tomi and Theme Playground', async () => {
     const user = userEvent.setup()
     renderApp('/ask-tomi')
 
@@ -34,13 +39,62 @@ describe('Analytics page', () => {
     await user.click(within(pagesNav).getByRole('link', { name: 'Analytics' }))
 
     expect(screen.getByRole('heading', { name: 'Analytics' })).toBeInTheDocument()
-    expect(screen.getByText('203.0.113.42')).toBeInTheDocument()
-    expect(screen.getByText('Area')).toBeInTheDocument()
-    expect(screen.getByText('Bar')).toBeInTheDocument()
-    expect(screen.getByText('Line')).toBeInTheDocument()
-    expect(screen.getByText('Pie')).toBeInTheDocument()
-    expect(screen.getByText('Radar')).toBeInTheDocument()
-    expect(screen.getByText('Radial')).toBeInTheDocument()
-    expect(screen.getByText('Tooltip')).toBeInTheDocument()
+  })
+
+  // Scenario: Visitors section
+  it('shows the site numbers of the last 7 days first', async () => {
+    renderApp('/analytics')
+    const visitors = screen.getByRole('region', { name: 'Visitors' })
+
+    expect(await within(visitors).findByText('+50% from the period before')).toBeInTheDocument()
+    expect(within(visitors).getByRole('button', { name: '7 days' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(
+      within(visitors).getByRole('img', { name: 'Page views for each hour in the last 7 days' }),
+    ).toBeInTheDocument()
+    const card = (name: string) => within(visitors).getByRole('group', { name })
+    expect(card('Countries')).toHaveTextContent('Thailand20 (67%)')
+    expect(card('Browsers')).toHaveTextContent('Chrome24 (80%)')
+    expect(card('Browsers')).toHaveTextContent('Phone or tablet 40%')
+    expect(card('Top pages')).toHaveTextContent('Resume60ADS-B radar25Other5')
+    expect(card('Came from')).toHaveTextContent('Direct15GitHub10')
+  })
+
+  // Scenario: Visitor picks another period for the site numbers
+  it('changes the site numbers to 30 days', async () => {
+    const user = userEvent.setup()
+    renderApp('/analytics')
+    const visitors = screen.getByRole('region', { name: 'Visitors' })
+    await user.click(within(visitors).getByRole('button', { name: '30 days' }))
+
+    expect(
+      await within(visitors).findByRole('img', {
+        name: 'Page views for each day in the last 30 days',
+      }),
+    ).toBeInTheDocument()
+  })
+
+  // Scenario: The site has no visits in the period
+  it('says when the site has no visits', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(
+      Response.json({ ...siteStats('7d'), now: { views: 0, visitors: 0 } }),
+    )
+    renderApp('/analytics')
+
+    expect(await screen.findByText('No visits in the last 7 days.')).toBeInTheDocument()
+  })
+
+  // Scenario: The visitor numbers do not load
+  it('says when the site numbers do not load and tries again', async () => {
+    const user = userEvent.setup()
+    vi.mocked(fetch).mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    renderApp('/analytics')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('visitor numbers did not load')
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByText('+50% from the period before')).toBeInTheDocument()
   })
 })

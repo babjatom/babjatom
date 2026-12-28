@@ -7,6 +7,7 @@ Feature: Privacy
     Then I should see the Privacy heading
     And I should see that the site does not use advertising cookies
     And I should see that Mixpanel tracks anonymous product interactions, and which ones
+    And I should see what the visit counter saves, and that it does not save my IP address
     And I should see that the playground is hosted on GitHub Pages
     And I should see that theme, font, and background preferences stay in the browser
     And I should see the Ask Tomi worker host
@@ -28,6 +29,7 @@ Feature: Privacy
     Then "Record my visits" should be on
     When I turn off "Record my visits"
     Then this browser should send no analytics events
+    And the visit counter should not count this browser
     And "Record my visits" should still be off when I come back
     When I turn it on again
     Then this browser should send analytics events again

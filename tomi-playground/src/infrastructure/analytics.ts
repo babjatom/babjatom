@@ -90,6 +90,7 @@ export type AnalyticsEventMap = {
   'Visits Table Interacted': {
     action: 'sort' | 'select' | 'reorder' | 'row_action'
   }
+  'Site Stats Range Picked': { range: '24h' | '7d' | '30d' }
   'Showcase Control Used': {
     control: 'button' | 'select' | 'switch' | 'dialog' | 'input'
     value?: string
