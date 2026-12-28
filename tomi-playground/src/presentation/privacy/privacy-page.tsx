@@ -10,7 +10,7 @@ function TrackingSwitch() {
       <div className="space-y-1.5">
         <Label htmlFor="record-visits">Record my visits</Label>
         <p id="record-visits-hint" className="text-muted-foreground">
-          Turn this off, and this browser sends no analytics events.
+          Turn this off, and this browser sends no analytics events and is not counted.
         </p>
       </div>
       <Switch
@@ -47,6 +47,18 @@ export function PrivacyPage() {
           send/result events, Recent CVEs filters and opened CVEs, My agents
           source links, and Dos games play sessions. Events go to Mixpanel’s EU
           endpoint. Without a configured token, tracking stays off.
+        </p>
+
+        <p>
+          A small visit counter of my own runs on Cloudflare (
+          <code className="break-all rounded bg-muted px-1 py-0.5 text-xs">
+            homepage-stats.tomibabjak.workers.dev
+          </code>
+          ). For each page view it saves the time, the page, your country, your
+          browser name, phone or desktop, the site that you came from, and a
+          random visitor id from this browser. It does not save your IP
+          address. It deletes the data after about one year. The Analytics page
+          shows only totals.
         </p>
 
         <TrackingSwitch />

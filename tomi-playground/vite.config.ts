@@ -51,6 +51,19 @@ export default defineConfig({
       '@': path.resolve(rootDir, './src'),
     },
   },
+  server: {
+    proxy: {
+      // The Worker only allows the live site, so local pages go through Vite.
+      // Set SITE_STATS_URL to use the sample server of site-stats-worker.
+      '/site-stats': {
+        target:
+          process.env.SITE_STATS_URL ??
+          'https://homepage-stats.tomibabjak.workers.dev',
+        changeOrigin: true,
+        rewrite: (url) => url.replace('/site-stats', '/stats'),
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['./tests/setup.ts'],
