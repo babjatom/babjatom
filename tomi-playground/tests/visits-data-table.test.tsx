@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { VisitsDataTable } from '@/presentation/shared/visits-data-table'
 
 describe('VisitsDataTable', () => {
+  // Scenario: Showcase and visits table are on the page
   it('renders visit columns and mock rows', () => {
     render(<VisitsDataTable />)
 
@@ -16,6 +17,7 @@ describe('VisitsDataTable', () => {
     expect(screen.getByText(/0 of 8 row\(s\) selected/i)).toBeInTheDocument()
   })
 
+  // Scenario: Visitor selects a visit row
   it('selects a row with the checkbox', async () => {
     const user = userEvent.setup()
     render(<VisitsDataTable />)
@@ -26,6 +28,7 @@ describe('VisitsDataTable', () => {
     expect(screen.getByText(/1 of 8 row\(s\) selected/i)).toBeInTheDocument()
   })
 
+  // Scenario: Visitor opens row actions
   it('opens the row actions menu with edit and delete items', async () => {
     const user = userEvent.setup()
     render(<VisitsDataTable />)

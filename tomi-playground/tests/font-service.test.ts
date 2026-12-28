@@ -25,6 +25,7 @@ describe('FontService', () => {
     service = new FontService(persistence)
   })
 
+  // Scenario: Default font when nothing is remembered
   it('loads Exo 2 when nothing is persisted', () => {
     const session = service.loadSession()
     expect(session.activeFont.id).toBe(DEFAULT_FONT_ID)

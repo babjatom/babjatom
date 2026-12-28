@@ -126,6 +126,7 @@ describe('Ask Tomi chat', () => {
     vi.restoreAllMocks()
   })
 
+  // Scenario: Empty chat shows starter prompts
   it('shows starter prompts on the empty state', async () => {
     const user = userEvent.setup()
     await openAskTomi(user)
@@ -223,6 +224,7 @@ describe('Ask Tomi chat', () => {
     expect(askTitleMesh?.className).toBe(playgroundTitleMesh?.className)
   })
 
+  // Scenario: Empty chat shows only Download CV and Schedule call on a phone
   it('shows only Download CV and Schedule call on a mobile viewport', () => {
     renderApp('/ask-tomi')
 
@@ -248,6 +250,7 @@ describe('Ask Tomi chat', () => {
     expect(starterHint.className).toMatch(/\bsm:block\b/)
   })
 
+  // Scenario: Empty chat does not show an inner scrollbar when content fits
   it('keeps empty chat without an inner scrollbar when starters fit and does not clip the heading', async () => {
     const user = userEvent.setup()
     await openAskTomi(user)
@@ -273,6 +276,7 @@ describe('Ask Tomi chat', () => {
     expect(conversation.className).not.toMatch(/bg-background/)
   })
 
+  // Scenario: Empty chat scrolls starter prompts when they do not fit
   it('scrolls empty starters when they do not fit the conversation area', async () => {
     const user = userEvent.setup()
     await openAskTomi(user)
@@ -307,6 +311,7 @@ describe('Ask Tomi chat', () => {
     ).toBeInTheDocument()
   })
 
+  // Scenario: Active chat scrolls inside the conversation area
   it('enables inner conversation scroll once chatting', async () => {
     const user = userEvent.setup()
     await openAskTomi(user)
@@ -324,6 +329,7 @@ describe('Ask Tomi chat', () => {
     expect(conversation.className).not.toMatch(/\bborder\b/)
   })
 
+  // Scenario: Empty chat centers starter prompts when they fit
   it('keeps starter prompts in the conversation area', async () => {
     const user = userEvent.setup()
     await openAskTomi(user)
@@ -336,6 +342,7 @@ describe('Ask Tomi chat', () => {
     expect(starter.closest('.max-w-3xl')).toBeTruthy()
   })
 
+  // Scenario: Active chat quiets the header and composer
   it('quiets the header and composer once chatting', async () => {
     const user = userEvent.setup()
     await openAskTomi(user)
@@ -371,6 +378,7 @@ describe('Ask Tomi chat', () => {
     ).toBeInTheDocument()
   })
 
+  // Scenario: Active chat uses a compact auto-growing composer
   it('uses a compact auto-growing composer once chatting', async () => {
     const user = userEvent.setup()
     await openAskTomi(user)
@@ -389,6 +397,7 @@ describe('Ask Tomi chat', () => {
     expect(composer.style.overflowY).toBe('hidden')
   })
 
+  // Scenario: Visitor sends a starter prompt
   it('sends a starter prompt and renders the answer', async () => {
     const user = userEvent.setup()
     await openAskTomi(user)
@@ -441,6 +450,7 @@ describe('Ask Tomi chat', () => {
     )
   })
 
+  // Scenario: Ask Tomi retries once when the first request never reaches the service
   it('retries once when the first chat request fails to reach the service', async () => {
     const user = userEvent.setup()
     const fetchMock = vi
@@ -466,6 +476,7 @@ describe('Ask Tomi chat', () => {
     expect(getChatRequestBody(1).question).toBe('What’s your tech stack?')
   })
 
+  // Scenario: Ask Tomi does not retry when the service returns an error status
   it('does not retry when the chat service returns an error status', async () => {
     const user = userEvent.setup()
     const fetchMock = vi.fn(async () =>
@@ -480,6 +491,7 @@ describe('Ask Tomi chat', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
+  // Scenario: Visitor submits a typed question
   it('submits a typed question from the composer', async () => {
     const user = userEvent.setup()
     await openAskTomi(user)
@@ -520,6 +532,7 @@ describe('Ask Tomi chat', () => {
     ).toBeInTheDocument()
   })
 
+  // Scenario: Follow-ups stay in the same conversation
   it('reuses the same session_id across messages in one conversation', async () => {
     const user = userEvent.setup()
     await openAskTomi(user)
@@ -554,6 +567,7 @@ describe('Ask Tomi chat', () => {
     })
   })
 
+  // Scenario: Visitor clears the chat
   it('clears the conversation', async () => {
     const user = userEvent.setup()
     await openAskTomi(user)
@@ -588,6 +602,7 @@ describe('Ask Tomi chat', () => {
     expect(sessionAfterClear).not.toBe(sessionBeforeClear)
   })
 
+  // Scenario: Visitor stops an in-flight answer
   it('stops an in-flight request', async () => {
     const user = userEvent.setup()
     vi.stubGlobal(
@@ -611,6 +626,7 @@ describe('Ask Tomi chat', () => {
     expect(await screen.findByText('Stopped.')).toBeInTheDocument()
   })
 
+  // Scenario: Visitor regenerates the latest answer
   it('regenerates the latest assistant answer', async () => {
     const user = userEvent.setup()
     const fetchMock = vi
@@ -648,6 +664,7 @@ describe('Ask Tomi chat', () => {
     expect(first.session_id).toBe(second.session_id)
   })
 
+  // Scenario: Visitor copies an answer
   it('copies the assistant answer to the clipboard', async () => {
     const user = userEvent.setup()
     const clipboardWrite = vi.fn(async () => undefined)
@@ -678,6 +695,7 @@ describe('Ask Tomi chat', () => {
     expect(await screen.findByText('Copied')).toBeInTheDocument()
   })
 
+  // Scenario: Schedule call chip shows open times
   it('shows open times and booking advice when Schedule call is chosen', async () => {
     const user = userEvent.setup()
     const fetchMock = vi.mocked(fetch)
@@ -751,6 +769,7 @@ describe('Ask Tomi chat', () => {
     expect(chatCalls).toHaveLength(0)
   })
 
+  // Scenario: Match to your JD is hidden on the public site
   it('hides Match to your JD on the public site', async () => {
     vi.stubEnv('DEV', false)
     const user = userEvent.setup()
@@ -767,6 +786,8 @@ describe('Ask Tomi chat', () => {
     ).not.toBeInTheDocument()
   })
 
+  // Scenario: Download CV chip lists the CV
+  // Scenario: Download CV chip lists Match to your JD in local development
   it('lists the CV when Download CV is opened', async () => {
     const user = userEvent.setup()
     await openAskTomi(user)
@@ -813,6 +834,7 @@ describe('Ask Tomi chat', () => {
     expect(screen.queryByText(/tomi is thinking/i)).not.toBeInTheDocument()
   })
 
+  // Scenario: Choosing Match to your JD opens a PDF or DOCX picker
   it('opens a PDF or DOCX picker when Match to your JD is chosen', async () => {
     const user = userEvent.setup()
     await openAskTomi(user)
@@ -833,6 +855,7 @@ describe('Ask Tomi chat', () => {
     expect(screen.queryByText(/tomi is thinking/i)).not.toBeInTheDocument()
   })
 
+  // Scenario: A readable job description shows a matched CV preview
   it('shows a matched CV preview after a readable job-description file', async () => {
     const user = userEvent.setup()
     const fetchMock = vi.mocked(fetch)
@@ -879,6 +902,7 @@ describe('Ask Tomi chat', () => {
     expect(downloadCvPdf).not.toHaveBeenCalled()
   })
 
+  // Scenario: A bad job-description file stays in chat as an error
   it('shows an error for a bad job-description file without calling the APIs', async () => {
     const user = userEvent.setup()
     vi.mocked(parseJdFile).mockRejectedValueOnce(
@@ -906,6 +930,7 @@ describe('Ask Tomi chat', () => {
     expect(downloadCvPdf).not.toHaveBeenCalled()
   })
 
+  // Scenario: Preview opens the matched CV in a new tab
   it('opens the matched CV in a new tab from Preview', async () => {
     const user = userEvent.setup()
     const fetchMock = vi.mocked(fetch)
@@ -941,6 +966,7 @@ describe('Ask Tomi chat', () => {
     })
   })
 
+  // Scenario: Choosing CV (PDF) starts a PDF download
   it.each([
     ['CV (PDF)', 'fullstack'],
   ] as const)(
@@ -965,6 +991,7 @@ describe('Ask Tomi chat', () => {
     },
   )
 
+  // Scenario: Pasting a Cal.com link previews slots
   it('previews slots for a Cal.com link without booking', async () => {
     const user = userEvent.setup()
     const fetchMock = vi.mocked(fetch)
@@ -1037,6 +1064,7 @@ describe('Ask Tomi chat', () => {
     expect(chatCalls).toHaveLength(0)
   })
 
+  // Scenario: Choosing a previewed slot books it
   it('books the chosen preview slot when the visitor replies with a number', async () => {
     const user = userEvent.setup()
     const fetchMock = vi.mocked(fetch)
@@ -1104,6 +1132,7 @@ describe('Ask Tomi chat', () => {
     expect(body.start).toBe('2026-09-23T06:00:00Z')
   })
 
+  // Scenario: Declining a schedule preview cancels
   it('cancels scheduling when the visitor replies no', async () => {
     const user = userEvent.setup()
     const fetchMock = vi.mocked(fetch)
@@ -1167,6 +1196,7 @@ describe('Ask Tomi chat', () => {
     ).toBeInTheDocument()
   })
 
+  // Scenario: Sidebar lists My chat
   it('lists the current chat in the sidebar', () => {
     const { container } = renderApp('/ask-tomi')
 
@@ -1189,6 +1219,7 @@ describe('Ask Tomi chat', () => {
     expect(screen.queryByRole('button', { name: 'Current chat' })).not.toBeInTheDocument()
   })
 
+  // Scenario: New chat keeps the previous conversation in the sidebar
   it('keeps the previous chat in the sidebar when starting a new one', async () => {
     const user = userEvent.setup()
     renderApp('/ask-tomi')
@@ -1222,6 +1253,7 @@ describe('Ask Tomi chat', () => {
     expect(getChatRequestBody(1).session_id).not.toBe(firstSession)
   })
 
+  // Scenario: Visitor opens a previous chat
   it('opens a previous chat and keeps that conversation', async () => {
     const user = userEvent.setup()
     const fetchMock = vi
@@ -1282,6 +1314,7 @@ describe('Ask Tomi chat', () => {
     expect(getChatRequestBody(2).question).toBe('Tell me more about that')
   })
 
+  // Scenario: Refresh restores chats from the last 30 minutes
   it('restores the open chat and the previous chat after refresh', async () => {
     const user = userEvent.setup()
     const fetchMock = vi
@@ -1325,6 +1358,7 @@ describe('Ask Tomi chat', () => {
     ).not.toBeInTheDocument()
   })
 
+  // Scenario: A chat idle for more than 30 minutes disappears
   it('drops a chat that has been idle for more than 30 minutes', async () => {
     const user = userEvent.setup()
     const first = renderApp('/ask-tomi')
@@ -1366,6 +1400,7 @@ describe('Ask Tomi chat', () => {
     ).not.toBeInTheDocument()
   })
 
+  // Scenario: New chat stops after three chats
   it('disables New chat after three chats', async () => {
     const user = userEvent.setup()
     renderApp('/ask-tomi')
@@ -1411,6 +1446,7 @@ describe('Ask Tomi chat', () => {
     ).toBeInTheDocument()
   })
 
+  // Scenario: Chat list stays on the Ask Tomi page
   it('hides the chat list away from Ask Tomi', async () => {
     const user = userEvent.setup()
     renderApp('/ask-tomi')

@@ -21,6 +21,8 @@ describe('Analytics page', () => {
     )
   })
 
+  // Scenario: Analytics sits after Ask Tomi and Theme Playground
+  // Scenario: Visitor opens Analytics
   it('is listed after Ask Tomi and Theme Playground', async () => {
     const user = userEvent.setup()
     renderApp('/ask-tomi')
@@ -44,6 +46,7 @@ describe('Analytics page', () => {
     expect(screen.getByRole('heading', { name: 'Analytics' })).toBeInTheDocument()
   })
 
+  // Scenario: Visitor opens Analytics
   // Scenario: Visitors section
   it('shows the site numbers of the last 7 days first', async () => {
     renderApp('/analytics')

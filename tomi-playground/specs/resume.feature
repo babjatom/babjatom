@@ -90,6 +90,7 @@ Feature: Resume
     When I close it, press Escape, or go back
     Then I should be on the home page without the radar
 
+  @untested
   Scenario: Radar fits the screen
     Given I have opened the live radar from the home page
     Then on a phone it should fill the screen

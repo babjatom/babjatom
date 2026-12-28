@@ -46,6 +46,8 @@ describe('babjatom shell navigation', () => {
     setViewport(1440, 900)
   })
 
+  // Scenario: Other pages keep the sidebar
+  // Scenario: Flood monitor leaves this site
   it('renders Ask Tomi with the sidebar pages nav', () => {
     renderApp('/ask-tomi')
     expect(screen.getByRole('heading', { name: 'Ask Tomi' })).toBeInTheDocument()
@@ -77,6 +79,7 @@ describe('babjatom shell navigation', () => {
     expect(screen.getByTestId('maze-light-background')).toBeInTheDocument()
   })
 
+  // Scenario: Shell shows the TB logo
   it('shows the TB logo in the sidebar brand and as the favicon', () => {
     renderApp('/ask-tomi')
     expect(screen.getByRole('img', { name: 'TB logo' })).toBeInTheDocument()
@@ -86,6 +89,7 @@ describe('babjatom shell navigation', () => {
     expect(favicon).toContain('M170 428 L252 510 L170 592')
   })
 
+  // Scenario: Ambient maze light stays decorative
   it('keeps the ambient maze light behind content and non-interactive', () => {
     renderApp('/ask-tomi')
     const canvas = screen.getByTestId('maze-light-background')
@@ -95,6 +99,7 @@ describe('babjatom shell navigation', () => {
     expect(canvas).toHaveClass('z-0')
   })
 
+  // Scenario: Desktop starts with maximum maze density
   it('starts the ambient maze at maximum density on desktop', () => {
     renderApp('/ask-tomi')
     const canvas = screen.getByTestId('maze-light-background')
@@ -104,6 +109,7 @@ describe('babjatom shell navigation', () => {
     expect(canvas).toHaveAttribute('data-maze-rows', String(maxGrid.rows))
   })
 
+  // Scenario: Ambient maze uses a taller grid on a tall phone
   it('uses a taller maze grid on a tall phone viewport', () => {
     setViewport(390, 844)
     renderApp('/ask-tomi')
@@ -117,6 +123,7 @@ describe('babjatom shell navigation', () => {
     })
   })
 
+  // Scenario: Mobile maze is half as dense as the preference
   it('halves maze density on a tall phone viewport', () => {
     setViewport(390, 844)
     renderApp('/ask-tomi')
@@ -130,6 +137,7 @@ describe('babjatom shell navigation', () => {
     expect(expected.cols * expected.rows).toBeLessThan(fullCols * fullRows)
   })
 
+  // Scenario: Ambient maze light uses the same slow speed on mobile and desktop
   it('uses the same ambient maze light speed on a tall phone as on desktop', () => {
     setViewport(390, 844)
     renderApp('/ask-tomi')
@@ -141,6 +149,7 @@ describe('babjatom shell navigation', () => {
     expect(mazeLightSpeedPxPerSec(390)).toBe(mazeLightSpeedPxPerSec(1440))
   })
 
+  // Scenario: Ambient maze regenerates when the viewport is resized
   it('regenerates the maze grid when resized to a tall phone shape', async () => {
     renderApp('/ask-tomi')
     const canvas = screen.getByTestId('maze-light-background')
@@ -157,6 +166,7 @@ describe('babjatom shell navigation', () => {
     })
   })
 
+  // Scenario: Ambient maze pauses when the tab is hidden
   it('pauses the ambient maze when the tab is hidden', async () => {
     const ctx = {
       setTransform: vi.fn(),
@@ -204,6 +214,7 @@ describe('babjatom shell navigation', () => {
     })
   })
 
+  // Scenario: Ambient IFS stays decorative
   it('keeps the ambient IFS behind content and non-interactive', () => {
     window.localStorage.setItem('tomi-playground:ambient-background', 'ifs')
     renderApp('/ask-tomi')
@@ -222,6 +233,7 @@ describe('babjatom shell navigation', () => {
     expect(screen.queryByTestId('maze-light-background')).not.toBeInTheDocument()
   })
 
+  // Scenario: Mobile pages menu starts collapsed
   it('keeps the pages menu collapsed on mobile viewports', async () => {
     const user = userEvent.setup()
     setMatchMediaMatches(true)
@@ -234,6 +246,7 @@ describe('babjatom shell navigation', () => {
     expect(screen.getByRole('navigation', { name: /pages/i })).toBeInTheDocument()
   })
 
+  // Scenario: Visitor dismisses the mobile menu by tapping outside
   it('dismisses the mobile menu when tapping outside', async () => {
     const user = userEvent.setup()
     setMatchMediaMatches(true)
@@ -261,6 +274,8 @@ describe('babjatom shell navigation', () => {
     expect(screen.queryByRole('navigation', { name: /pages/i })).not.toBeInTheDocument()
   })
 
+  // Scenario: Visitor opens Theme Playground from the pages menu
+  // Scenario: Showcase and visits table are on the page
   it('navigates to the theme playground route', async () => {
     const user = userEvent.setup()
     renderApp('/ask-tomi')
@@ -273,6 +288,7 @@ describe('babjatom shell navigation', () => {
     expect(screen.getByText(/recent visits/i)).toBeInTheDocument()
   })
 
+  // Scenario: Visitor opens Ask Tomi from the pages menu
   it('navigates to Ask Tomi from the pages menu', async () => {
     const user = userEvent.setup()
     renderApp('/ask-tomi')
@@ -302,6 +318,7 @@ describe('babjatom shell navigation', () => {
     expect(screen.queryByText(/coming soon/i)).not.toBeInTheDocument()
   })
 
+  // Scenario: Legacy Ask Tomi URL opens Ask Tomi
   it('redirects the legacy Ask Tomi URL', () => {
     renderApp('/tomi-ai')
 
@@ -310,6 +327,8 @@ describe('babjatom shell navigation', () => {
     expect(screen.getByLabelText('Question')).toBeInTheDocument()
   })
 
+  // Scenario: Visitor selects a preset theme
+  // Scenario: Logo and favicon follow the theme
   it('switches themes from Theme Playground', async () => {
     const user = userEvent.setup()
     renderApp('/ask-tomi')
@@ -335,6 +354,7 @@ describe('babjatom shell navigation', () => {
     })
   })
 
+  // Scenario: Visitor generates a random theme
   it('generates a random theme and persists it', async () => {
     const user = userEvent.setup()
     renderApp('/ask-tomi')
@@ -355,6 +375,7 @@ describe('babjatom shell navigation', () => {
     ).toContain(themeId)
   })
 
+  // Scenario: Visitor selects a font preset
   it('switches fonts from Theme Playground and persists them', async () => {
     const user = userEvent.setup()
     renderApp('/ask-tomi')
@@ -373,6 +394,7 @@ describe('babjatom shell navigation', () => {
     expect(track).toHaveBeenCalledWith('Font Selected', { font_id: 'classic' })
   })
 
+  // Scenario: Font choice survives a theme change
   it('keeps the selected font when switching themes', async () => {
     const user = userEvent.setup()
     renderApp('/ask-tomi')
@@ -389,6 +411,8 @@ describe('babjatom shell navigation', () => {
     expect(document.documentElement.dataset.font).toBe('classic')
   })
 
+  // Scenario: Theme and font controls sit above typography
+  // Scenario: Theme Playground shows typography for the active font
   it('shows theme and font controls above typography on Theme Playground', async () => {
     const user = userEvent.setup()
     renderApp('/ask-tomi')
@@ -423,6 +447,10 @@ describe('babjatom shell navigation', () => {
     ).toBeInTheDocument()
   })
 
+  // Scenario: Background controls sit above theme and font controls
+  // Scenario: Maze settings show when Maze is selected
+  // Scenario: Visitor changes maze density and visibility
+  // Scenario: Visitor regenerates the maze
   it('shows background controls before themes and settings when Maze is on', async () => {
     const user = userEvent.setup()
     renderApp('/ask-tomi')
@@ -492,6 +520,7 @@ describe('babjatom shell navigation', () => {
     })
   })
 
+  // Scenario: IFS settings show when IFS is selected
   it('shows IFS background and shared settings when IFS is selected', async () => {
     const user = userEvent.setup()
     renderApp('/ask-tomi')
@@ -527,6 +556,8 @@ describe('babjatom shell navigation', () => {
     ).toBeInTheDocument()
   })
 
+  // Scenario: Visitor switches IFS variant
+  // Scenario: IFS variant sticks after reload
   it('switches IFS variants and persists the choice', async () => {
     const user = userEvent.setup()
     const { unmount } = renderApp('/ask-tomi')
@@ -566,6 +597,7 @@ describe('babjatom shell navigation', () => {
     )
   })
 
+  // Scenario: Visitor turns the background off
   it('hides ambient backgrounds when None is selected', async () => {
     const user = userEvent.setup()
     renderApp('/ask-tomi')
@@ -594,6 +626,7 @@ describe('babjatom shell navigation', () => {
     ).toBeInTheDocument()
   })
 
+  // Scenario: Background and maze preferences stick after reload
   it('persists background and maze prefs across remount', async () => {
     const user = userEvent.setup()
     const { unmount } = renderApp('/ask-tomi')
