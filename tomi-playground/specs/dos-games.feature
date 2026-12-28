@@ -56,6 +56,7 @@ Feature: Dos games
     When I play Doom
     Then I should see guidance about capturing the mouse
 
+  @untested
   Scenario: Saved progress persists across visits
     Given I am playing Wolfenstein 3D with auto-save enabled
     When I leave Dos games and open it again

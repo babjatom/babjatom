@@ -16,6 +16,7 @@ describe('My agents page', () => {
     setMatchMediaMatches(false)
   })
 
+  // Scenario: Visitor opens My agents
   it('opens from the pages menu and lists the roles in order', async () => {
     const user = userEvent.setup()
     renderApp('/ask-tomi')
@@ -31,6 +32,7 @@ describe('My agents page', () => {
     expect(screen.getByText(/last checked in \w+ \d{4}/i)).toBeInTheDocument()
   })
 
+  // Scenario: Each card introduces one agent
   it.each([
     ['CTO', 'Claude Fable 5.2', 'by Anthropic', ['Claude logo']],
     ['Graphic designer', 'GPT Image 2.6 Sunburst', 'by OpenAI', ['OpenAI logo']],

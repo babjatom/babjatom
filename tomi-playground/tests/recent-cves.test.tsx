@@ -130,6 +130,10 @@ describe('Recent CVEs page', () => {
     vi.unstubAllGlobals()
   })
 
+  // Scenario: Visitor opens Recent CVEs
+  // Scenario: All shows every new CVE
+  // Scenario: Each CVE shows the main facts
+  // Scenario: Rejected CVEs are left out
   it('opens from the pages menu and lists the newest CVEs with their main facts', async () => {
     const user = userEvent.setup()
     renderApp('/ask-tomi')
@@ -164,6 +168,7 @@ describe('Recent CVEs page', () => {
     expect(screen.queryByText(id(3))).not.toBeInTheDocument()
   })
 
+  // Scenario: Most popular shows dangerous CVEs that get attention now
   it('ranks dangerous CVEs by sightings in Most popular', async () => {
     renderApp('/cves')
     const popular = await findColumn('Most popular')
@@ -203,6 +208,7 @@ describe('Recent CVEs page', () => {
     expect(popular.queryByText('Used in attacks')).not.toBeInTheDocument()
   })
 
+  // Scenario: Visitor loads older CVEs
   it('adds older CVEs to one column with Show more until none are left', async () => {
     const user = userEvent.setup()
     renderApp('/cves')
@@ -220,6 +226,7 @@ describe('Recent CVEs page', () => {
     expect(all.getAllByRole('listitem')).toHaveLength(9)
   })
 
+  // Scenario: Visitor filters by technology
   it('filters both columns with one row of technology chips', async () => {
     const user = userEvent.setup()
     renderApp('/cves')
@@ -282,6 +289,7 @@ describe('Recent CVEs page', () => {
     }
   })
 
+  // Scenario: No popular CVE matches the technology
   it('says when no CVE matches the technology', async () => {
     const user = userEvent.setup()
     renderApp('/cves')
@@ -292,6 +300,7 @@ describe('Recent CVEs page', () => {
     expect(await screen.findByText('No CVE found for Redis.')).toBeInTheDocument()
   })
 
+  // Scenario: A column cannot load
   it('says when the CVEs did not load and lets the visitor try again', async () => {
     const user = userEvent.setup()
     const serve = fetchMock.getMockImplementation()!
