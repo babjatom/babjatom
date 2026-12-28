@@ -45,8 +45,9 @@ export function PrivacyPage() {
           Resume that you see, contact and project links, theme and font
           choices, background and maze settings, Ask Tomi chips, composer, and
           send/result events, Recent CVEs filters and opened CVEs, My agents
-          source links, and Dos games play sessions. Events go to Mixpanel’s EU
-          endpoint. Without a configured token, tracking stays off.
+          source links, use of the plane stats on Analytics, and Dos games play
+          sessions. Events go to Mixpanel’s EU endpoint. Without a configured
+          token, tracking stays off.
         </p>
 
         <p>
