@@ -23,6 +23,7 @@ describe('theme domain', () => {
     expect(ember.tokens).toEqual(seeded.tokens)
   })
 
+  // Scenario: Visitor generates a random theme
   it('always changes the radius when it knows the current one', () => {
     for (let seed = 0; seed < 50; seed += 1) {
       expect(generateRandomTheme(seed, '1rem').tokens.radius).not.toBe('1rem')

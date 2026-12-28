@@ -30,6 +30,7 @@ describe('Resume home page', () => {
     vi.mocked(downloadCvPdf).mockClear()
   })
 
+  // Scenario: Visitor sees the introduction
   it('introduces Tomi with contact links and the resume download', async () => {
     const user = userEvent.setup()
     renderApp()
@@ -63,6 +64,7 @@ describe('Resume home page', () => {
     expect(downloadCvPdf).toHaveBeenCalledWith('fullstack')
   })
 
+  // Scenario: Home is the Resume with the pages in a hamburger menu
   it('keeps the pages in a hamburger menu, without sidebar or background', async () => {
     const user = userEvent.setup()
     renderApp()
@@ -90,6 +92,7 @@ describe('Resume home page', () => {
     expect(window.location.pathname).toBe('/analytics')
   })
 
+  // Scenario: Visitor changes the theme with the dice
   it('switches to a random theme with the dice', async () => {
     const user = userEvent.setup()
     renderApp()
@@ -104,6 +107,8 @@ describe('Resume home page', () => {
     expect(document.documentElement.dataset.theme).toMatch(/^random-/)
   })
 
+  // Scenario: Visitor changes the design style on the home page
+  // Scenario: Design style survives the dice
   it('switches the design style from the header and keeps it with the dice', async () => {
     const user = userEvent.setup()
     renderApp()
@@ -121,6 +126,7 @@ describe('Resume home page', () => {
     expect(document.documentElement.dataset.style).toBe('glass')
   })
 
+  // Scenario: Visitor opens the contact panel
   it('opens and closes the contact panel', async () => {
     const user = userEvent.setup()
     renderApp()
@@ -170,6 +176,7 @@ describe('Resume home page', () => {
     }
   })
 
+  // Scenario: Visitor asks from the contact panel
   it('sends a question from the panel and shows the answer on Ask Tomi', async () => {
     const user = userEvent.setup()
     vi.mocked(askTomiChat).mockResolvedValue('Mostly React and Go.')
@@ -194,6 +201,7 @@ describe('Resume home page', () => {
     ).toBeInTheDocument()
   })
 
+  // Scenario: Visitor sees the tech carousel
   it('names each tool once for screen readers', () => {
     renderApp()
     const carousel = screen.getByRole('region', { name: 'Tech I use' })
@@ -204,6 +212,9 @@ describe('Resume home page', () => {
     ).toEqual(TECH_LOGOS.map((logo) => logo.name))
   })
 
+  // Scenario: Visitor sees the projects
+  // Scenario: Visitor sees the Plots and PropertyGuru apps
+  // Scenario: Visitor opens a project description
   it('lists the projects and opens a description in place', async () => {
     const user = userEvent.setup()
     renderApp()
@@ -243,6 +254,7 @@ describe('Resume home page', () => {
     expect(details).toHaveAttribute('open')
   })
 
+  // Scenario: Visitor sees the live radar on its project card
   it('shows the live radar on the ADS-B card', () => {
     renderApp()
     const radar = screen.getByTitle('Live ADS-B radar')
@@ -250,6 +262,7 @@ describe('Resume home page', () => {
     expect(radar).toHaveClass('pointer-events-none')
   })
 
+  // Scenario: Visitor sees the Elitebrains and Rabbit Care websites
   it.each([
     ['Elitebrains', 'Elitebrains website: home page'],
     [
@@ -262,6 +275,7 @@ describe('Resume home page', () => {
     expect(project.getByRole('img')).toHaveAttribute('alt', alt)
   })
 
+  // Scenario: Visitor opens a product from its project
   it.each([
     [
       'plots',
@@ -316,6 +330,7 @@ describe('Resume home page', () => {
     }
   })
 
+  // Scenario: Visitor opens the live radar over the home page
   it.each(['Open the live radar', 'Open the radar'])(
     'opens the usable radar over the page from "%s" and closes it',
     async (name) => {
@@ -335,6 +350,7 @@ describe('Resume home page', () => {
     },
   )
 
+  // Scenario: Visitor opens the live radar over the home page
   it('closes the radar with Escape and with Back', async () => {
     const user = userEvent.setup()
     renderApp()
@@ -354,6 +370,7 @@ describe('Resume home page', () => {
     expect(window.location.pathname).toBe('/')
   })
 
+  // Scenario: Unknown address opens the Resume
   it('sends unknown addresses to the Resume', () => {
     renderApp('/nope')
     expect(window.location.pathname).toBe('/')
@@ -362,6 +379,7 @@ describe('Resume home page', () => {
     ).toBeInTheDocument()
   })
 
+  // Scenario: Shared links describe the page
   it('titles the Resume and Ask Tomi separately', () => {
     expect(indexHtml).toContain(
       '<title>Tomas Babjak, Senior Full-stack Engineer</title>',

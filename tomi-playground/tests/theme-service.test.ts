@@ -32,6 +32,7 @@ describe('ThemeService', () => {
     service = new ThemeService(persistence)
   })
 
+  // Scenario: Default theme when nothing is remembered
   it('loads the default theme when nothing is persisted', () => {
     const session = service.loadSession()
     expect(session.activeTheme.id).toBe(DEFAULT_THEME_ID)

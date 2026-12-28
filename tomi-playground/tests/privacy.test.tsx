@@ -17,6 +17,7 @@ describe('Privacy page', () => {
     vi.mocked(track).mockClear()
   })
 
+  // Scenario: Privacy is reachable from the shell
   it('links Privacy from the shell and discloses hosting, Ask Tomi, and the profile pixel', async () => {
     const user = userEvent.setup()
     const { container } = renderApp('/ask-tomi')
@@ -67,6 +68,7 @@ describe('Privacy page', () => {
     })
   })
 
+  // Scenario: Privacy is reachable from Ask Tomi
   it('is reachable from Ask Tomi composer disclosure', async () => {
     const user = userEvent.setup()
     const { container } = renderApp('/ask-tomi')

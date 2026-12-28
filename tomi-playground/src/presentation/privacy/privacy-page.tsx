@@ -6,7 +6,7 @@ import { isTrackingOff, setTrackingOff } from '@/infrastructure/analytics'
 function TrackingSwitch() {
   const [recording, setRecording] = useState(() => !isTrackingOff())
   return (
-    <div className="flex items-center justify-between gap-4 rounded-xl border bg-card p-4 text-card-foreground">
+    <div data-surface="card" className="flex items-center justify-between gap-4 rounded-xl border bg-card p-4 text-card-foreground">
       <div className="space-y-1.5">
         <Label htmlFor="record-visits">Record my visits</Label>
         <p id="record-visits-hint" className="text-muted-foreground">

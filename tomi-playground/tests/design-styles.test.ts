@@ -16,6 +16,7 @@ function createService(saved: string | null) {
 }
 
 describe('design styles', () => {
+  // Scenario: Original style when nothing is remembered
   it('starts with Original when nothing or something unknown is saved', () => {
     expect(createService(null).loadActiveStyle().id).toBe('original')
     expect(createService('gone').loadActiveStyle().id).toBe('original')
