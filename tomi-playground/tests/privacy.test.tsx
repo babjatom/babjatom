@@ -32,6 +32,9 @@ describe('Privacy page', () => {
     expect(
       screen.getByText(/Mixpanel product analytics/i),
     ).toHaveTextContent(/parts of the Resume that you see.*opened CVEs.*Dos games play sessions/)
+    expect(screen.getByText(/small visit counter/i)).toHaveTextContent(
+      /homepage-stats.*does not save your IP address/,
+    )
     expect(
       screen.getByText(/the playground is hosted on GitHub Pages/i),
     ).toBeInTheDocument()
