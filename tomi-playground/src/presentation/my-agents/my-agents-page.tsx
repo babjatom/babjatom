@@ -1,4 +1,5 @@
 import { ExternalLink } from 'lucide-react'
+import { track } from '@/infrastructure/analytics'
 import { cn } from '@/lib/utils'
 import { Reveal } from '@/presentation/shared/reveal'
 import { type Agent, agents, MODELS_CHECKED } from './agents'
@@ -63,6 +64,7 @@ function AgentCard({ agent }: { agent: Agent }) {
           target="_blank"
           rel="noreferrer"
           title="Opens in a new tab"
+          onClick={() => track('Agent Source Clicked', { agent_id: agent.id })}
           className="mt-auto inline-flex items-center gap-1.5 self-start text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
         >
           Source: {agent.source.label}

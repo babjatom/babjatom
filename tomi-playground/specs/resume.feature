@@ -93,7 +93,8 @@ Feature: Resume
   Scenario: Radar fits the screen
     Given I have opened the live radar from the home page
     Then on a phone it should fill the screen
-    And on a larger screen it should show inside an iPhone with the page blurred around it
+    And on a larger screen it should show in a popup over at least three quarters of the screen
+    And the page around the popup should be blurred
 
   Scenario: Shared links describe the page
     When I share the home page

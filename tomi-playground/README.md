@@ -15,7 +15,7 @@ The routes are:
 - `/ask-tomi`: Ask Tomi chat
 - `/adsb-radar`: live ADS-B radar with a fullscreen link to adsb.tomibabjak.dev
 - `/theme-playground`: component showcase and visits table
-- `/analytics`: visits table plus area, bar, line, pie, radar, radial, and tooltip charts
+- `/analytics`: visitors of this site from the [visit counter](../site-stats-worker/README.md). In development, Vite forwards `/site-stats` to it.
 - `/dos-games`: curated shareware/freeware DOS games in-browser
 - `/cves`: dangerous CVEs with the most sightings in a year (CIRCL, CISA) next to all newly published CVEs, with technology chips
 - `/my-agents`: one card per role with the AI model that fits it best
@@ -211,12 +211,19 @@ You can reuse those layers without the UI.
 ## Analytics
 
 Mixpanel tracks anonymous product interactions when `VITE_MIXPANEL_TOKEN` has a value.
-Those interactions are page views, navigation, theme choices, font choices, and Ask Tomi send and result events.
+Those interactions are page views, navigation, use of the Resume, theme choices, font choices, Ask Tomi send and result events, use of Recent CVEs and My agents, and Dos games sessions.
+`src/infrastructure/analytics.ts` lists every event and its properties.
+A visitor can turn analytics off for one browser on the Privacy page.
 When you develop on your machine, copy `.env.example` to `.env`.
 If `VITE_MIXPANEL_TOKEN` has no value, analytics does nothing.
 
 The GitHub Pages deploy workflow injects `secrets.VITE_MIXPANEL_TOKEN` into the production build.
 The public site then sends events to the EU API host for Mixpanel.
+
+The Analytics page does not read Mixpanel, because its free plan has no query API.
+`src/infrastructure/site-stats-api.ts` counts page views in the `homepage-stats` Worker and reads the totals from it.
+The links in the CV end with `?utm_source=cv`, so the counter and Mixpanel know visitors who come from the CV.
+The counter runs only on `tomibabjak.dev`, and it obeys the same switch on the Privacy page.
 
 ## Deployment
 

@@ -8,6 +8,7 @@ import { GLOBE_CITIES, GLOBE_DOTS } from './globe-dots'
 import { ProjectCard } from './project-card'
 import { RESUME_LINKS, RESUME_PROJECTS } from './resume-content'
 import { TechCarousel } from './tech-carousel'
+import { useSectionView } from './use-section-view'
 
 const YEAR = new Date().getFullYear()
 
@@ -41,7 +42,7 @@ function SocialLink({
       rel="noreferrer"
       aria-label={label}
       title={label}
-      onClick={() => track('Resume Link Clicked', { link })}
+      onClick={() => track('Resume Link Clicked', { link, source: 'intro' })}
       className="rounded-sm text-foreground/75 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
     >
       <svg
@@ -96,7 +97,7 @@ function CvCard() {
       type="button"
       aria-label="Download complete resume"
       onClick={() => {
-        track('Resume Link Clicked', { link: 'download_cv' })
+        track('Resume Link Clicked', { link: 'download_cv', source: 'intro' })
         downloadCvPdf('fullstack')
       }}
       className="resume-card group relative flex h-[8.125rem] cursor-pointer flex-col items-start justify-between overflow-hidden rounded-(--resume-card-radius) px-6 py-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -138,6 +139,7 @@ function CvCard() {
 }
 
 export function ResumePage() {
+  const aboutEndRef = useSectionView<HTMLParagraphElement>('about')
   return (
     <div className="mx-auto flex w-full max-w-[45rem] flex-col gap-10 pt-2">
       <div className="animate-rise grid gap-4 sm:grid-cols-[1.54fr_1fr]">
@@ -159,12 +161,17 @@ export function ResumePage() {
           on AWS and GCP, using Claude Code and experimenting with open-source
           LLMs.
         </p>
-        <p className="mt-4 text-lg leading-relaxed text-foreground/85">
+        <p
+          ref={aboutEndRef}
+          className="mt-4 text-lg leading-relaxed text-foreground/85"
+        >
           Reach me via{' '}
           <a
             href={RESUME_LINKS.email}
             className={inlineLinkClassName}
-            onClick={() => track('Resume Link Clicked', { link: 'email' })}
+            onClick={() =>
+              track('Resume Link Clicked', { link: 'email', source: 'about' })
+            }
           >
             <Mail className="h-4 w-4 self-center" aria-hidden />
             email
@@ -175,7 +182,12 @@ export function ResumePage() {
             target="_blank"
             rel="noreferrer"
             className={inlineLinkClassName}
-            onClick={() => track('Resume Link Clicked', { link: 'book_call' })}
+            onClick={() =>
+              track('Resume Link Clicked', {
+                link: 'book_call',
+                source: 'about',
+              })
+            }
           >
             <Calendar className="h-4 w-4 self-center" aria-hidden />
             book a call

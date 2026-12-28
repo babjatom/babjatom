@@ -1,0 +1,21 @@
+{
+  "name": "homepage-stats",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "homepage-stats",
+      "database_id": "e628ed2f-271d-418e-95cf-55beca4ec622"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "LIMITER",
+      "namespace_id": "4100",
+      "simple": { "limit": 60, "period": 60 }
+    }
+  ]
+}

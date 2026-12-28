@@ -111,19 +111,46 @@ describe('Resume home page', () => {
     expect(screen.queryByRole('region', { name: 'Contact Tomi' })).toBeNull()
     expect(pill.childElementCount).toBe(0)
 
+    vi.mocked(track).mockClear()
     await user.click(pill)
     expect(pill.querySelector('svg')).not.toBeNull()
+    expect(track).toHaveBeenCalledWith('Contact Panel Opened', {})
     const panel = within(screen.getByRole('region', { name: 'Contact Tomi' }))
     expect(panel.getByRole('link', { name: 'Book a call' })).toBeInTheDocument()
     expect(panel.getByRole('link', { name: 'Email me' })).toBeInTheDocument()
     expect(panel.getByLabelText('Ask me anything')).toBeInTheDocument()
 
+    await user.click(pill)
+    expect(screen.queryByRole('region', { name: 'Contact Tomi' })).toBeNull()
+    expect(
+      vi.mocked(track).mock.calls.filter(([event]) => event === 'Contact Panel Opened'),
+    ).toHaveLength(1)
+
+    await user.click(pill)
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('region', { name: 'Contact Tomi' })).toBeNull()
 
     await user.click(pill)
     await user.click(screen.getByRole('heading', { level: 1 }))
     expect(screen.queryByRole('region', { name: 'Contact Tomi' })).toBeNull()
+  })
+
+  it('records which contact link was used, and where', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    await user.click(screen.getByRole('button', { name: 'Book a call or ask me' }))
+    for (const [name, link, source] of [
+      ['LinkedIn', 'linkedin', 'intro'],
+      ['email', 'email', 'about'],
+      ['book a call', 'book_call', 'about'],
+      ['Email me', 'email', 'contact_panel'],
+      ['Book a call', 'book_call', 'contact_panel'],
+    ] as const) {
+      const pill = screen.getByRole('button', { name: 'Book a call or ask me' })
+      if (pill.getAttribute('aria-expanded') === 'false') await user.click(pill)
+      await user.click(screen.getByRole('link', { name }))
+      expect(track).toHaveBeenLastCalledWith('Resume Link Clicked', { link, source })
+    }
   })
 
   it('sends a question from the panel and shows the answer on Ask Tomi', async () => {
