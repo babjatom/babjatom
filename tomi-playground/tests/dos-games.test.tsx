@@ -44,6 +44,7 @@ describe('Dos games page', () => {
     })
   })
 
+  // Scenario: Dos games appears in the pages menu
   it('lists Dos games in the pages menu', () => {
     renderApp('/ask-tomi')
     const pagesNav = screen.getByRole('navigation', { name: /pages/i })
@@ -52,6 +53,7 @@ describe('Dos games page', () => {
     ).toBeInTheDocument()
   })
 
+  // Scenario: Visitor opens the Dos games catalog
   it('shows the catalog with all games and their shareware/freeware credits', async () => {
     const user = userEvent.setup()
     renderApp('/ask-tomi')
@@ -80,6 +82,7 @@ describe('Dos games page', () => {
     ).toBeInTheDocument()
   })
 
+  // Scenario: Games look like the projects on the Resume
   it('shows a picture and the year on every game card', () => {
     renderApp('/dos-games')
     for (const [title, picture, year] of [
@@ -94,6 +97,7 @@ describe('Dos games page', () => {
     }
   })
 
+  // Scenario: Visitor starts a game from its picture
   it('starts a game from its picture', async () => {
     const user = userEvent.setup()
     renderApp('/dos-games')
@@ -105,6 +109,7 @@ describe('Dos games page', () => {
     expect(card.closest('li')).toHaveClass('lg:col-span-2')
   })
 
+  // Scenario: Visitor starts Wolfenstein 3D
   it('starts Wolfenstein 3D in the DOS player and can return to the catalog', async () => {
     const user = userEvent.setup()
     renderApp('/ask-tomi')
@@ -200,6 +205,7 @@ describe('Dos games page', () => {
     ])
   })
 
+  // Scenario: Visitor starts Doom
   it('starts Doom in the DOS player and can return to the catalog', async () => {
     const user = userEvent.setup()
     renderApp('/ask-tomi')
@@ -226,6 +232,7 @@ describe('Dos games page', () => {
     expect(screen.getByRole('button', { name: 'Play Doom' })).toBeInTheDocument()
   })
 
+  // Scenario: Doom uses the mouse on desktop
   it('shows mouse capture guidance when playing Doom on desktop', async () => {
     const user = userEvent.setup()
     renderApp('/ask-tomi')
@@ -259,6 +266,7 @@ describe('Dos games page', () => {
     })
   })
 
+  // Scenario: Phone play uses a slide stick for movement
   it('disables pointer lock on a mobile viewport', async () => {
     const user = userEvent.setup()
     setMatchMediaMatches(true)

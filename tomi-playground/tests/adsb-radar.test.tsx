@@ -13,6 +13,7 @@ describe('ADS-B radar page', () => {
     window.localStorage.clear()
   })
 
+  // Scenario: Visitor opens ADS-B radar
   it('opens from the pages menu with an embedded radar and a fullscreen link', async () => {
     const user = userEvent.setup()
     renderApp('/ask-tomi')

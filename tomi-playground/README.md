@@ -110,9 +110,10 @@ flowchart LR
 
 The spec comes first and stays the contract.
 Tests encode the scenarios.
+`pnpm test` fails if a scenario has no test.
 The implementation makes the tests pass.
 A merge waits until CI passes `pnpm lint`, `pnpm test`, and `pnpm build`.
-See [`specs/README.md`](specs/README.md) for the workflow and the spec to test file mapping.
+See [`specs/README.md`](specs/README.md) for the workflow and how tests link to scenarios.
 
 ## Adding a Theme
 

@@ -18,7 +18,7 @@ Run from `tomi-playground/` (Node 22, pnpm):
 
 ## Rules
 
-- Visitor-facing behavior starts in [`specs/*.feature`](tomi-playground/specs/README.md). Update the scenario, then the test, then the code.
+- Visitor-facing behavior starts in [`specs/*.feature`](tomi-playground/specs/README.md). Update the scenario, then the test, then the code. Put `// Scenario: <name>` above the test, or `pnpm check` fails.
 - To add, rename or remove a page, change `src/App.tsx`, the `pages` array in `src/presentation/shell/app-shell.tsx`, the navigation tests and the route list in `tomi-playground/README.md` together.
 - Tag unfinished scenarios `@wip` and keep them out of the menu.
 - Put UI in `src/presentation/<feature>/`. Reuse the CSS-variable themes instead of fixed colors.

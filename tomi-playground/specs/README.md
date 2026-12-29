@@ -20,19 +20,18 @@ These files are not run by Cucumber. They are for humans and agents. Do not add 
 - Prefer `Given` / `When` / `Then`. `And` / `But` are fine. Skip `Background` unless every scenario shares the same setup.
 - Name scenarios by outcome (`Visitor submits a typed question`), not by implementation (`POST /chat`).
 
-## Mapping
+## Link to tests
 
-| Spec | Executable tests |
-| --- | --- |
-| `shell.feature` | `tests/app.test.tsx`, `tests/maze.test.ts`, `tests/ifs.test.ts` |
-| `resume.feature` | `tests/resume.test.tsx` |
-| `themes.feature` | `tests/app.test.tsx`, `tests/theme-service.test.ts`, `tests/theme-domain.test.ts` |
-| `fonts.feature` | `tests/app.test.tsx`, `tests/font-service.test.ts`, `tests/font-domain.test.ts`, `tests/apply-font.test.ts` |
-| `theme-playground.feature` | `tests/app.test.tsx`, `tests/visits-data-table.test.tsx`, `tests/maze-prefs.test.ts` |
-| `analytics.feature` | `tests/analytics.test.tsx`, `tests/site-stats.test.ts`, `tests/site-stats-worker.test.ts` |
-| `ask-tomi.feature` | `tests/ask-tomi.test.tsx`, `tests/parse-jd-file.test.ts`, `tests/tomi-cv-match-api.test.ts`, `tests/print-matched-cv.test.ts` |
-| `dos-games.feature` | `tests/dos-games.test.tsx`, `tests/app.test.tsx` |
-| `adsb-radar.feature` | `tests/adsb-radar.test.tsx`, `tests/app.test.tsx` |
-| `recent-cves.feature` | `tests/recent-cves.test.tsx`, `tests/cve.test.ts` |
-| `my-agents.feature` | `tests/my-agents.test.tsx` |
-| `privacy.feature` | `tests/privacy.test.tsx`, `tests/site-stats.test.ts` |
+Put the scenario name in a comment directly above the test that covers it. One test can cover several scenarios, and one scenario can have several tests.
+
+```ts
+// Scenario: Visitor opens Analytics
+it('shows the visitor numbers', () => {
+```
+
+`tests/specs.test.ts` fails when a scenario has no test, or when a comment names a scenario that does not exist. It checks only that the link exists, so make sure the test really covers the steps.
+
+Two tags let a scenario pass without a test:
+
+- `@wip`: the feature is not finished.
+- `@untested`: the feature works, but only a real browser can check it. Remove the tag when you add a test.
