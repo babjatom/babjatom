@@ -38,6 +38,7 @@ export const DropdownMenuSubContent = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DropdownMenuPrimitive.SubContent
     ref={ref}
+    data-surface="panel"
     className={cn(
       'z-50 min-w-[8rem] overflow-hidden rounded-md border bg-popover bg-background p-1 text-foreground shadow-lg',
       className,
@@ -56,6 +57,7 @@ export const DropdownMenuContent = React.forwardRef<
     <DropdownMenuPrimitive.Content
       ref={ref}
       sideOffset={sideOffset}
+      data-surface="panel"
       className={cn(
         'z-50 min-w-[8rem] overflow-hidden rounded-md border bg-background p-1 text-foreground shadow-md',
         className,

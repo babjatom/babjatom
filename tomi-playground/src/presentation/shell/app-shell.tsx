@@ -148,7 +148,7 @@ export function AppShell() {
   // The Resume has its own header instead of the sidebar, and no ambient background.
   if (isResume) {
     return (
-      <div className="relative min-h-screen bg-background">
+      <div data-surface="page" className="relative min-h-screen bg-background">
         <ResumeHeader pages={pages} />
         <main className="px-4 pb-28 sm:px-6 sm:pb-12">
           <Outlet />
@@ -240,6 +240,7 @@ export function AppShell() {
       <MazeLightBackground />
       <IfsBackground />
       <aside
+        data-surface="sidebar"
         className={cn(
           'relative z-30 shrink-0 border-b border-border/80 bg-card/70 pt-[env(safe-area-inset-top)] backdrop-blur-md transition-[width,padding] duration-300 lg:min-h-screen lg:border-b-0 lg:border-r lg:pt-0',
           sidebarCollapsed ? 'lg:w-[4.5rem]' : 'lg:w-72',
@@ -324,6 +325,7 @@ export function AppShell() {
             onClick={() => setSidebarCollapsed(true)}
           />
           <div
+            data-surface="panel"
             className="fixed inset-x-0 bottom-0 top-[calc(env(safe-area-inset-top)+4.5rem)] z-50 overflow-y-auto border-b border-border/80 bg-card px-4 py-4 shadow-lg"
             role="dialog"
             aria-label="Pages menu"

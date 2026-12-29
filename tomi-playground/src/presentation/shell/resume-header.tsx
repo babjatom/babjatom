@@ -10,6 +10,7 @@ import {
 import { track } from '@/infrastructure/analytics'
 import { ContactPill } from '@/presentation/resume/contact-pill'
 import { BrandLogo } from '@/presentation/shared/brand-logo'
+import { DesignStyleMenu } from '@/presentation/design-style/design-style-menu'
 import { useTheme } from '@/presentation/theme/theme-provider'
 import type { ShellPage } from './app-shell'
 
@@ -18,7 +19,7 @@ export function ResumeHeader({ pages }: { pages: ShellPage[] }) {
   const { pathname } = useLocation()
 
   return (
-    <header className="sticky top-0 z-30 bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+    <header data-surface="header" className="sticky top-0 z-30 bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
       <div className="mx-auto flex h-[4.5rem] max-w-3xl items-center justify-between px-6 sm:px-10">
         <Link
           to="/"
@@ -39,6 +40,7 @@ export function ResumeHeader({ pages }: { pages: ShellPage[] }) {
           >
             <Dices className="h-5 w-5" />
           </Button>
+          <DesignStyleMenu />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button

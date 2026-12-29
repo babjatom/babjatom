@@ -418,6 +418,7 @@ export function SiteStatsSection() {
       {failed ? (
         <div
           role="alert"
+          data-surface="card"
           className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4 text-sm"
         >
           <p>The visitor numbers did not load.</p>
@@ -430,13 +431,13 @@ export function SiteStatsSection() {
           {stats.now.views ? (
             <SiteCharts stats={stats} onPickSource={pickSource} />
           ) : (
-            <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
+            <p data-surface="card" className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
               No visits{stats.source ? ` from ${stats.source}` : ''} in {RANGE_TEXT[stats.range]}.
             </p>
           )}
         </div>
       ) : (
-        <div className="h-96 rounded-xl border bg-card" />
+        <div data-surface="card" className="h-96 rounded-xl border bg-card" />
       )}
     </section>
   )

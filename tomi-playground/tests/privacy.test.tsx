@@ -40,7 +40,7 @@ describe('Privacy page', () => {
       screen.getByText(/the playground is hosted on GitHub Pages/i),
     ).toBeInTheDocument()
     expect(
-      screen.getByText(/theme, font, and background preferences/i),
+      screen.getByText(/theme, design style, font, and background preferences/i),
     ).toBeInTheDocument()
     expect(
       screen.getByText(/tomi-interview-bot\.tomibabjak\.workers\.dev/i),

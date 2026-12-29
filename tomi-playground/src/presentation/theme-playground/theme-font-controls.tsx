@@ -199,6 +199,7 @@ export function ThemeFontControls() {
       </Card>
 
       <section
+        data-surface="card"
         className="animate-rise-delay rounded-2xl border border-border/70 bg-card/50 p-6"
         aria-label="Theme and font controls"
       >

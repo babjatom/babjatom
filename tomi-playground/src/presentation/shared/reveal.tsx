@@ -22,6 +22,8 @@ type RevealProps = {
   as?: RevealTag
   /** Only animate the first time the element enters view. */
   once?: boolean
+  /** Lets the active design style treat the element as a surface. */
+  'data-surface'?: 'card'
 }
 
 function prefersReducedMotion() {
@@ -42,6 +44,7 @@ export function Reveal({
   rootRef,
   as: Tag = 'div',
   once = true,
+  'data-surface': surface,
 }: RevealProps) {
   const ref = useRef<HTMLElement | null>(null)
   const [visible, setVisible] = useState(prefersReducedMotion)
@@ -76,6 +79,7 @@ export function Reveal({
     Tag,
     {
       ref,
+      'data-surface': surface,
       className: cn(visible ? 'animate-fade-in-up' : 'reveal-pending', className),
       style: delayMs > 0 ? { animationDelay: `${delayMs}ms` } : undefined,
     },

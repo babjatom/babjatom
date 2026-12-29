@@ -28,6 +28,7 @@ That link shows an off-site icon.
 The Resume shows the menu behind a hamburger button, next to a dice that picks a random theme. Every other page shows the menu in the sidebar.
 Theme and font controls are on Theme Playground.
 Those controls include a random theme.
+Design styles (Original, Glass, Material, Soft UI) are on Theme Playground and in the Resume header.
 A Privacy link sits under the sidebar footer.
 
 ## Features
@@ -40,6 +41,7 @@ The app includes these features:
 - CSS-variable based themes
 - Theme switching
 - Random theme generation
+- Design styles that work with every theme
 - Collapsible sidebar
 - Responsive mobile layout
 - CSS-based visual effects
@@ -150,6 +152,17 @@ Theme Playground lists each preset on its own.
 The file `src/domain/random-theme.ts` makes random themes.
 That file uses the same token shape.
 
+## Adding a Design Style
+
+A design style sets borders, shadows, and blur. It sets no colors of its own.
+
+1. Add an entry to `src/domain/design-styles.ts`.
+2. Add its rules to `src/styles/design-styles.css` under `[data-style='<id>']`.
+3. Use theme tokens for every color.
+
+Surfaces carry a `data-surface` attribute, for example `card`, `panel`, `field`, or `button`.
+Give new surfaces the matching attribute.
+
 ## Adding Components
 
 You can generate a shadcn-style primitive with the shadcn CLI and `components.json`.
@@ -212,7 +225,7 @@ You can reuse those layers without the UI.
 ## Analytics
 
 Mixpanel tracks anonymous product interactions when `VITE_MIXPANEL_TOKEN` has a value.
-Those interactions are page views, navigation, use of the Resume, theme choices, font choices, Ask Tomi send and result events, use of Recent CVEs and My agents, and Dos games sessions.
+Those interactions are page views, navigation, use of the Resume, theme choices, design style choices, font choices, Ask Tomi send and result events, use of Recent CVEs and My agents, and Dos games sessions.
 `src/infrastructure/analytics.ts` lists every event and its properties.
 A visitor can turn analytics off for one browser on the Privacy page.
 When you develop on your machine, copy `.env.example` to `.env`.

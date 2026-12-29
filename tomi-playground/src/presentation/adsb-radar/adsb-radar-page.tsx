@@ -6,7 +6,7 @@ import { ADSB_URL } from './adsb-url'
 export function AdsbRadarPage() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8">
-      <header className="animate-rise relative overflow-hidden rounded-2xl border border-border/70">
+      <header data-surface="card" className="animate-rise relative overflow-hidden rounded-2xl border border-border/70">
         <div className="theme-mesh absolute inset-0 opacity-80" />
         <div className="relative px-6 py-10 sm:px-10">
           <h1 className="font-display text-4xl font-bold tracking-tight text-foreground sm:text-5xl">

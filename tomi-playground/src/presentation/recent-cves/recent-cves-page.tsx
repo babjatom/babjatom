@@ -95,6 +95,7 @@ function LoadingCards() {
       {Array.from({ length: 5 }, (_, index) => (
         <div
           key={index}
+          data-surface="card"
           className="h-36 rounded-xl border bg-card motion-safe:animate-pulse"
         />
       ))}
@@ -159,7 +160,7 @@ function CveColumn({
       {isLoading && cves.length === 0 ? <LoadingCards /> : null}
 
       {status === 'ready' && cves.length === 0 ? (
-        <p className="rounded-xl border bg-card p-4 text-sm">{emptyText}</p>
+        <p data-surface="card" className="rounded-xl border bg-card p-4 text-sm">{emptyText}</p>
       ) : null}
 
       {status === 'error' ? (
@@ -203,6 +204,7 @@ function TechnologyChips({
         key={label}
         type="button"
         aria-pressed={isSelected}
+        data-surface="chip"
         className={cn(
           'shrink-0 cursor-pointer rounded-full border px-3 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           isSelected

@@ -9,7 +9,7 @@ Feature: Privacy
     And I should see that Mixpanel tracks anonymous product interactions, and which ones
     And I should see what the visit counter saves, and that it does not save my IP address
     And I should see that the playground is hosted on GitHub Pages
-    And I should see that theme, font, and background preferences stay in the browser
+    And I should see that theme, design style, font, and background preferences stay in the browser
     And I should see the Ask Tomi worker host
     And I should see that Ask Tomi questions and answers stay in this browser for about 30 minutes
     And I should see that Match to your JD sends job-description text to the same Worker

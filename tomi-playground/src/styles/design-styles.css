@@ -1,0 +1,340 @@
+/*
+ * Design styles: what surfaces are made of. `html[data-style]` picks one and
+ * `data-surface` marks the parts. Colors come from the theme tokens only, so
+ * each style works with every theme. "Original" has no rules here.
+ *
+ * These rules are unlayered on purpose: they win over Tailwind utilities.
+ * Tailwind draws focus rings with box-shadow, so every shadow on a focusable
+ * part starts with `var(--tw-ring-shadow)` to keep the ring.
+ */
+
+/*
+ * Quiet text sits on tinted surfaces in these styles, so it moves toward the
+ * foreground color to stay readable.
+ */
+html:is([data-style='glass'], [data-style='material'])
+  .text-muted-foreground:not(:hover, [aria-current='true']) {
+  color: color-mix(
+    in oklab,
+    hsl(var(--muted-foreground)),
+    hsl(var(--foreground)) 50%
+  );
+}
+
+/* ---------------------------------------------------------------- Glass -- */
+
+html[data-style='glass'] {
+  --glass-fill: hsl(var(--card) / 0.42);
+  --glass-edge: rgb(255 255 255 / 0.2);
+  --glass-shine: rgb(255 255 255 / 0.32);
+  --glass-sheen: rgb(255 255 255 / 0.1);
+  --glass-drop: rgb(0 0 0 / 0.32);
+  --glass-glow: 0.36;
+}
+
+html[data-style='glass'][data-tone='light'] {
+  --glass-fill: hsl(var(--card) / 0.5);
+  --glass-edge: rgb(255 255 255 / 0.75);
+  --glass-shine: rgb(255 255 255 / 0.95);
+  --glass-sheen: rgb(255 255 255 / 0.45);
+  --glass-drop: hsl(var(--foreground) / 0.14);
+  --glass-glow: 0.34;
+}
+
+/* Glass needs something behind it: soft lights that stay put while scrolling. */
+[data-style='glass'] body::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(
+      42rem 34rem at 8% 12%,
+      hsl(var(--primary) / var(--glass-glow)),
+      transparent 70%
+    ),
+    radial-gradient(
+      38rem 32rem at 95% 34%,
+      hsl(var(--accent) / var(--glass-glow)),
+      transparent 70%
+    ),
+    radial-gradient(
+      46rem 34rem at 30% 100%,
+      hsl(var(--accent) / calc(var(--glass-glow) * 0.8)),
+      transparent 70%
+    ),
+    hsl(var(--background));
+  content: '';
+  pointer-events: none;
+}
+
+[data-style='glass'] [data-surface='page'] {
+  background: transparent;
+}
+
+[data-style='glass']
+  :is([data-surface='card'], .resume-card, [data-surface='pill']) {
+  border: 1px solid var(--glass-edge);
+  background:
+    linear-gradient(135deg, var(--glass-sheen), transparent 45%),
+    var(--glass-fill);
+  box-shadow:
+    var(--tw-ring-shadow),
+    inset 0 1px 0 var(--glass-shine),
+    inset 0 -1px 0 var(--glass-sheen),
+    0 16px 40px -12px var(--glass-drop);
+  backdrop-filter: blur(22px) saturate(170%);
+}
+
+/* Menus cover text, so they let less of it through. */
+[data-style='glass'] [data-surface='panel'] {
+  border: 1px solid var(--glass-edge);
+  background:
+    linear-gradient(135deg, var(--glass-sheen), transparent 45%),
+    hsl(var(--card) / 0.78);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    0 24px 60px -12px var(--glass-drop);
+  backdrop-filter: blur(30px) saturate(180%);
+}
+
+[data-style='glass'] [data-surface='sidebar'] {
+  border-color: var(--glass-edge);
+  background: var(--glass-fill);
+  backdrop-filter: blur(26px) saturate(170%);
+}
+
+/*
+ * The blur sits on a pseudo-element: a blurred header would stop the contact
+ * panel inside it from blurring the page.
+ */
+[data-style='glass'] [data-surface='header'] {
+  background: transparent;
+  backdrop-filter: none;
+}
+
+[data-style='glass'] [data-surface='header']::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-bottom: 1px solid var(--glass-edge);
+  background: hsl(var(--background) / 0.68);
+  content: '';
+  backdrop-filter: blur(22px) saturate(170%);
+}
+
+[data-style='glass'] [data-surface='field'],
+[data-style='glass'] [data-surface='chip'][aria-pressed='false'],
+[data-style='glass'] [data-surface='button']:is([data-variant='outline'], [data-variant='secondary']):not(:hover) {
+  border-color: var(--glass-edge);
+  background: hsl(var(--background) / 0.35);
+}
+
+[data-style='glass'] [data-surface='button'][data-variant='default'] {
+  box-shadow:
+    var(--tw-ring-shadow),
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    0 8px 20px -8px hsl(var(--primary) / 0.7);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-style='glass'] {
+    --glass-fill: hsl(var(--card));
+  }
+
+  [data-style='glass'] :is([data-surface='panel'], [data-surface='header']) {
+    background: hsl(var(--card));
+  }
+}
+
+/* ------------------------------------------------------------- Material -- */
+
+html[data-style='material'] {
+  --md-container: color-mix(in oklab, hsl(var(--card)), hsl(var(--primary)) 9%);
+  --md-container-high: color-mix(
+    in oklab,
+    hsl(var(--card)),
+    hsl(var(--primary)) 16%
+  );
+  --md-tonal: color-mix(in oklab, hsl(var(--card)), hsl(var(--primary)) 28%);
+  --md-shade: rgb(0 0 0 / 0.3);
+  --md-elevation-1: 0 1px 2px var(--md-shade), 0 1px 3px 1px rgb(0 0 0 / 0.12);
+  --md-elevation-3: 0 1px 3px var(--md-shade), 0 4px 8px 3px rgb(0 0 0 / 0.14);
+  --resume-control-radius: calc(var(--radius) * 2);
+}
+
+[data-style='material'] body {
+  background: hsl(var(--background));
+}
+
+[data-style='material'] :is([data-surface='card'], .resume-card) {
+  border: 0;
+  background: var(--md-container);
+  box-shadow: var(--tw-ring-shadow), var(--md-elevation-1);
+}
+
+[data-style='material'] [data-surface='panel'] {
+  border: 0;
+  background: var(--md-container-high);
+  box-shadow: var(--md-elevation-3);
+}
+
+[data-style='material'] [data-surface='sidebar'] {
+  border-color: transparent;
+  background: var(--md-container);
+  backdrop-filter: none;
+}
+
+[data-style='material'] [data-surface='header'] {
+  background: var(--md-container);
+  backdrop-filter: none;
+}
+
+[data-style='material'] [data-surface='button'] {
+  border-radius: calc(var(--radius) * 2);
+  transition:
+    background-color 200ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+[data-style='material']
+  [data-surface='button']:is(
+    [data-variant='default'],
+    [data-variant='destructive']
+  ):hover {
+  opacity: 1;
+  box-shadow: var(--tw-ring-shadow), var(--md-elevation-1);
+}
+
+[data-style='material'] [data-surface='button'][data-variant='secondary'],
+[data-style='material'] [data-surface='pill'] {
+  border-color: transparent;
+  background: var(--md-tonal);
+  color: hsl(var(--foreground));
+}
+
+[data-style='material'] [data-surface='pill'] {
+  box-shadow: var(--tw-ring-shadow), var(--md-elevation-3);
+}
+
+[data-style='material'] [data-surface='button'][data-variant='outline'] {
+  border-color: hsl(var(--muted-foreground) / 0.6);
+  background: transparent;
+  color: hsl(var(--primary));
+}
+
+/* State layer: a hover tints the control instead of swapping its color. */
+[data-style='material']
+  [data-surface='button']:is(
+    [data-variant='outline'],
+    [data-variant='ghost'],
+    [data-variant='secondary']
+  ):hover {
+  background: color-mix(in oklab, var(--md-container), hsl(var(--primary)) 22%);
+  color: hsl(var(--foreground));
+}
+
+/* Filled text field: flat bottom with an indicator line. */
+[data-style='material'] [data-surface='field'] {
+  border-width: 0 0 1px;
+  border-color: hsl(var(--muted-foreground));
+  border-radius: calc(var(--radius) * 0.6) calc(var(--radius) * 0.6) 0 0;
+  background: var(--md-container-high);
+}
+
+[data-style='material'] [data-surface='panel'] [data-surface='field'] {
+  background: var(--md-tonal);
+}
+
+[data-style='material'] [data-surface='field']:is(:focus, :focus-within) {
+  border-color: hsl(var(--primary));
+  box-shadow: inset 0 -1px 0 hsl(var(--primary));
+}
+
+/* -------------------------------------------------------------- Soft UI -- */
+
+/* Near-black and near-white pages leave no room for one of the two shadows,
+   so the base moves a step toward the middle. */
+html[data-style='soft'] {
+  --soft-base: color-mix(
+    in oklab,
+    hsl(var(--background)),
+    hsl(var(--foreground)) 11%
+  );
+  --soft-light: rgb(255 255 255 / 0.08);
+  --soft-dark: rgb(0 0 0 / 0.5);
+  --soft-rim: hsl(var(--foreground) / 0.06);
+  --soft-raised: -7px -7px 16px var(--soft-light), 7px 7px 18px var(--soft-dark);
+  --soft-raised-small:
+    -3px -3px 7px var(--soft-light), 3px 3px 8px var(--soft-dark);
+  --soft-pressed:
+    inset -3px -3px 7px var(--soft-light), inset 3px 3px 8px var(--soft-dark);
+}
+
+html[data-style='soft'][data-tone='light'] {
+  --soft-base: color-mix(
+    in oklab,
+    hsl(var(--background)),
+    hsl(var(--foreground)) 7%
+  );
+  --soft-light: rgb(255 255 255 / 0.9);
+  --soft-dark: hsl(var(--foreground) / 0.2);
+}
+
+[data-style='soft'] :is(body, [data-surface='page']) {
+  background: var(--soft-base);
+}
+
+[data-style='soft']
+  :is([data-surface='card'], .resume-card, [data-surface='panel']) {
+  border: 1px solid var(--soft-rim);
+  background: var(--soft-base);
+  box-shadow: var(--tw-ring-shadow), var(--soft-raised);
+}
+
+[data-style='soft'] :is([data-surface='sidebar'], [data-surface='header']) {
+  border-color: var(--soft-rim);
+  background: var(--soft-base);
+  backdrop-filter: none;
+}
+
+[data-style='soft']
+  :is(
+    [data-surface='button']:not([data-variant='ghost']),
+    [data-surface='pill'],
+    [data-surface='chip']
+  ) {
+  border: 1px solid var(--soft-rim);
+  box-shadow: var(--tw-ring-shadow), var(--soft-raised-small);
+  transition: box-shadow 160ms ease;
+}
+
+[data-style='soft']
+  :is(
+    [data-surface='button']:is(
+      [data-variant='secondary'],
+      [data-variant='outline']
+    ),
+    [data-surface='pill'],
+    [data-surface='chip'][aria-pressed='false']
+  ) {
+  background: var(--soft-base);
+  color: hsl(var(--foreground));
+}
+
+[data-style='soft']
+  :is(
+    [data-surface='button']:not([data-variant='ghost']):active,
+    [data-surface='pill'][aria-expanded='true'],
+    [data-surface='field']
+  ) {
+  box-shadow: var(--tw-ring-shadow), var(--soft-pressed);
+}
+
+[data-style='soft'] [data-surface='field'] {
+  border-color: var(--soft-rim);
+  background: var(--soft-base);
+}
+
+[data-style='soft'] .theme-mesh {
+  opacity: 0.35;
+}
