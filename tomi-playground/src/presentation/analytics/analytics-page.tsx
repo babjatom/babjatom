@@ -1,3 +1,4 @@
+import { PlanesSection } from './planes-section'
 import { SiteStatsSection } from './site-section'
 
 export function AnalyticsPage() {
@@ -8,11 +9,12 @@ export function AnalyticsPage() {
           Analytics
         </h1>
         <p className="mt-2 max-w-2xl text-muted-foreground">
-          Who visits this site, and what they look at.
+          Who visits this site, and which planes fly over my ADS-B receiver.
         </p>
       </header>
 
       <SiteStatsSection />
+      <PlanesSection />
     </div>
   )
 }

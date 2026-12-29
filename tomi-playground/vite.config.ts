@@ -53,7 +53,12 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      // The Worker only allows the live site, so local pages go through Vite.
+      // These hosts only allow the live site, so local pages go through Vite.
+      '/plane-stats': {
+        target: 'https://pi-adsb.tomibabjak.dev',
+        changeOrigin: true,
+        rewrite: (url) => url.replace('/plane-stats', '/stats'),
+      },
       // Set SITE_STATS_URL to use the sample server of site-stats-worker.
       '/site-stats': {
         target:

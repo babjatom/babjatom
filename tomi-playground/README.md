@@ -15,7 +15,7 @@ The routes are:
 - `/ask-tomi`: Ask Tomi chat
 - `/adsb-radar`: live ADS-B radar with a fullscreen link to adsb.tomibabjak.dev
 - `/theme-playground`: component showcase and visits table
-- `/analytics`: visitors of this site from the [visit counter](../site-stats-worker/README.md). In development, Vite forwards `/site-stats` to it.
+- `/analytics`: visitors of this site from the [visit counter](../site-stats-worker/README.md). In development, Vite forwards `/site-stats` to it. Below them are daily, weekly, and monthly charts of the planes that the pi-adsb receiver saw, from `https://pi-adsb.tomibabjak.dev/stats/`. That host must allow the site origin (CORS). In development, Vite forwards `/plane-stats` to it.
 - `/dos-games`: curated shareware/freeware DOS games in-browser
 - `/cves`: dangerous CVEs with the most sightings in a year (CIRCL, CISA) next to all newly published CVEs, with technology chips
 - `/my-agents`: one card per role with the AI model that fits it best
@@ -212,7 +212,7 @@ You can reuse those layers without the UI.
 ## Analytics
 
 Mixpanel tracks anonymous product interactions when `VITE_MIXPANEL_TOKEN` has a value.
-Those interactions are page views, navigation, use of the Resume, theme choices, font choices, Ask Tomi send and result events, use of Recent CVEs and My agents, and Dos games sessions.
+Those interactions are page views, navigation, use of the Resume, theme choices, font choices, Ask Tomi send and result events, use of Recent CVEs, My agents and the plane stats, and Dos games sessions.
 `src/infrastructure/analytics.ts` lists every event and its properties.
 A visitor can turn analytics off for one browser on the Privacy page.
 When you develop on your machine, copy `.env.example` to `.env`.

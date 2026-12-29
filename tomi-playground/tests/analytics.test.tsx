@@ -15,6 +15,7 @@ describe('Analytics page', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string) => {
+        if (url.startsWith('/plane-stats/')) return Response.json({ days: [] })
         const query = new URLSearchParams(url.split('?')[1])
         return Response.json(siteStats(query.get('range')!, query.get('source')))
       }),
